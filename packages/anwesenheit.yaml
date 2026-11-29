@@ -154,6 +154,11 @@ automation:
       - condition: state
         entity_id: input_boolean.haus_abwesend
         state: "off"
+      # 29.11.: nicht nachts – schlafende Familie = keine Bewegung + Handys melden sich nicht (28.11. 23:24 fälschlich
+      #   "Haus verlassen" → morgens Heizung auf Standby). Nachts entscheidet nur "Ich gehe ins Bett".
+      - condition: time
+        after: "07:00:00"
+        before: "22:00:00"
     actions:
       - action: script.haus_verlassen
       - action: logbook.log
@@ -247,16 +252,24 @@ automation:
             entity_id: input_boolean.urlaub
             state: "off"
         then:
+          # 29.11.: jede Zone zurück – gemerkter Modus, sonst Komfort (vorher blieb bei leerem Speicher alles auf Standby)
           - repeat:
               for_each: >
                 {% set d = states('input_text.heizung_modus_vorher') %}
                 {% set d = d | from_json if d.startswith('{') else {} %}
-                {{ d.items() | map('list') | list }}
+                {% set ns = namespace(l=[]) %}
+                {% for z in ['wohnzimmer', 'obergeschoss_3', 'bad_yvonne_2', 'flur_eg', 'ankleide', 'hwr', 'sauna'] %}
+                  {% set m = d.get(z, 'comfort') %}
+                  {% set ns.l = ns.l + [[z, 'comfort' if m in ['standby', 'building_protection', none, ''] else m]] %}
+                {% endfor %}
+                {{ ns.l }}
               sequence:
-                - action: climate.set_preset_mode
-                  continue_on_error: true
-                  target: { entity_id: "climate.heizung_{{ repeat.item[0] }}" }
-                  data: { preset_mode: "{{ repeat.item[1] }}" }
+                - if: "{{ state_attr('climate.heizung_' ~ repeat.item[0], 'preset_mode') == 'standby' }}"
+                  then:
+                    - action: climate.set_preset_mode
+                      continue_on_error: true
+                      target: { entity_id: "climate.heizung_{{ repeat.item[0] }}" }
+                      data: { preset_mode: "{{ repeat.item[1] }}" }
           # gemerkten Stand löschen, damit er nicht bei einer späteren kurzen Abwesenheit wieder greift
           - action: input_text.set_value
             target: { entity_id: input_text.heizung_modus_vorher }
