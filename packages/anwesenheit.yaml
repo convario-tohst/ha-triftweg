@@ -172,6 +172,39 @@ automation:
       - action: logbook.log
         data: { name: "Haus verlassen", message: "automatisch – alle Handys weg, 1 Stunde keine Bewegung im Haus" }
 
+  # 29.11.: Abends um 22 Uhr seit 2 h keine Bewegung/Präsenz im Haus → niemand da:
+  #   "Haus verlassen" + Heizung sofort auf Standby (sonst erst nach 8 h Abwesenheit)
+  - id: abends_niemand_da
+    alias: "Anwesenheit: abends niemand da → Abwesend + Heizung Standby"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "22:00:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.abwesend_ohne_bewegung
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.bewegung_im_haus
+        state: "off"
+        for: "01:45:00"
+      - condition: state
+        entity_id: input_boolean.urlaub
+        state: "off"
+      - "{{ not is_state('switch.saunaofen', 'on') }}"
+    actions:
+      - if:
+          - condition: state
+            entity_id: input_boolean.haus_abwesend
+            state: "off"
+        then:
+          - action: script.haus_verlassen
+      - action: automation.trigger
+        target: { entity_id: automation.heizung_lange_abwesend_standby }
+        data: { skip_condition: false }
+      - action: logbook.log
+        data: { name: "Abwesend", message: "abends 22 Uhr seit 2 Stunden keine Bewegung im Haus – Abwesend, Heizung Standby" }
+
   - id: abwesend_ohne_bewegung
     alias: "Anwesenheit: 1 h keine Bewegung → Abwesend"
     description: "Keine Präsenz/Bewegung im Haus seit 1 h (Handys egal) → Skript 'Haus verlassen'. Nur tagsüber 7–22 Uhr."

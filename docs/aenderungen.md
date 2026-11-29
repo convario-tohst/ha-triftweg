@@ -1,8 +1,10 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
 ## 29.11.2026
-- Heizung stand seit 28.11. überall auf Standby (OG-Sollwert sprang 20 ↔ 18): Ursache „Haus verlassen automatisch“ um 23:24 nachts (Familie schlief, Handys melden sich nachts nicht) → 8 h später Standby; Rückkehr stellte nichts zurück, weil der gemerkte Modus leer war
-- Behoben: „Haus verlassen automatisch“ nur noch 7–22 Uhr; Rückkehr setzt jede Zone, die auf Standby steht, auf den gemerkten Modus bzw. Komfort; alle Zonen wieder auf Komfort gesetzt
+- Neu: 22 Uhr seit 2 h keine Bewegung im Haus → Abwesend + Heizung sofort Standby (automation abends_niemand_da)
+- Dashboard Heizung: Kopfzeile zeigt Betriebsart (Komfort/Standby/Nacht/Frostschutz; Symbol orange = Komfort, blau = Standby), jede Zone mit Modus-Anzeige und Umschaltknöpfen
+- Heizung stand seit 28.11. überall auf Standby (OG-Sollwert sprang 20 ↔ 18): Ursache „Haus verlassen automatisch“ um 23:24 nachts (Familie war tatsächlich weg) → 8 h später Standby; Rückkehr stellte nichts zurück, weil der gemerkte Modus leer war
+- Automatische Abwesenheit (Handys bzw. Bewegung) nur noch tagsüber 7–22 Uhr und erst nach 1 h ohne Präsenz (vorher 15 min; mit laufender Musik/TV 1,5 h); Rückkehr setzt jede Zone, die auf Standby steht, auf den gemerkten Modus bzw. Komfort; alle Zonen wieder auf Komfort gesetzt
 
 ## 24.11.2026
 - Abwesenheit: Musik/TV verhindern „Abwesend ohne Bewegung“ nur noch bis 45 min ohne Bewegung (morgens lief die Morgenmusik weiter, Haus galt als bewohnt, Lichter blieben an)
