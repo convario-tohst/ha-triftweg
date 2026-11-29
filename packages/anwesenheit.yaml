@@ -143,11 +143,19 @@ automation:
     description: "Alle Handys weg und 15 Minuten keine Bewegung/Präsenz im Haus → Skript 'Haus verlassen'."
     mode: single
     triggers:
+      # 29.11.: erst nach 1 h ohne Präsenz (15 min Nachlauf im Sensor + 45 min)
       - trigger: state
         entity_id: binary_sensor.jemand_im_haus
         from: "on"
         to: "off"
+        for: "00:45:00"
+      - trigger: time
+        at: "07:00:00"
     conditions:
+      - condition: state
+        entity_id: binary_sensor.jemand_im_haus
+        state: "off"
+        for: "00:45:00"
       - condition: state
         entity_id: input_boolean.haus_verlassen_automatisch
         state: "on"
@@ -162,11 +170,11 @@ automation:
     actions:
       - action: script.haus_verlassen
       - action: logbook.log
-        data: { name: "Haus verlassen", message: "automatisch – alle Handys weg, 15 Minuten keine Bewegung im Haus" }
+        data: { name: "Haus verlassen", message: "automatisch – alle Handys weg, 1 Stunde keine Bewegung im Haus" }
 
   - id: abwesend_ohne_bewegung
-    alias: "Anwesenheit: 15 min keine Bewegung → Abwesend"
-    description: "Keine Präsenz/Bewegung im Haus seit 15 min (Handys egal) → Skript 'Haus verlassen'. Tagsüber 7–22 Uhr."
+    alias: "Anwesenheit: 1 h keine Bewegung → Abwesend"
+    description: "Keine Präsenz/Bewegung im Haus seit 1 h (Handys egal) → Skript 'Haus verlassen'. Nur tagsüber 7–22 Uhr."
     mode: single
     triggers:
       - trigger: state
@@ -182,9 +190,11 @@ automation:
       - condition: state
         entity_id: input_boolean.haus_abwesend
         state: "off"
+      # 29.11.: 1 h ohne Präsenz (15 min Nachlauf im Sensor + 45 min), nur tagsüber
       - condition: state
         entity_id: binary_sensor.bewegung_im_haus
         state: "off"
+        for: "00:45:00"
       - condition: time
         after: "07:00:00"
         before: "22:00:00"
@@ -195,14 +205,14 @@ automation:
         {% set medien = is_state('media_player.samsung_6_series_55', 'on') or
              ['media_player.ma_wohnzimmer', 'media_player.ma_schlafzimmer', 'media_player.wohnzimmer', 'media_player.schlafzimmer']
              | select('is_state', 'playing') | list | count > 0 %}
-        {{ not medien or (now() - states.binary_sensor.bewegung_im_haus.last_changed).total_seconds() > 1800 }}
+        {{ not medien or (now() - states.binary_sensor.bewegung_im_haus.last_changed).total_seconds() > 4500 }}
       - "{{ not is_state('switch.saunaofen', 'on') }}"
       - "{{ not is_state('input_boolean.disco', 'on') }}"
       - "{{ not is_state('binary_sensor.sauger_unterwegs', 'on') }}"
     actions:
       - action: script.haus_verlassen
       - action: logbook.log
-        data: { name: "Abwesend", message: "automatisch – 15 Minuten keine Bewegung im Haus" }
+        data: { name: "Abwesend", message: "automatisch – 1 Stunde keine Bewegung im Haus" }
 
   - id: rueckkehr_erkannt
     alias: "Anwesenheit: Rückkehr erkannt"
