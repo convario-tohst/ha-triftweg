@@ -235,6 +235,18 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:küchenlicht 100%
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261130T055141Z
+UID:1d98cee6-ec82-11f1-9747-d83addc0128c
+CREATED:20261130T055141Z
+DESCRIPTION:{"dienst":"light.turn_on"\,"ziel":["light.licht_decke"\,"light.
+ dimmer_aussenbeleuchtung_giebel"]\,"daten":{}\,"antwort":"Carport und 
+ Giebel sind an."\,"anzahl":1}
+DTSTART;TZID=Europe/Berlin:20261130T065141
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:mach mal das carport licht an und giebel
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

@@ -1045,6 +1045,46 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:Fehler: Alle Lichter draußen aus
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261130T074410Z
+UID:d470c664-ec91-11f1-9747-d83addc0128c
+CREATED:20261130T074410Z
+DTSTART;TZID=Europe/Berlin:20261130T084410
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Außenlichter sollen tagsüber nicht an sein\, obwohl es draußen 
+ neblig und dunkel ist\; Lichter außen können tagsüber an sein. Das soll so
+  nicht gehen.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261130T074543Z
+UID:0bf2c6e6-ec92-11f1-9747-d83addc0128c
+CREATED:20261130T074543Z
+DTSTART;TZID=Europe/Berlin:20261130T084543
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Im Wohnzimmer war das Licht an\, obwohl niemand da war. Das darf 
+ nicht an sein.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261130T074612Z
+UID:1d176292-ec92-11f1-9747-d83addc0128c
+CREATED:20261130T074612Z
+DTSTART;TZID=Europe/Berlin:20261130T084612
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Das Nachtlicht oben im Flur bei Malte war an\, obwohl niemand da 
+ und es draußen hell war. Das darf nicht sein.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261130T081701Z
+UID:6b6ec9cc-ec96-11f1-9747-d83addc0128c
+CREATED:20261130T081701Z
+DTSTART;TZID=Europe/Berlin:20261130T091701
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Haus verlassen soll sofort ausgeführt werden\, ohne Nachfrage
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

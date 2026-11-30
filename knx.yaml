@@ -239,7 +239,7 @@ climate:
     min_temp: 15
     max_temp: 26
     temperature_step: 0.5
-  - name: "Heizung Obergeschoss" # 1.1.6, Ist = Flur OG Wand (1-Wire)
+  - name: "Heizung Obergeschoss" # 1.1.6 Kanäle A,C,D,E (Schlafzimmer, Lara, Flur, Bad) – werden nach und nach eigene Zonen; Ist = Flur OG Wand (1-Wire)
     temperature_address: "3/0/21"
     target_temperature_address: "3/3/34"
     target_temperature_state_address: "3/3/3"
@@ -247,6 +247,18 @@ climate:
     operation_mode_state_address: "3/4/6"
     command_value_state_address: "3/6/6"
     sync_state: "every 10" # Timberwolf sendet nur bei Änderung -> alle 10 min nachfragen
+    operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
+    min_temp: 15
+    max_temp: 26
+    temperature_step: 0.5
+  - name: "Heizung Malte" # 1.1.6 Kanal B, eigene Regelung seit 30.11.; Ist = Malte Wand (1-Wire über Timberwolf)
+    temperature_address: "3/0/17"
+    target_temperature_address: "3/3/36"
+    target_temperature_state_address: "3/3/11"
+    operation_mode_address: "3/4/8"
+    operation_mode_state_address: "3/4/8"
+    command_value_state_address: "3/6/8"
+    sync_state: "every 10"
     operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
     min_temp: 15
     max_temp: 26

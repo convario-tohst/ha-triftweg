@@ -125,7 +125,7 @@ automation:
         data:
           value: >
             {% set ns = namespace(d={}) %}
-            {% for z in ['climate.heizung_wohnzimmer', 'climate.heizung_obergeschoss_3', 'climate.heizung_bad_yvonne_2',
+            {% for z in ['climate.heizung_wohnzimmer', 'climate.heizung_obergeschoss_3', 'climate.heizung_malte', 'climate.heizung_bad_yvonne_2',
                          'climate.heizung_flur_eg', 'climate.heizung_ankleide', 'climate.heizung_hwr', 'climate.heizung_sauna']
                  if state_attr(z, 'preset_mode') %}
               {% set ns.d = dict(ns.d, **{z.replace('climate.heizung_', ''): state_attr(z, 'preset_mode')}) %}
@@ -134,7 +134,7 @@ automation:
       - action: climate.set_preset_mode
         continue_on_error: true
         target:
-          entity_id: [climate.heizung_wohnzimmer, climate.heizung_obergeschoss_3, climate.heizung_bad_yvonne_2,
+          entity_id: [climate.heizung_wohnzimmer, climate.heizung_obergeschoss_3, climate.heizung_malte, climate.heizung_bad_yvonne_2,
                       climate.heizung_flur_eg, climate.heizung_ankleide, climate.heizung_hwr, climate.heizung_sauna]
         data: { preset_mode: standby }
 
@@ -301,7 +301,7 @@ automation:
                 {% set d = states('input_text.heizung_modus_vorher') %}
                 {% set d = d | from_json if d.startswith('{') else {} %}
                 {% set ns = namespace(l=[]) %}
-                {% for z in ['wohnzimmer', 'obergeschoss_3', 'bad_yvonne_2', 'flur_eg', 'ankleide', 'hwr', 'sauna'] %}
+                {% for z in ['wohnzimmer', 'obergeschoss_3', 'malte', 'bad_yvonne_2', 'flur_eg', 'ankleide', 'hwr', 'sauna'] %}
                   {% set m = d.get(z, 'comfort') %}
                   {% set ns.l = ns.l + [[z, 'comfort' if m in ['standby', 'building_protection', none, ''] else m]] %}
                 {% endfor %}

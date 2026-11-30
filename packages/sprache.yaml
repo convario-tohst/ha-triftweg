@@ -187,7 +187,7 @@ intent_script:
   WieWarmUeberall:
     speech:
       text: >
-        {% set z = [('Wohnen', 'climate.heizung_wohnzimmer'), ('Obergeschoss', 'climate.heizung_obergeschoss_3'),
+        {% set z = [('Wohnen', 'climate.heizung_wohnzimmer'), ('Obergeschoss', 'climate.heizung_obergeschoss_3'), ('Malte', 'climate.heizung_malte'),
                     ('Bad Yvonne', 'climate.heizung_bad_yvonne_2'), ('Flur', 'climate.heizung_flur_eg'),
                     ('Ankleide', 'climate.heizung_ankleide'), ('HWR', 'climate.heizung_hwr')] %}
         {% for n, e in z %}{{ n }} {{ state_attr(e, 'current_temperature') | round(1) }}{{ ', ' if not loop.last }}{% endfor %} Grad.

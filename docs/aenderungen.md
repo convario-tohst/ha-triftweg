@@ -1,5 +1,10 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 30.11.2026
+- Sauna-Heizung: Ist-Temperatur 3/0/24 kommt jetzt vom 1-Wire-Sensor Sauna (Timberwolf Obj. 26), nicht mehr vom Glastaster 1.1.35 (1-Wire misst ca. 0,9 °C mehr; bewusst ohne Korrektur)
+- Heizung OG raumweise: Malte eigener Regler (1.1.6 Kanal B: Ist 3/0/17, Komfort 3/3/36, aktuell 3/3/11, Modus 3/4/8, Stellwert 3/6/8) → climate.heizung_malte in HA, Dashboard, Abwesenheit/Urlaub/Sprache; ETS-Import-Datei knx/Triftweg_Heizung_OG_GA.csv (Schlafzimmer, Lara, Flur OG folgen)
+- 1-Wire OG: Raumsensoren senden wieder; Estrichfühler OG noch nicht angeklemmt (Busmaster Kanal 3 leer); Schlafzimmer Wand 3/0/14 braucht Timberwolf-Objekt 17
+
 ## 29.11.2026
 - Neu: 22 Uhr seit 2 h keine Bewegung im Haus → Abwesend + Heizung sofort Standby (automation abends_niemand_da)
 - Dashboard Heizung: Kopfzeile zeigt Betriebsart (Komfort/Standby/Nacht/Frostschutz; Symbol orange = Komfort, blau = Standby), jede Zone mit Modus-Anzeige und Umschaltknöpfen
