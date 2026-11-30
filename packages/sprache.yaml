@@ -10,8 +10,8 @@ intent_script:
   TempObergeschoss:
     speech:
       text: >
-        Im Obergeschoss sind es {{ state_attr('climate.heizung_obergeschoss_3', 'current_temperature') | round(1) }} Grad,
-        eingestellt sind {{ state_attr('climate.heizung_obergeschoss_3', 'temperature') }} Grad.
+        {% set z = [('Schlafzimmer', 'climate.heizung_schlafzimmer'), ('Malte', 'climate.heizung_malte'), ('Lara', 'climate.heizung_lara'), ('Flur', 'climate.heizung_flur_og'), ('Bad', 'climate.heizung_obergeschoss_3')] %}
+        Oben: {% for n, e in z if state_attr(e, 'current_temperature') is number %}{{ n }} {{ state_attr(e, 'current_temperature') | round(1) }}{{ ', ' if not loop.last }}{% endfor %} Grad.
   HeizungWohnenKueche:
     action:
       - action: climate.set_temperature
@@ -22,10 +22,11 @@ intent_script:
   HeizungObergeschoss:
     action:
       - action: climate.set_temperature
-        target: { entity_id: climate.heizung_obergeschoss_3 }
+        # 30.11.: OG hat jetzt eigene Zonen – "Obergeschoss" stellt alle oben
+        target: { entity_id: [climate.heizung_schlafzimmer, climate.heizung_malte, climate.heizung_lara, climate.heizung_flur_og, climate.heizung_obergeschoss_3] }
         data: { temperature: "{{ grad }}" }
     speech:
-      text: "Heizung im Obergeschoss auf {{ grad }} Grad gestellt."
+      text: "Heizung oben in allen Räumen auf {{ grad }} Grad gestellt."
   AllesAn:
     action:
       - if: "{{ is_state('input_boolean.alles_an', 'on') }}"
@@ -187,7 +188,7 @@ intent_script:
   WieWarmUeberall:
     speech:
       text: >
-        {% set z = [('Wohnen', 'climate.heizung_wohnzimmer'), ('Obergeschoss', 'climate.heizung_obergeschoss_3'), ('Malte', 'climate.heizung_malte'),
+        {% set z = [('Wohnen', 'climate.heizung_wohnzimmer'), ('Schlafzimmer', 'climate.heizung_schlafzimmer'), ('Malte', 'climate.heizung_malte'), ('Lara', 'climate.heizung_lara'), ('Flur oben', 'climate.heizung_flur_og'), ('Bad oben', 'climate.heizung_obergeschoss_3'),
                     ('Bad Yvonne', 'climate.heizung_bad_yvonne_2'), ('Flur', 'climate.heizung_flur_eg'),
                     ('Ankleide', 'climate.heizung_ankleide'), ('HWR', 'climate.heizung_hwr')] %}
         {% for n, e in z %}{{ n }} {{ state_attr(e, 'current_temperature') | round(1) }}{{ ', ' if not loop.last }}{% endfor %} Grad.

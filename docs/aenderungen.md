@@ -3,6 +3,9 @@
 ## 30.11.2026
 - Sauna-Heizung: Ist-Temperatur 3/0/24 kommt jetzt vom 1-Wire-Sensor Sauna (Timberwolf Obj. 26), nicht mehr vom Glastaster 1.1.35 (1-Wire misst ca. 0,9 °C mehr; bewusst ohne Korrektur)
 - Heizung OG raumweise: Malte eigener Regler (1.1.6 Kanal B: Ist 3/0/17, Komfort 3/3/36, aktuell 3/3/11, Modus 3/4/8, Stellwert 3/6/8) → climate.heizung_malte in HA, Dashboard, Abwesenheit/Urlaub/Sprache; ETS-Import-Datei knx/Triftweg_Heizung_OG_GA.csv (Schlafzimmer, Lara, Flur OG folgen)
+- Heizung OG raumweise fertig: Schlafzimmer (Ist 3/0/14 über Timberwolf Obj. 17, Komfort 3/3/35, akt. 3/3/10, Modus 3/4/7, Stellwert 3/6/7), Lara (3/0/18, 3/3/37, 3/3/12, 3/4/9, 3/6/9), Flur OG (3/0/21, 3/3/38, 3/3/13, 3/4/10, 3/6/10); alte OG-Zone = „Heizung Bad OG“ (bis Glastaster); Sprache „oben“ stellt alle OG-Räume
+- L-Flag an allen Betriebsartvorwahl-Objekten (1.1.5, 1.1.6) → HA kennt den echten Modus
+- Nach dem Programmieren standen alle Kreise auf Standby und die EG-Sollwerte auf Werkswerten → zurückgesetzt: Komfort; Wohnen 20,5, Bad Yvonne 20,5, Flur EG 20, Ankleide 20, HWR 21, Sauna 20,5, OG alle 20
 - 1-Wire OG: Raumsensoren senden wieder; Estrichfühler OG noch nicht angeklemmt (Busmaster Kanal 3 leer); Schlafzimmer Wand 3/0/14 braucht Timberwolf-Objekt 17
 
 ## 29.11.2026

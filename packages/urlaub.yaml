@@ -28,7 +28,7 @@ automation:
         minutes: "5"
         id: rueckkehr
     variables:
-      zonen: [climate.heizung_wohnzimmer, climate.heizung_obergeschoss_3, climate.heizung_malte, climate.heizung_bad_yvonne_2,
+      zonen: [climate.heizung_wohnzimmer, climate.heizung_obergeschoss_3, climate.heizung_malte, climate.heizung_schlafzimmer, climate.heizung_lara, climate.heizung_flur_og, climate.heizung_bad_yvonne_2,
               climate.heizung_flur_eg, climate.heizung_ankleide, climate.heizung_hwr, climate.heizung_sauna]
       vorheizen: >
         {% set r = states('input_datetime.urlaub_rueckkehr') | as_datetime %}

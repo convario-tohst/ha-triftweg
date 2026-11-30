@@ -239,7 +239,7 @@ climate:
     min_temp: 15
     max_temp: 26
     temperature_step: 0.5
-  - name: "Heizung Obergeschoss" # 1.1.6 Kanäle A,C,D,E (Schlafzimmer, Lara, Flur, Bad) – werden nach und nach eigene Zonen; Ist = Flur OG Wand (1-Wire)
+  - name: "Heizung Bad OG" # 1.1.6 Kanal E (alte gemeinsame OG-Adressen); Ist vorerst Flur OG Wand, ab Glastaster 3/0/22
     temperature_address: "3/0/21"
     target_temperature_address: "3/3/34"
     target_temperature_state_address: "3/3/3"
@@ -258,6 +258,42 @@ climate:
     operation_mode_address: "3/4/8"
     operation_mode_state_address: "3/4/8"
     command_value_state_address: "3/6/8"
+    sync_state: "every 10"
+    operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
+    min_temp: 15
+    max_temp: 26
+    temperature_step: 0.5
+  - name: "Heizung Schlafzimmer" # 1.1.6 Kanal A, eigene Regelung seit 30.11.
+    temperature_address: "3/0/14"
+    target_temperature_address: "3/3/35"
+    target_temperature_state_address: "3/3/10"
+    operation_mode_address: "3/4/7"
+    operation_mode_state_address: "3/4/7"
+    command_value_state_address: "3/6/7"
+    sync_state: "every 10"
+    operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
+    min_temp: 15
+    max_temp: 26
+    temperature_step: 0.5
+  - name: "Heizung Lara" # 1.1.6 Kanal C, eigene Regelung seit 30.11.
+    temperature_address: "3/0/18"
+    target_temperature_address: "3/3/37"
+    target_temperature_state_address: "3/3/12"
+    operation_mode_address: "3/4/9"
+    operation_mode_state_address: "3/4/9"
+    command_value_state_address: "3/6/9"
+    sync_state: "every 10"
+    operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
+    min_temp: 15
+    max_temp: 26
+    temperature_step: 0.5
+  - name: "Heizung Flur OG" # 1.1.6 Kanal D, eigene Regelung seit 30.11.
+    temperature_address: "3/0/21"
+    target_temperature_address: "3/3/38"
+    target_temperature_state_address: "3/3/13"
+    operation_mode_address: "3/4/10"
+    operation_mode_state_address: "3/4/10"
+    command_value_state_address: "3/6/10"
     sync_state: "every 10"
     operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
     min_temp: 15
