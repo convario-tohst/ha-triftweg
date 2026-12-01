@@ -5240,21 +5240,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_wohnzimmer",
-                  "name": "Heizung",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "tile",
                   "entity": "light.dimmer_kuche_decke_2",
                   "name": "Küche Decke",
                   "color": "amber",
@@ -5425,6 +5410,42 @@
                     }
                   ],
                   "features_position": "inline"
+                },
+                {
+                  "type": "custom:mushroom-media-player-card",
+                  "entity": "media_player.ma_wohnzimmer",
+                  "name": "Musik",
+                  "use_media_info": true,
+                  "show_volume_level": true,
+                  "media_controls": [
+                    "play_pause_stop",
+                    "next"
+                  ],
+                  "volume_controls": [
+                    "volume_mute",
+                    "volume_set"
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenz_wohnzimmer",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.dosen_wohnzimmer",
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -5436,6 +5457,21 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_wohnzimmer",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    }
+                  ],
+                  "features_position": "inline"
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -5556,21 +5592,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_flur_eg",
-                  "name": "Heizung",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "tile",
                   "entity": "light.licht_eg_flur_decke",
                   "name": "Decke",
                   "color": "amber",
@@ -5619,6 +5640,14 @@
                     }
                   ],
                   "features_position": "inline"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenzmelder_eg_flur_decke",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -5630,6 +5659,21 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_flur_eg",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    }
+                  ],
+                  "features_position": "inline"
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -5747,21 +5791,6 @@
                     "columns": 6,
                     "rows": 1
                   }
-                },
-                {
-                  "type": "tile",
-                  "entity": "climate.heizung_bad_yvonne_2",
-                  "name": "Heizung",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
                 },
                 {
                   "type": "tile",
@@ -5926,6 +5955,21 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_bad_yvonne_2",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    }
+                  ],
+                  "features_position": "inline"
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -6222,21 +6266,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_ankleide",
-                  "name": "Heizung",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "tile",
                   "entity": "light.ankleide_yvonne_decke",
                   "name": "Decke",
                   "color": "amber",
@@ -6280,6 +6309,21 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_ankleide",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    }
+                  ],
+                  "features_position": "inline"
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -6400,21 +6444,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_hwr",
-                  "name": "Heizung",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "tile",
                   "entity": "light.licht_sauna_decke",
                   "name": "Decke",
                   "color": "amber",
@@ -6429,6 +6458,14 @@
                     }
                   ],
                   "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenz_hwr",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -6440,6 +6477,21 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_hwr",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    }
+                  ],
+                  "features_position": "inline"
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -6560,21 +6612,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_bad_og",
-                  "name": "Heizung (ganzes OG)",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "tile",
                   "entity": "light.dimmer_flur_og",
                   "name": "Decke",
                   "color": "amber",
@@ -6616,6 +6653,14 @@
                     }
                   ],
                   "features_position": "inline"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenz_flur_og",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -6627,6 +6672,35 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_flur_og",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    },
+                    {
+                      "type": "climate-preset-modes",
+                      "style": "icons",
+                      "preset_modes": [
+                        "comfort",
+                        "standby",
+                        "economy",
+                        "building_protection"
+                      ]
+                    }
+                  ],
+                  "features_position": "inline",
+                  "state_content": [
+                    "preset_mode",
+                    "current_temperature"
+                  ]
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -6988,6 +7062,14 @@
                   "grid_options": {
                     "columns": "full"
                   }
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenzmelder_og_schlafzimmer_decke",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -6999,6 +7081,35 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_schlafzimmer",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    },
+                    {
+                      "type": "climate-preset-modes",
+                      "style": "icons",
+                      "preset_modes": [
+                        "comfort",
+                        "standby",
+                        "economy",
+                        "building_protection"
+                      ]
+                    }
+                  ],
+                  "features_position": "inline",
+                  "state_content": [
+                    "preset_mode",
+                    "current_temperature"
+                  ]
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -7208,6 +7319,24 @@
                     }
                   ],
                   "features_position": "inline"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenzmelder_og_malte_decke",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.internet_malte_handy",
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -7219,6 +7348,35 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_malte",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    },
+                    {
+                      "type": "climate-preset-modes",
+                      "style": "icons",
+                      "preset_modes": [
+                        "comfort",
+                        "standby",
+                        "economy",
+                        "building_protection"
+                      ]
+                    }
+                  ],
+                  "features_position": "inline",
+                  "state_content": [
+                    "preset_mode",
+                    "current_temperature"
+                  ]
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -7402,6 +7560,14 @@
                     }
                   ],
                   "features_position": "inline"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenzmelder_og_lara_decke",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -7413,6 +7579,35 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_lara",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    },
+                    {
+                      "type": "climate-preset-modes",
+                      "style": "icons",
+                      "preset_modes": [
+                        "comfort",
+                        "standby",
+                        "economy",
+                        "building_protection"
+                      ]
+                    }
+                  ],
+                  "features_position": "inline",
+                  "state_content": [
+                    "preset_mode",
+                    "current_temperature"
+                  ]
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -7563,6 +7758,42 @@
                   "grid_options": {
                     "columns": "full"
                   }
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_bad_og",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    },
+                    {
+                      "type": "climate-preset-modes",
+                      "style": "icons",
+                      "preset_modes": [
+                        "comfort",
+                        "standby",
+                        "economy",
+                        "building_protection"
+                      ]
+                    }
+                  ],
+                  "features_position": "inline",
+                  "state_content": [
+                    "preset_mode",
+                    "current_temperature"
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.temperatur_bad_og",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             }
@@ -7615,6 +7846,14 @@
                     }
                   ],
                   "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenz_ankleide_tobias",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             }
@@ -7790,21 +8029,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_sauna",
-                  "name": "Heizung",
-                  "color": "deep-orange",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "features": [
-                    {
-                      "type": "target-temperature"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "tile",
                   "entity": "switch.saunaofen",
                   "name": "Saunaofen",
                   "icon": "mdi:fire",
@@ -7891,6 +8115,14 @@
                   "grid_options": {
                     "columns": 6
                   }
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.prasenzmelder_sauna",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             },
@@ -7902,6 +8134,21 @@
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.heizung_sauna",
+                  "name": "Heizung",
+                  "color": "deep-orange",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "target-temperature"
+                    }
+                  ],
+                  "features_position": "inline"
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -8028,6 +8275,13 @@
                   "vertical": false,
                   "grid_options": {
                     "columns": "full"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.helligkeit_werkstatt",
+                  "grid_options": {
+                    "columns": 6
                   }
                 }
               ]

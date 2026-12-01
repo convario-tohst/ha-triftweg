@@ -50,12 +50,16 @@ automation:
         from: "off"
         to: "on"
         id: an
+      # 01.12.: "aus" auch nach Neustart/Reload (unavailable → off) und als Kontrolle alle 5 min,
+      #   damit das Licht nicht anbleibt, wenn der Wechsel on→off verpasst wurde oder jemand von Hand eingeschaltet hat
       - trigger: state
         entity_id: binary_sensor.prasenz_hwr
-        from: "on"
         to: "off"
         for: { minutes: "{{ states('input_number.hwr_nachlauf') | int(5) }}" }
         id: aus
+      - trigger: time_pattern
+        minutes: "/5"
+        id: kontrolle
     conditions:
       - condition: state
         entity_id: input_boolean.hwr_praesenz_licht
@@ -81,7 +85,10 @@ automation:
                 data:
                   brightness_pct: >
                     {{ states('input_number.hwr_helligkeit_nacht' if nacht else 'input_number.hwr_helligkeit_tag') | int(60) }}
-          - conditions: "{{ trigger.id == 'aus' }}"
+          - conditions: >
+              {{ trigger.id == 'aus' or (trigger.id == 'kontrolle' and is_state('light.licht_sauna_decke', 'on')
+                 and is_state('binary_sensor.prasenz_hwr', 'off')
+                 and (now() - states.binary_sensor.prasenz_hwr.last_changed).total_seconds() > states('input_number.hwr_nachlauf') | int(5) * 60) }}
             sequence:
               - action: light.turn_off
                 target: { entity_id: light.licht_sauna_decke }

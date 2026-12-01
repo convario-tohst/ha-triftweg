@@ -1,9 +1,12 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
 ## 01.12.2026
+- HWR-Licht: geht jetzt auch aus, wenn der Wechsel Präsenz→aus verpasst wurde (Neustart/Reload) oder von Hand eingeschaltet wurde (Kontrolle alle 5 min)
+- KNX: HA sendet Uhrzeit 11/0/1, Datum 11/0/2, Datum+Uhrzeit 11/0/3 (für Glastaster-Anzeige)
+- Heizung Ankleide: Modus-Status 3/4/2 wieder aktiv (L-Flag gesetzt) – zeigte nach Neustart fälschlich Standby
 - Bad OG: Glastaster 1.1.35 (vorher Sauna) im Bad OG – Ist 3/0/22, Tasten 1/2 Decke (0/0/1, 0/1/1, Status Dimmwert 0/2/8), 5/6 Heizung (3/3/19, Anzeige 3/3/3); Aktor 1.1.6 Kanal E Ist 3/0/22
 - Timberwolf: Objekt 25 (3/0/22) ohne Quelle (bisher Flur-OG-Wert); HA: climate.heizung_bad_og (neue ID), alte unavailable Klima-Entitäten gelöscht, Dashboard/Abwesenheit/Urlaub/Sprache umgestellt
-- Offen: In der ETS Timberwolf-Objekt 25 von 3/0/22 lösen (antwortet sonst auf Leseanfragen mit altem Flurwert)
+- Timberwolf-Objekt 25 in der ETS von 3/0/22 gelöst – nur noch Glastaster auf 3/0/22
 
 ## 30.11.2026
 - Sauna-Heizung: Ist-Temperatur 3/0/24 kommt jetzt vom 1-Wire-Sensor Sauna (Timberwolf Obj. 26), nicht mehr vom Glastaster 1.1.35 (1-Wire misst ca. 0,9 °C mehr; bewusst ohne Korrektur)

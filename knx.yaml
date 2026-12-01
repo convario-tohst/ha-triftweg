@@ -328,7 +328,7 @@ climate:
     target_temperature_address: "3/3/29"
     target_temperature_state_address: "3/3/1"
     operation_mode_address: "3/4/2"
-    # 21.11.: kein Status-Abfragen – 3/4/2 antwortet nicht auf Lesen (46.000 Warnungen im Protokoll)
+    operation_mode_state_address: "3/4/2" # seit 30.11. L-Flag gesetzt, antwortet wieder
     command_value_state_address: "3/6/2"
     sync_state: "every 10" # Timberwolf sendet nur bei Änderung -> alle 10 min nachfragen
     operation_modes: ["Comfort", "Standby", "Night", "Frost Protection"]
@@ -541,3 +541,12 @@ sensor:
   - { name: "Absolute Feuchte Sauna Aufenthaltsraum", state_address: "12/2/0", type: absolute_humidity, sync_state: "every 10" }
   - { name: "Helligkeit Sauna Aufenthaltsraum", state_address: "4/1/24", type: illuminance, sync_state: "every 10" }
   - { name: "Taupunkt Sauna Aufenthaltsraum", state_address: "4/2/24", type: temperature, sync_state: "every 10" }
+
+# 01.12.: Uhrzeit und Datum für die Glastaster (HA sendet stündlich und auf Leseanfrage)
+expose:
+  - type: time
+    address: "11/0/1"
+  - type: date
+    address: "11/0/2"
+  - type: datetime
+    address: "11/0/3"
