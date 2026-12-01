@@ -239,8 +239,8 @@ climate:
     min_temp: 15
     max_temp: 26
     temperature_step: 0.5
-  - name: "Heizung Bad OG" # 1.1.6 Kanal E (alte gemeinsame OG-Adressen); Ist vorerst Flur OG Wand, ab Glastaster 3/0/22
-    temperature_address: "3/0/21"
+  - name: "Heizung Bad OG" # 1.1.6 Kanal E (gemeinsame OG-Adressen gehören jetzt nur dem Bad); Ist = Glastaster 1.1.35 (seit 01.12.)
+    temperature_address: "3/0/22"
     target_temperature_address: "3/3/34"
     target_temperature_state_address: "3/3/3"
     operation_mode_address: "3/4/6"

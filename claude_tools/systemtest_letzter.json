@@ -1,10 +1,17 @@
 [
 {
 "p": 2,
-"k": "Heizung & Klima",
-"t": "Entfeuchter (Schlafzimmer) Dehumidifier",
+"k": "System",
+"t": "45 Vorlagen-Sensoren liefern Werte",
 "s": "fehler",
-"i": "unavailable"
+"i": "['sensor.feuchte_eg', 'sensor.feuchte_innen', 'sensor.feuchte_og']"
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "linkplay: Schlafzimmer",
+"s": "fehler",
+"i": "setup_retry"
 },
 {
 "p": 3,
@@ -23,23 +30,9 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
-"s": "warnung",
-"i": "seit 158 h ununterbrochen besetzt – Melder prüfen"
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
-"s": "warnung",
-"i": "seit 15 h ununterbrochen besetzt – Melder prüfen"
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 395 h"
+"i": "letzte Auslösung vor 422 h"
 },
 {
 "p": 1,
@@ -50,213 +43,24 @@
 },
 {
 "p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Absolute Feuchte Lara aktuell",
-"s": "warnung",
-"i": "unknown, 190 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Absolute Feuchte Malte aktuell",
-"s": "warnung",
-"i": "8.86, 190 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Absolute Feuchte Schlafzimmer aktuell",
-"s": "warnung",
-"i": "6.6, 86 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Flur EG aktuell",
-"s": "warnung",
-"i": "43.72, 7 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Lara aktuell",
-"s": "warnung",
-"i": "49.24, 190 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Malte aktuell",
-"s": "warnung",
-"i": "41.24, 180 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Schlafzimmer aktuell",
-"s": "warnung",
-"i": "40.02, 87 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Ankleide aktuell",
-"s": "warnung",
-"i": "4.0, 62 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Bad Yvonne aktuell",
-"s": "warnung",
-"i": "3.0, 13 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Flur EG aktuell",
-"s": "warnung",
-"i": "1.0, 11 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Flur OG aktuell",
-"s": "warnung",
-"i": "1.0, 9 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Gästebad Wand aktuell",
-"s": "warnung",
-"i": "1.0, 10 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit HWR aktuell",
-"s": "warnung",
-"i": "3.0, 10 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Lara aktuell",
-"s": "warnung",
-"i": "1.0, 37 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Malte aktuell",
-"s": "warnung",
-"i": "3.0, 157 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
-"s": "warnung",
-"i": "1.0, 35 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Schlafzimmer aktuell",
-"s": "warnung",
-"i": "1.0, 35 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Werkstatt aktuell",
-"s": "warnung",
-"i": "0.0, 43 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Lara aktuell",
-"s": "warnung",
-"i": "unknown, 190 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Malte aktuell",
-"s": "warnung",
-"i": "unknown, 190 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Schlafzimmer aktuell",
-"s": "warnung",
-"i": "5.26, 86 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Ankleide aktuell",
-"s": "warnung",
-"i": "18.5, 8 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Bad Yvonne aktuell",
-"s": "warnung",
-"i": "19.75, 9 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Lara aktuell",
-"s": "warnung",
-"i": "18.75, 6 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Schlafzimmer aktuell",
-"s": "warnung",
-"i": "unknown, 190 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
 "k": "System",
 "t": "Keine neuen Fehler im HA-Log (2 h)",
 "s": "warnung",
-"i": "homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data"
+"i": "homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data | pymammotion.client: get_stream_subscription for 4FGU1eEjWwWSPRmGYw59kkGMQD returned no data (response=Response(code=505"
 },
 {
 "p": 3,
 "k": "Komfort",
 "t": "Batterien > 20 %",
 "s": "warnung",
-"i": "MalteAndroid2026 Battery level 1 %"
-},
-{
-"p": 3,
-"k": "Sprache",
-"t": "Stripe Bad Yvonne: Mikrofon für Musik-Effekte aktiv",
-"s": "warnung",
-"i": "PDM digital  - quiet"
+"i": "MalteAndroid2026 Battery level 0 %"
 },
 {
 "p": 3,
 "k": "Sprache",
 "t": "Keine nicht erreichbaren Geräte für Sprache freigegeben",
 "s": "warnung",
-"i": "['binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.waschtrockner_door', 'humidifier.entfeuchter_og', 'light.einfahrt_licht', 'light.mulltonne_licht', 'media_player.browser_mod_5bc0dd37_30fa0ee0', 'media_playe"
-},
-{
-"p": 2,
-"k": "Anwesenheit",
-"t": "Handy Yvonne Ohst meldet sich",
-"s": "info",
-"i": "seit 9.4 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "['binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.waschtrockner_door', 'light.einfahrt_licht', 'light.mulltonne_licht', 'media_player.browser_mod_5bc0dd37_30fa0ee0', 'media_player.ma_schlafzimmer', 'media_pl"
 },
 {
 "p": 3,
@@ -353,20 +157,6 @@
 "p": 3,
 "k": "Ausgeschaltete Automationen",
 "t": "„Lüftung: Boost bei Badbenutzung“ ist ausgeschaltet",
-"s": "info",
-"i": ""
-},
-{
-"p": 3,
-"k": "Ausgeschaltete Automationen",
-"t": "„Präsenz Malte“ ist ausgeschaltet",
-"s": "info",
-"i": ""
-},
-{
-"p": 3,
-"k": "Ausgeschaltete Automationen",
-"t": "„Präsenz Lara“ ist ausgeschaltet",
 "s": "info",
 "i": ""
 },
@@ -611,7 +401,49 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
+"t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
 "t": "Präsenz Bewegung im Haus hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Pr?senz Sauna au?en hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Bad Yvonne hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Flur OG hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz HWR hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
 },
@@ -632,7 +464,14 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Schlafzimmer Decke hängt nicht auf 'besetzt'",
+"t": "Präsenz Präsenzmelder Außensauna hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder EG Flur Decke hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
 },
@@ -646,13 +485,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Pr?senz Sauna au?en meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Ankleide Tobias meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
@@ -660,42 +492,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Bad Yvonne meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Flur OG meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Gästebad meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz HWR meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder Außensauna meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder EG Flur Decke meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -710,6 +507,13 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder OG Malte Decke meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Schlafzimmer Decke meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -947,6 +751,27 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
+"t": "„Präsenz Malte“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Präsenz Malte“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Präsenz Malte“: lief zuletzt erfolgreich (72 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
 "t": "„Präsenz: beim Aktivieren sofort Licht, wenn jemand da ist“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -983,6 +808,27 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Präsenz EG Flur“: lief zuletzt erfolgreich (72 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Präsenz Lara“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Präsenz Lara“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Präsenz Lara“: lief zuletzt erfolgreich (72 h)",
 "s": "ok",
 "i": ""
 },
@@ -1052,7 +898,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "13 Präsenz-Licht-Automationen erkannt",
+"t": "15 Präsenz-Licht-Automationen erkannt",
 "s": "ok",
 "i": ""
 },
@@ -1095,6 +941,13 @@
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Tobias Ohst meldet sich",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Anwesenheit",
+"t": "Handy Yvonne Ohst meldet sich",
 "s": "ok",
 "i": ""
 },
@@ -2578,6 +2431,13 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Entfeuchter (Schlafzimmer) Dehumidifier",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Entfeuchter OG Soll",
 "s": "ok",
 "i": ""
@@ -2655,6 +2515,13 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Heizung Heizung Flur OG",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Heizung Heizung HWR",
 "s": "ok",
 "i": ""
@@ -2662,7 +2529,21 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Heizung Heizung Obergeschoss",
+"t": "Heizung Heizung Lara",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Heizung Heizung Malte",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Heizung Heizung Bad OG",
 "s": "ok",
 "i": ""
 },
@@ -2670,6 +2551,13 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Heizung Heizung Sauna",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Heizung Heizung Schlafzimmer",
 "s": "ok",
 "i": ""
 },
@@ -2725,7 +2613,28 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Absolute Feuchte Lara aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Absolute Feuchte Malte aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Absolute Feuchte Sauna Aufenthaltsraum aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Absolute Feuchte Schlafzimmer aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2753,6 +2662,13 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Feuchte Flur EG aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Feuchte Flur OG aktuell",
 "s": "ok",
 "i": ""
@@ -2774,7 +2690,28 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Feuchte Lara aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Malte aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Feuchte Sauna Aufenthaltsraum aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Schlafzimmer aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2788,6 +2725,13 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Ankleide aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Außen aktuell",
 "s": "ok",
 "i": ""
@@ -2795,7 +2739,77 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Bad Yvonne aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Flur EG aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Flur OG aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Gästebad Wand aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit HWR aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Lara aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Malte aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Schlafzimmer aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2851,7 +2865,28 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Lara aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Malte aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Taupunkt Sauna Aufenthaltsraum aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Schlafzimmer aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2865,7 +2900,21 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Temperatur Ankleide aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Temperatur Bad OG aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Bad Yvonne aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2887,6 +2936,13 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur HWR aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Lara aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2915,6 +2971,13 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur Sauna Aufenthaltsraum aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Schlafzimmer aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3390,13 +3453,6 @@
 {
 "p": 2,
 "k": "System",
-"t": "45 Vorlagen-Sensoren liefern Werte",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "System",
 "t": "Keine Endlosschleifen in Vorlagen (30 min)",
 "s": "ok",
 "i": ""
@@ -3601,13 +3657,6 @@
 "p": 3,
 "k": "Integrationen",
 "t": "browser_mod: Browser Mod",
-"s": "ok",
-"i": ""
-},
-{
-"p": 3,
-"k": "Integrationen",
-"t": "linkplay: Schlafzimmer",
 "s": "ok",
 "i": ""
 },
@@ -4238,6 +4287,13 @@
 "p": 3,
 "k": "Sprache",
 "t": "Effekt-Skript: 26 Effektnamen im WLED vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Sprache",
+"t": "Stripe Bad Yvonne: Mikrofon für Musik-Effekte aktiv",
 "s": "ok",
 "i": ""
 },

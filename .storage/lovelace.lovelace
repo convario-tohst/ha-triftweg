@@ -607,9 +607,9 @@
                 {
                   "type": "custom:mushroom-template-card",
                   "primary": "Heizung",
-                  "secondary": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_obergeschoss_3','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{% set u = m | unique | list %}{{ (n.get(u[0], u[0]) if u | count == 1 else (m | map('replace','comfort','Komfort') | map('replace','standby','Standby') | map('replace','economy','Nacht') | map('replace','building_protection','Frostschutz') | list | unique | join(' / '))) ~ ' · ' if m }}Ø {{ (z | map('state_attr','current_temperature') | select('number') | list | average(0)) | round(1) }} °C · {{ z | select('is_state_attr','hvac_action','heating') | list | count }} heizen",
-                  "icon": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_obergeschoss_3','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'mdi:radiator' if m | select('eq','comfort') | list | count == m | count else 'mdi:radiator-low' }}",
-                  "icon_color": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_obergeschoss_3','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'deep-orange' if m | select('eq','comfort') | list | count == m | count else ('blue' if 'comfort' not in m else 'amber') }}",
+                  "secondary": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{% set u = m | unique | list %}{{ (n.get(u[0], u[0]) if u | count == 1 else (m | map('replace','comfort','Komfort') | map('replace','standby','Standby') | map('replace','economy','Nacht') | map('replace','building_protection','Frostschutz') | list | unique | join(' / '))) ~ ' · ' if m }}Ø {{ (z | map('state_attr','current_temperature') | select('number') | list | average(0)) | round(1) }} °C · {{ z | select('is_state_attr','hvac_action','heating') | list | count }} heizen",
+                  "icon": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'mdi:radiator' if m | select('eq','comfort') | list | count == m | count else 'mdi:radiator-low' }}",
+                  "icon_color": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'deep-orange' if m | select('eq','comfort') | list | count == m | count else ('blue' if 'comfort' not in m else 'amber') }}",
                   "badge_color": "grey",
                   "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_heizung', 'on') else 'mdi:chevron-down' }}",
                   "tap_action": {
@@ -782,7 +782,7 @@
                       },
                       {
                         "type": "tile",
-                        "entity": "climate.heizung_obergeschoss_3",
+                        "entity": "climate.heizung_bad_og",
                         "name": "Bad OG",
                         "color": "deep-orange",
                         "grid_options": {
@@ -6560,7 +6560,7 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "climate.heizung_obergeschoss_3",
+                  "entity": "climate.heizung_bad_og",
                   "name": "Heizung (ganzes OG)",
                   "color": "deep-orange",
                   "grid_options": {

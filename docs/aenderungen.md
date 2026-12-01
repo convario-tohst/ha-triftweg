@@ -1,5 +1,10 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 01.12.2026
+- Bad OG: Glastaster 1.1.35 (vorher Sauna) im Bad OG – Ist 3/0/22, Tasten 1/2 Decke (0/0/1, 0/1/1, Status Dimmwert 0/2/8), 5/6 Heizung (3/3/19, Anzeige 3/3/3); Aktor 1.1.6 Kanal E Ist 3/0/22
+- Timberwolf: Objekt 25 (3/0/22) ohne Quelle (bisher Flur-OG-Wert); HA: climate.heizung_bad_og (neue ID), alte unavailable Klima-Entitäten gelöscht, Dashboard/Abwesenheit/Urlaub/Sprache umgestellt
+- Offen: In der ETS Timberwolf-Objekt 25 von 3/0/22 lösen (antwortet sonst auf Leseanfragen mit altem Flurwert)
+
 ## 30.11.2026
 - Sauna-Heizung: Ist-Temperatur 3/0/24 kommt jetzt vom 1-Wire-Sensor Sauna (Timberwolf Obj. 26), nicht mehr vom Glastaster 1.1.35 (1-Wire misst ca. 0,9 °C mehr; bewusst ohne Korrektur)
 - Heizung OG raumweise: Malte eigener Regler (1.1.6 Kanal B: Ist 3/0/17, Komfort 3/3/36, aktuell 3/3/11, Modus 3/4/8, Stellwert 3/6/8) → climate.heizung_malte in HA, Dashboard, Abwesenheit/Urlaub/Sprache; ETS-Import-Datei knx/Triftweg_Heizung_OG_GA.csv (Schlafzimmer, Lara, Flur OG folgen)
