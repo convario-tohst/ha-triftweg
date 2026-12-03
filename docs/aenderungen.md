@@ -1,5 +1,11 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 03.12.2026
+- Küche: Funktion „Kochen“ – Vallox Boost 100 % für einstellbare Dauer (Standard 60 min, 15–120 min), Timer zeigt Restzeit; Kachel auf Wohnen & Küche und Startseite „Schnell“ (tippen = an/aus, halten = Dauer). Endet beim Verlassen des Hauses; Bad-Boost verkürzt Kochen nicht mehr (packages/lueftung_kochen.yaml)
+- Lüftung Analyse 29.11.–03.12.: Away-Profil lief nur 2,5 h (Ø 5 %), Home 93 h (Ø 35 %) – die Abwesenheit greift selten, daher lief die Lüftung bei leerem Haus auf Home-Stufe
+- Neu: tagsüber (7–22) nach 60 min ohne Bewegung im Haus → Home-Stufe auf Minimum 15 % (bei „trocknen“ 25 %), sofort zurück bei Bewegung
+- Away-Trocknen 50 % → 25 %, nie höher als Trocknen mit Leuten, bei Außen < 5 °C max. 40 %
+
 ## 01.12.2026
 - HWR-Licht: geht jetzt auch aus, wenn der Wechsel Präsenz→aus verpasst wurde (Neustart/Reload) oder von Hand eingeschaltet wurde (Kontrolle alle 5 min)
 - KNX: HA sendet Uhrzeit 11/0/1, Datum 11/0/2, Datum+Uhrzeit 11/0/3 (für Glastaster-Anzeige)

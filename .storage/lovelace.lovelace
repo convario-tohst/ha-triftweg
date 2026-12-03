@@ -313,6 +313,26 @@
                       "action": "toggle"
                     }
                   }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "timer.lueftung_kochen",
+                  "primary": "Kochen – Lüftung 100 %",
+                  "secondary": "{% if is_state('timer.lueftung_kochen','active') %}läuft bis {{ as_timestamp(state_attr('timer.lueftung_kochen','finishes_at')) | timestamp_custom('%H:%M') }} · tippen = aus{% else %}tippen = {{ states('input_number.lueftung_kochen_dauer') | int }} min Boost · halten = Dauer{% endif %}",
+                  "icon": "mdi:pot-steam",
+                  "icon_color": "{{ 'red' if is_state('timer.lueftung_kochen','active') else 'grey' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.lueftung_kochen_umschalten"
+                  },
+                  "hold_action": {
+                    "action": "more-info",
+                    "entity": "input_number.lueftung_kochen_dauer"
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
                 }
               ]
             },
@@ -5306,6 +5326,26 @@
                     }
                   ],
                   "features_position": "bottom"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "timer.lueftung_kochen",
+                  "primary": "Kochen – Lüftung 100 %",
+                  "secondary": "{% if is_state('timer.lueftung_kochen','active') %}läuft bis {{ as_timestamp(state_attr('timer.lueftung_kochen','finishes_at')) | timestamp_custom('%H:%M') }} · tippen = aus{% else %}tippen = {{ states('input_number.lueftung_kochen_dauer') | int }} min Boost · halten = Dauer{% endif %}",
+                  "icon": "mdi:pot-steam",
+                  "icon_color": "{{ 'red' if is_state('timer.lueftung_kochen','active') else 'grey' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.lueftung_kochen_umschalten"
+                  },
+                  "hold_action": {
+                    "action": "more-info",
+                    "entity": "input_number.lueftung_kochen_dauer"
+                  },
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  }
                 },
                 {
                   "type": "custom:mushroom-chips-card",

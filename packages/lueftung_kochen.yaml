@@ -1,0 +1,76 @@
+# Küche: Kochen-Funktion (03.12., Wunsch Tobias)
+# Vallox-Profil Boost (= 100 %) für einstellbare Dauer (Standard 60 min, max. 120 min).
+# Danach kehrt die Vallox selbst ins vorherige Profil zurück. Der Timer zeigt die Restzeit im Dashboard.
+# Nochmal drücken = vorzeitig beenden. Beim Verlassen des Hauses wird Kochen beendet.
+
+input_number:
+  lueftung_kochen_dauer:
+    name: "Lüftung Kochen: Dauer"
+    icon: mdi:timer-cog-outline
+    min: 15
+    max: 120
+    step: 15
+    unit_of_measurement: min
+
+timer:
+  lueftung_kochen:
+    name: "Lüftung Kochen"
+    icon: mdi:pot-steam
+
+script:
+  lueftung_kochen_umschalten:
+    alias: "Lüftung: Kochen an/aus"
+    icon: mdi:pot-steam
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: timer.lueftung_kochen
+            state: "active"
+        then:
+          - action: script.lueftung_kochen_aus
+        else:
+          - action: script.lueftung_kochen_an
+
+  lueftung_kochen_an:
+    alias: "Lüftung: Kochen starten"
+    icon: mdi:pot-steam
+    mode: restart
+    variables:
+      dauer: "{{ states('input_number.lueftung_kochen_dauer') | int(60) }}"
+    sequence:
+      - action: vallox.set_profile
+        data:
+          profile: boost
+          duration: "{{ dauer }}"
+      - action: timer.start
+        target: { entity_id: timer.lueftung_kochen }
+        data:
+          duration: "{{ '%02d:%02d:00' % (dauer // 60, dauer % 60) }}"
+
+  lueftung_kochen_aus:
+    alias: "Lüftung: Kochen beenden"
+    icon: mdi:pot-off-outline
+    mode: single
+    sequence:
+      - action: timer.cancel
+        target: { entity_id: timer.lueftung_kochen }
+      - action: vallox.set_profile
+        data:
+          profile: "{{ 'away' if is_state('input_boolean.haus_abwesend', 'on') else 'home' }}"
+
+automation:
+  - id: lueftung_kochen_bei_abwesenheit_aus
+    alias: "Lüftung Kochen: beim Verlassen beenden"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.haus_abwesend
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: timer.lueftung_kochen
+        state: "active"
+    actions:
+      - action: timer.cancel
+        target: { entity_id: timer.lueftung_kochen }

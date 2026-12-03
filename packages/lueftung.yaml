@@ -49,6 +49,10 @@ automation:
       - condition: state
         entity_id: input_boolean.haus_abwesend
         state: "off"
+      # 03.12.: Kochen-Boost nicht durch 10-min-Bad-Boost verkürzen
+      - condition: state
+        entity_id: timer.lueftung_kochen
+        state: "idle"
       # Kamin-Profil nicht überschreiben
       - condition: not
         conditions:

@@ -8,6 +8,8 @@
 # 07.11.: Bei Außenluft < 5 °C max. 40 % Drehzahl (Zugluft/Wärmeverlust). Stufen Trocknen 45 %, nachts 35 %.
 # 07.11.: Hängende 1-Wire-Werte: ein Wert zählt nur als frisch, wenn er sich in den letzten 12 h UND nach dem
 #   letzten HA-Start (+10 min) geändert hat (vorher galten hängende Werte nach jedem Neustart 12 h als frisch).
+# 03.12.: Tagsüber ohne Bewegung >= 60 min → Minimum (15 %) bzw. Trocknen-leer; Away-Trocknen nie über Home-Trocknen,
+#   bei Kälte max. 40 %.
 # Geregelt werden nur die Drehzahlen der Profile "Home" und "Away"; Boost/Kamin bleiben unberührt.
 
 input_boolean:
@@ -197,6 +199,14 @@ automation:
           - input_number.lueftung_stufe_abwesend_trocknen
       - trigger: time
         at: ["07:00:00", "22:00:00"]
+      # 03.12.: "ruhig" sofort erkennen bzw. sofort wieder hochfahren
+      - trigger: state
+        entity_id: binary_sensor.bewegung_im_haus
+        to: "off"
+        for: "01:00:00"
+      - trigger: state
+        entity_id: binary_sensor.bewegung_im_haus
+        to: "on"
     conditions:
       - condition: state
         entity_id: input_boolean.raumfeuchte_automatik
@@ -208,13 +218,23 @@ automation:
       trocknen: "{{ states('input_number.lueftung_stufe_trocknen') | int(45) }}"
       # Außenluft < 5 °C: höchstens 40 % (Zugluft, Wärmeverlust) – 07.11.
       kalt: "{{ states('sensor.vallox_aussenluft') | float(10) < 5 }}"
+      # 03.12.: tagsüber (07–22) seit >= 60 min keine Bewegung im Haus → "ruhig": Lüftung runter,
+      #   auch wenn die Abwesenheit nicht erkannt wurde (die griff in 4 Tagen nur 2,5 h).
+      ruhig: >
+        {{ not nacht and is_state('binary_sensor.bewegung_im_haus', 'off')
+           and (now() - states.binary_sensor.bewegung_im_haus.last_changed).total_seconds() >= 3600 }}
+      # Trocknen ohne Leute: höchstens wie Trocknen mit Leuten, bei Kälte max. 40 % (03.12.: war 50 % > Home)
+      trocknen_leer: >
+        {% set v = [states('input_number.lueftung_stufe_abwesend_trocknen') | int(25), trocknen] | min %}
+        {{ [v, 40] | min if kalt else v }}
       soll_home: >
-        {% if modus == 'trocknen' %}{% set v = [trocknen, states('input_number.lueftung_stufe_trocknen_nacht') | int(35)] | min if nacht else trocknen %}
+        {% if ruhig %}{% set v = trocknen_leer if modus == 'trocknen' else states('input_number.lueftung_stufe_minimum') | int(15) %}
+        {% elif modus == 'trocknen' %}{% set v = [trocknen, states('input_number.lueftung_stufe_trocknen_nacht') | int(35)] | min if nacht else trocknen %}
         {% elif modus in ['außen feuchter', 'zu trocken'] %}{% set v = states('input_number.lueftung_stufe_minimum') | int(15) %}
         {% else %}{% set v = states('input_number.lueftung_stufe_normal') | int(30) %}{% endif %}
         {{ [v | int, 40] | min if kalt else v | int }}
       soll_away: >
-        {% if modus == 'trocknen' %}{{ states('input_number.lueftung_stufe_abwesend_trocknen') | int(50) }}
+        {% if modus == 'trocknen' %}{{ trocknen_leer | int }}
         {% else %}5{% endif %}
     actions:
       - if: "{{ state_attr('fan.vallox', 'fan_speed_home') | int(-1) != soll_home | int }}"
