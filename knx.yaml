@@ -539,7 +539,7 @@ sensor:
   - { name: "Temperatur Sauna Aufenthaltsraum", state_address: "12/0/0", type: temperature, sync_state: "every 10" }
   - { name: "Feuchte Sauna Aufenthaltsraum", state_address: "12/1/0", type: humidity, sync_state: "every 10" }
   - { name: "Absolute Feuchte Sauna Aufenthaltsraum", state_address: "12/2/0", type: absolute_humidity, sync_state: "every 10" }
-  - { name: "Helligkeit Sauna Aufenthaltsraum", state_address: "4/1/24", type: illuminance, sync_state: "every 10" }
+  - { name: "Helligkeit Sauna Aufenthaltsraum", state_address: "4/1/24", type: illuminance, sync_state: false } # 03.12.: GA antwortet nicht auf Lesen (4756 Warnungen), Wert kommt bei Änderung
   - { name: "Taupunkt Sauna Aufenthaltsraum", state_address: "4/2/24", type: temperature, sync_state: "every 10" }
 
 # 01.12.: Uhrzeit und Datum für die Glastaster (HA sendet stündlich und auf Leseanfrage)

@@ -2,9 +2,11 @@
 
 ## 03.12.2026
 - Küche: Funktion „Kochen“ – Vallox Boost 100 % für einstellbare Dauer (Standard 60 min, 15–120 min), Timer zeigt Restzeit; Kachel auf Wohnen & Küche und Startseite „Schnell“ (tippen = an/aus, halten = Dauer). Endet beim Verlassen des Hauses; Bad-Boost verkürzt Kochen nicht mehr (packages/lueftung_kochen.yaml)
-- Lüftung Analyse 29.11.–03.12.: Away-Profil lief nur 2,5 h (Ø 5 %), Home 93 h (Ø 35 %) – die Abwesenheit greift selten, daher lief die Lüftung bei leerem Haus auf Home-Stufe
+- Lüftung Analyse 29.11.–03.12.: Away-Profil lief nur 2,5 h (Ø 5 %), Home 93 h (Ø 35 %) (nicht aussagekräftig: alle krank zu Hause)
 - Neu: tagsüber (7–22) nach 60 min ohne Bewegung im Haus → Home-Stufe auf Minimum 15 % (bei „trocknen“ 25 %), sofort zurück bei Bewegung
 - Away-Trocknen 50 % → 25 %, nie höher als Trocknen mit Leuten, bei Außen < 5 °C max. 40 %
+- Müll-Durchsage: fiel 03.12. 19:05 aus („command to the player failed“ bei Music Assistant) → spielt MA nach 6 s nicht, Rückfall direkt per TTS auf den Lautsprecher
+- KNX: Helligkeit Sauna Aufenthaltsraum 4/1/24 wird nicht mehr abgefragt (antwortet nicht, 4756 Warnungen), Wert kommt bei Änderung
 
 ## 01.12.2026
 - HWR-Licht: geht jetzt auch aus, wenn der Wechsel Präsenz→aus verpasst wurde (Neustart/Reload) oder von Hand eingeschaltet wurde (Kontrolle alle 5 min)

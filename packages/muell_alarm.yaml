@@ -86,7 +86,11 @@ script:
     sequence:
       # 21.11.: play_announcement liefert keine Antwort → response_variable entfernt (ließ das Skript seit 20.11. abbrechen)
       # Music Assistant erreichbar: Durchsage mit fester Lautstärke 20 % (laufende Musik wird kurz abgesenkt)
-      - if: "{{ states('media_player.ma_wohnzimmer') not in ['unavailable', 'unknown'] }}"
+      # 03.12.: Music Assistant meldete "The command to the player failed" → Durchsage fiel aus.
+      #   Jetzt: MA versuchen; spielt der Player nicht innerhalb von 6 s, direkt per TTS auf den Lautsprecher.
+      - variables:
+          ma_ok: "{{ states('media_player.ma_wohnzimmer') not in ['unavailable', 'unknown'] }}"
+      - if: "{{ ma_ok }}"
         then:
           - action: music_assistant.play_announcement
             continue_on_error: true
@@ -94,8 +98,12 @@ script:
             data:
               url: "media-source://tts/tts.home_assistant_cloud?message={{ text | urlencode }}&language=de-DE"
               announce_volume: 20
-        else:
-          # Rückfall ohne Music Assistant: direkt auf den Lautsprecher (nur wenn dort gerade nichts läuft)
+          - wait_template: "{{ is_state('media_player.ma_wohnzimmer', 'playing') or is_state('media_player.wohnzimmer', 'playing') }}"
+            timeout: "00:00:06"
+            continue_on_timeout: true
+      - if: "{{ not ma_ok or not wait.completed }}"
+        then:
+          # Rückfall ohne Music Assistant: direkt auf den Lautsprecher (nur wenn dort vorher nichts lief)
           - if: "{{ war_still }}"
             then:
               - action: media_player.volume_set
