@@ -1085,6 +1085,67 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:Haus verlassen soll sofort ausgeführt werden\, ohne Nachfrage
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261202T192409Z
+UID:f2fa7b52-ee85-11f1-b063-d83addc0128c
+CREATED:20261202T192409Z
+DTSTART;TZID=Europe/Berlin:20261202T202409
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alles aus / Gute Nacht: Nachtlicht Flur Malte soll anbleiben\, nur 
+ ausschalten wenn ausdrücklich gewünscht
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261202T192434Z
+UID:01922872-ee86-11f1-b063-d83addc0128c
+CREATED:20261202T192434Z
+DTSTART;TZID=Europe/Berlin:20261202T202434
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Nachtlicht Flur Malte ist falsch beschriftet: Es ist das Nachtlicht
+  für den ganzen Flur/überall\, nicht nur bei Malte. Bitte umbenennen.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261202T192452Z
+UID:0c69d1a0-ee86-11f1-b063-d83addc0128c
+CREATED:20261202T192452Z
+DTSTART;TZID=Europe/Berlin:20261202T202452
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Licht bei Malte und Lara (oben) bleibt oft an\, obwohl niemand da 
+ ist. Soll nach 15 Minuten ohne Bewegung automatisch ausgehen.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261202T192514Z
+UID:1979c10c-ee86-11f1-b063-d83addc0128c
+CREATED:20261202T192514Z
+DTSTART;TZID=Europe/Berlin:20261202T202514
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Morgenmusik unten startet zu laut. Startlautstärke auf 20 % 
+ reduzieren.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261202T192549Z
+UID:2e242f0c-ee86-11f1-b063-d83addc0128c
+CREATED:20261202T192549Z
+DTSTART;TZID=Europe/Berlin:20261202T202549
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Licht Wohnzimmer und Küche sollen getrennt schaltbar sein. Bei 
+ "Licht Wohnzimmer aus" geht aktuell die Küche mit aus\, das soll nicht so 
+ sein (stört Yvonne).
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261202T192620Z
+UID:40aff02a-ee86-11f1-b063-d83addc0128c
+CREATED:20261202T192620Z
+DTSTART;TZID=Europe/Berlin:20261202T202620
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Heizung Wohnzimmer stand heute Morgen auf 15 Grad Soll. Ursache 
+ prüfen\, darf nicht wieder passieren.
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
