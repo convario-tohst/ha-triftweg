@@ -47,6 +47,6 @@ script:
                 - action: "rest_command.whatsapp_{{ repeat.item }}"
                   continue_on_error: true
                   data:
-                    text: "{{ text }}"
+                    text: "Home: {{ text }}"  # 05.12.: Kennzeichnung, Absender ist Tobias' Nummer
                 # TextMeBot: mind. 5 s Abstand zwischen Nachrichten, sonst droht WhatsApp-Sperre
                 - delay: 6

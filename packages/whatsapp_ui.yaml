@@ -1,5 +1,5 @@
 # WhatsApp aus dem Dashboard oder per Sprache senden (05.12., Wunsch Tobias)
-# Geht von überall (App über Nabu Casa). Absender ist Tobias' WhatsApp-Nummer (TextMeBot), daher 🏠 vorne.
+# Geht von überall (App über Nabu Casa). Absender ist Tobias' WhatsApp-Nummer (TextMeBot), daher "Home:" vorne (in whatsapp.yaml).
 # Sprache: "Schreib Yvonne Essen ist fertig", "Schreib Malte komm runter", "Schreib allen …"
 
 input_text:
@@ -26,7 +26,7 @@ script:
       - condition: "{{ text not in ['', 'unknown', 'unavailable'] }}"
       - action: script.whatsapp_senden
         data:
-          text: "🏠 {{ text }}"
+          text: "{{ text }}"
           an: "{{ ['yvonne', 'malte', 'tobias'] if wer == 'alle' else [wer] }}"
       - action: input_text.set_value
         target: { entity_id: input_text.whatsapp_nachricht }
@@ -57,6 +57,6 @@ automation:
         target: { entity_id: script.whatsapp_senden }
         data:
           variables:
-            text: "🏠 {{ text[:1] | upper }}{{ text[1:] }}"
+            text: "{{ text[:1] | upper }}{{ text[1:] }}"
             an: "{{ ['yvonne', 'malte', 'tobias'] if trigger.id == 'alle' else [trigger.id] }}"
       - set_conversation_response: "Okay, an {{ 'alle' if trigger.id == 'alle' else trigger.id | capitalize }} geschickt."
