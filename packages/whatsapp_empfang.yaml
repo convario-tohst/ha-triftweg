@@ -3,7 +3,14 @@
 #   { "type": "text", "from": "49…", "from_name": "…", "to": "49…", "file": "null", "message": "…" }
 # Filter (laut Support nur selbst möglich): ausgewertet werden nur Nachrichten von Tobias, Yvonne, Malte.
 # Alle anderen werden sofort verworfen – kein Inhalt, kein Absender im Logbuch.
+# Ludwig: Nachrichten, die mit "Ludwig" beginnen, gehen an den Butler-Agenten (Claude) und werden beantwortet.
 # Webhook-Adresse: Nabu-Casa-Cloudhook, eingetragen unter api.textmebot.com/webhook.php
+
+input_text:
+  wa_ludwig_konv_tobias: { name: "Ludwig WhatsApp-Gespräch Tobias", max: 64 }
+  wa_ludwig_konv_yvonne: { name: "Ludwig WhatsApp-Gespräch Yvonne", max: 64 }
+  wa_ludwig_konv_malte: { name: "Ludwig WhatsApp-Gespräch Malte", max: 64 }
+  wa_ludwig_konv_gruppe: { name: "Ludwig WhatsApp-Gespräch Gruppe", max: 64 }
 
 automation:
   - id: whatsapp_antwort_empfangen
@@ -57,10 +64,32 @@ automation:
                 data:
                   an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
                   text: "🍳 Lüftung läuft {{ states('input_number.lueftung_kochen_dauer') | int }} min auf 100 %."
+          # 05.12.: Ludwig (Butler-Agent) – nur wenn die Nachricht mit "Ludwig" beginnt,
+          #   damit normale Chats mit Tobias und in der Gruppe NICHT beantwortet werden
+          - conditions: "{{ (text | regex_replace('^[^a-zäöüß]+', '')).startswith('ludwig') }}"
+            sequence:
+              - variables:
+                  kanal: "{{ 'gruppe' if gruppe else wer }}"
+                  frage: "{{ (roh.get('message') or '') | string | regex_replace('^[^A-Za-zÄÖÜäöüß]*[Ll][Uu][Dd][Ww][Ii][Gg][^A-Za-zÄÖÜäöüß]*', '') | trim }}"
+                  konv_id: "{{ states('input_text.wa_ludwig_konv_' ~ kanal) }}"
+              - action: conversation.process
+                response_variable: antwort
+                data:
+                  agent_id: conversation.claude_conversation
+                  language: de
+                  text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}] {{ frage if frage else 'Hallo!' }}"
+                  conversation_id: "{{ konv_id if konv_id not in ['', 'unknown', 'unavailable'] else 'wa_' ~ kanal ~ '_' ~ (now().timestamp() | int) }}"
+              - action: input_text.set_value
+                target: { entity_id: "input_text.wa_ludwig_konv_{{ kanal }}" }
+                data: { value: "{{ antwort.conversation_id | default('') }}" }
+              - action: script.whatsapp_senden
+                data:
+                  an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
+                  text: "{{ antwort.response.speech.plain.speech | default('Da hat bei mir etwas gehakt – versuch es bitte nochmal.') }}"
           # Hilfe
           - conditions: "{{ wort in ['hilfe', 'help', 'befehle'] }}"
             sequence:
               - action: script.whatsapp_senden
                 data:
                   an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
-                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“."
+                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“ – und alles, was mit „Ludwig“ anfängt, z. B. „Ludwig, mach die Sauna an“."

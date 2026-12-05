@@ -10,6 +10,9 @@
 - Nicht möglich: Fenster/Tür offen beim Verlassen – keine Fenster-/Türkontakte in HA
 - WhatsApp-Gruppe „Familie Triftweg“ (120363429657322833@g.us): Meldungen „an alle“ gehen als EINE Nachricht in die Gruppe (Schalter input_boolean.whatsapp_gruppe), Bilder ebenfalls
 - Antworten empfangen aktiv: TextMeBot-Webhook → Nabu-Casa-Cloudhook; ausgewertet nur Nachrichten von Tobias/Yvonne/Malte und aus der Familiengruppe; Befehle „erledigt“, „kochen“, „hilfe“. TextMeBot „Mark as Read“ ausgeschaltet (sonst würden alle Nachrichten an Tobias als gelesen markiert), „Include Groups“ an
+- Butler „Ludwig“: Claude-Gesprächsagent mit neuer Persönlichkeit (menschlich, per Du, trockener Humor, denkt mit), Websuche an; alter Anfang des Prompts: „Du bist der Sprachassistent des Smart Homes der Familie Ohst … Antworte immer auf Deutsch, kurz und freundlich in ein bis zwei Sätzen …“ (Rest unverändert)
+- Sprach-Pipeline „Ludwig (Butler)“ (bevorzugt, auch Voice PE „Okay Nabu“): Stimme ConradNeural (fröhlich) statt KatjaNeural, „lokale Befehle bevorzugen“ aus, damit immer Ludwig antwortet
+- WhatsApp: Nachrichten, die mit „Ludwig“ beginnen (direkt an Tobias oder in der Familiengruppe), beantwortet Ludwig; Gesprächsverlauf je Person/Gruppe (input_text.wa_ludwig_konv_*)
 
 ## 03.12.2026
 - Küche: Funktion „Kochen“ – Vallox Boost 100 % für einstellbare Dauer (Standard 60 min, 15–120 min), Timer zeigt Restzeit; Kachel auf Wohnen & Küche und Startseite „Schnell“ (tippen = an/aus, halten = Dauer). Endet beim Verlassen des Hauses; Bad-Boost verkürzt Kochen nicht mehr (packages/lueftung_kochen.yaml)
