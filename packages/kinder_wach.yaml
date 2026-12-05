@@ -1,6 +1,6 @@
 # Kinder-wach-Alarm (Wunsch Tobias 14.10.)
 # Schalter "Kinder-wach-Alarm" an → bei Bewegung oben blinkt 1 Minute lang die Sauna-Decke (2-s-Takt) und der
-# Außensauna-Stripe schnell rot/weiß (Wunsch 24.10.). Danach Zustand wie vorher. Abbruch: Schalter aus.
+# Außensauna-Stripe schnell rot/weiß (Wunsch 24.10.), seit 05.12. auch der Küchen-Stripe. Danach Zustand wie vorher. Abbruch: Schalter aus.
 # Auslöser: Bewegung Flur OG (Melder 1.1.24: 0/1/6, Präsenz 0/7/4) oder Bad OG (Melder 1.1.18: 0/1/7).
 # Scharf automatisch, wenn "Schlafmodus OG" an ist – aber erst ab input_datetime.kinder_wach_ab (21:00, Wunsch 27.10.).
 # Fehlalarm-Schutz (27.10.): Melder 1.1.24 sendet beim Tag/Nacht-Umschalten (switch.tag_nacht_og) sofort 0/1/6 → 60 s ignorieren.
@@ -8,6 +8,15 @@
 rest_command:
   wled_aussensauna_alarm:
     url: "http://192.168.11.192/json/state"
+    method: post
+    content_type: "application/json"
+    payload: >
+      {"on": true, "bri": 255, "transition": 0,
+       "seg": [{"id": 0, "fx": 1, "sx": 235, "ix": 128, "col": [[255, 0, 0], [255, 255, 255], [0, 0, 0]]}]}
+
+  # 05.12.: Küchen-Stripe blinkt mit (gleiches Muster wie Außensauna)
+  wled_kueche_alarm:
+    url: "http://192.168.11.162/json/state"
     method: post
     content_type: "application/json"
     payload: >
@@ -101,6 +110,7 @@ automation:
           aussen_hell: "{{ state_attr('light.dimmer_aussenbeleuchtung_sauna', 'brightness') | int(255) }}"
           stripe_an: "{{ is_state('light.aussensauna', 'on') }}"
           stripe_hell: "{{ state_attr('light.aussensauna', 'brightness') | int(128) }}"
+          kueche_an: "{{ is_state('light.wled_kuche', 'on') }}"
       - action: logbook.log
         data:
           name: "Kinder-wach-Alarm"
@@ -108,8 +118,16 @@ automation:
             Bewegung {{ 'Bad OG (1.1.18)' if trigger.platform == 'event' and trigger.event.data.source == '1.1.18'
                else ('Flur OG Melder 1.1.24, Wert ' ~ trigger.event.data.data if trigger.platform == 'event' else 'Präsenz Flur OG') }}
             – Sauna-Decke + Außenlicht Sauna blinken 1 Minute
-      # Außensauna-Stripe blinkt schnell rot/weiß (läuft im Stripe selbst, die ganze Minute)
+      # Küchen-Stripe: Zustand merken (Farbe, Effekt, Helligkeit)
+      - action: scene.create
+        continue_on_error: true
+        data:
+          scene_id: kinder_wach_kueche_vorher
+          snapshot_entities: [light.wled_kuche]
+      # Außensauna- und Küchen-Stripe blinken schnell rot/weiß (läuft im Stripe selbst, die ganze Minute)
       - action: rest_command.wled_aussensauna_alarm
+        continue_on_error: true
+      - action: rest_command.wled_kueche_alarm
         continue_on_error: true
       - repeat:
           # 15 Durchgänge à 4 s = 1 Minute
@@ -151,6 +169,20 @@ automation:
           - action: light.turn_off
             continue_on_error: true
             target: { entity_id: light.aussensauna }
+      # Küchen-Stripe zurück
+      - if: "{{ kueche_an }}"
+        then:
+          - action: scene.turn_on
+            continue_on_error: true
+            target: { entity_id: scene.kinder_wach_kueche_vorher }
+        else:
+          - action: light.turn_on
+            continue_on_error: true
+            target: { entity_id: light.wled_kuche }
+            data: { effect: "Solid" }
+          - action: light.turn_off
+            continue_on_error: true
+            target: { entity_id: light.wled_kuche }
       - if: "{{ aussen_an }}"
         then:
           - action: light.turn_on

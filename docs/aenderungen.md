@@ -14,6 +14,8 @@
 - Sprach-Pipeline „Ludwig (Butler)“ (bevorzugt, auch Voice PE „Okay Nabu“): Stimme ConradNeural (fröhlich) statt KatjaNeural, „lokale Befehle bevorzugen“ aus, damit immer Ludwig antwortet
 - WhatsApp: Nachrichten, die mit „Ludwig“ beginnen (direkt an Tobias oder in der Familiengruppe), beantwortet Ludwig; Gesprächsverlauf je Person/Gruppe (input_text.wa_ludwig_konv_*)
 
+- Kinder-wach-Alarm: Küchen-Stripe blinkt jetzt mit (schnell rot/weiß wie die Außensauna), danach vorheriger Zustand (packages/kinder_wach.yaml)
+
 ## 03.12.2026
 - Küche: Funktion „Kochen“ – Vallox Boost 100 % für einstellbare Dauer (Standard 60 min, 15–120 min), Timer zeigt Restzeit; Kachel auf Wohnen & Küche und Startseite „Schnell“ (tippen = an/aus, halten = Dauer). Endet beim Verlassen des Hauses; Bad-Boost verkürzt Kochen nicht mehr (packages/lueftung_kochen.yaml)
 - Lüftung Analyse 29.11.–03.12.: Away-Profil lief nur 2,5 h (Ø 5 %), Home 93 h (Ø 35 %) (nicht aussagekräftig: alle krank zu Hause)
