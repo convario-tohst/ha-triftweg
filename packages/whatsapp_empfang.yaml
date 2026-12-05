@@ -1,0 +1,51 @@
+# WhatsApp-Antworten über TextMeBot empfangen (05.12.)
+# TextMeBot leitet eingehende Nachrichten per Webhook an HA weiter (Nabu-Casa-Cloudhook, beim Support beantragt).
+# Achtung: Das verknüpfte WhatsApp ist Tobias' eigenes – es können ALLE an ihn gerichteten Nachrichten ankommen.
+# Deshalb: Inhalte werden NICHT protokolliert, nur exakte Schlüsselwörter lösen etwas aus.
+# Beim ersten Eingang wird nur der Aufbau (Feldnamen) ins Logbuch geschrieben, damit die Auswertung angepasst werden kann.
+
+automation:
+  - id: whatsapp_antwort_empfangen
+    alias: "WhatsApp: Antwort empfangen"
+    mode: queued
+    max: 10
+    triggers:
+      - trigger: webhook
+        webhook_id: textmebot_antwort_598f1e97d20fc0e7c881c0d561b9249b
+        allowed_methods: [POST, PUT, GET]
+        local_only: false
+    variables:
+      roh: >
+        {% if trigger.json is defined and trigger.json is mapping %}{{ trigger.json }}
+        {% elif trigger.data is defined and trigger.data %}{{ dict(trigger.data) }}
+        {% elif trigger.query is defined %}{{ dict(trigger.query) }}
+        {% else %}{{ {} }}{% endif %}
+      inner: "{{ roh.get('data') if roh is mapping and roh.get('data') is mapping else {} }}"
+      text: >
+        {% set r = roh if roh is mapping else {} %}
+        {{ (r.get('text') or r.get('message') or r.get('body') or r.get('msg')
+            or inner.get('text') or inner.get('message') or inner.get('body') or '') | string | trim | lower }}
+      wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
+    actions:
+      # Aufbau der Nachricht (nur Feldnamen, kein Inhalt) – zum Einrichten
+      - action: logbook.log
+        data:
+          name: "WhatsApp-Eingang"
+          message: "Felder: {{ (roh.keys() | list if roh is mapping else []) | join(', ') }} {{ ('/ data: ' ~ (inner.keys() | list | join(', '))) if inner else '' }}"
+      - choose:
+          # Müll erledigt
+          - conditions: "{{ wort in ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen'] }}"
+            sequence:
+              - action: script.muell_erledigt
+                continue_on_error: true
+              - action: script.whatsapp_senden
+                data:
+                  text: "✅ Müll ist als erledigt eingetragen – danke!"
+          # Lüftung Kochen
+          - conditions: "{{ wort in ['kochen', 'lüftung kochen'] }}"
+            sequence:
+              - action: script.lueftung_kochen_an
+              - action: script.whatsapp_senden
+                data:
+                  an: [tobias]
+                  text: "🍳 Lüftung läuft {{ states('input_number.lueftung_kochen_dauer') | int }} min auf 100 %."

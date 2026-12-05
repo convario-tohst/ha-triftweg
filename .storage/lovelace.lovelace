@@ -341,6 +341,47 @@
               "cards": [
                 {
                   "type": "heading",
+                  "heading": "WhatsApp",
+                  "icon": "mdi:whatsapp"
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "input_text.whatsapp_nachricht",
+                      "name": "Nachricht"
+                    },
+                    {
+                      "entity": "input_select.whatsapp_empfaenger",
+                      "name": "An"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.whatsapp_dashboard_senden",
+                  "name": "Senden",
+                  "icon": "mdi:send",
+                  "hide_state": true,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.whatsapp_dashboard_senden"
+                  },
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
                   "heading": "Klima",
                   "heading_style": "title",
                   "icon": "mdi:home-thermometer",

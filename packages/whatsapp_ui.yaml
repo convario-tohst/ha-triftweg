@@ -1,0 +1,62 @@
+# WhatsApp aus dem Dashboard oder per Sprache senden (05.12., Wunsch Tobias)
+# Geht von überall (App über Nabu Casa). Absender ist Tobias' WhatsApp-Nummer (TextMeBot), daher 🏠 vorne.
+# Sprache: "Schreib Yvonne Essen ist fertig", "Schreib Malte komm runter", "Schreib allen …"
+
+input_text:
+  whatsapp_nachricht:
+    name: "WhatsApp: Nachricht"
+    icon: mdi:message-text-outline
+    max: 255
+
+input_select:
+  whatsapp_empfaenger:
+    name: "WhatsApp: an"
+    icon: mdi:account-multiple
+    options: [Alle, Yvonne, Malte, Tobias]
+
+script:
+  whatsapp_dashboard_senden:
+    alias: "WhatsApp: Nachricht senden"
+    icon: mdi:send
+    mode: single
+    variables:
+      text: "{{ states('input_text.whatsapp_nachricht') | trim }}"
+      wer: "{{ states('input_select.whatsapp_empfaenger') | lower }}"
+    sequence:
+      - condition: "{{ text not in ['', 'unknown', 'unavailable'] }}"
+      - action: script.whatsapp_senden
+        data:
+          text: "🏠 {{ text }}"
+          an: "{{ ['yvonne', 'malte', 'tobias'] if wer == 'alle' else [wer] }}"
+      - action: input_text.set_value
+        target: { entity_id: input_text.whatsapp_nachricht }
+        data: { value: "" }
+
+automation:
+  - id: whatsapp_per_sprache
+    alias: "WhatsApp: per Sprache senden"
+    mode: queued
+    triggers:
+      - trigger: conversation
+        id: yvonne
+        command: ["schreib[e] [an] Yvonne [dass] {text}", "sag Yvonne [per WhatsApp] [dass] {text}", "WhatsApp an Yvonne {text}"]
+      - trigger: conversation
+        id: malte
+        command: ["schreib[e] [an] Malte [dass] {text}", "sag Malte [per WhatsApp] [dass] {text}", "WhatsApp an Malte {text}"]
+      - trigger: conversation
+        id: tobias
+        command: ["schreib[e] [an] Tobias [dass] {text}", "sag Tobias [per WhatsApp] [dass] {text}", "WhatsApp an Tobias {text}"]
+      - trigger: conversation
+        id: alle
+        command: ["schreib[e] [an] allen [dass] {text}", "WhatsApp an alle {text}"]
+    actions:
+      - variables:
+          text: "{{ trigger.slots.text | trim }}"
+      # im Hintergrund starten (6 s Pause je Empfänger), damit die Sprachantwort sofort kommt
+      - action: script.turn_on
+        target: { entity_id: script.whatsapp_senden }
+        data:
+          variables:
+            text: "🏠 {{ text[:1] | upper }}{{ text[1:] }}"
+            an: "{{ ['yvonne', 'malte', 'tobias'] if trigger.id == 'alle' else [trigger.id] }}"
+      - set_conversation_response: "Okay, an {{ 'alle' if trigger.id == 'alle' else trigger.id | capitalize }} geschickt."

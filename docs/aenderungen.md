@@ -2,6 +2,8 @@
 
 ## 05.12.2026
 - WhatsApp: von CallMeBot (Bot voll, nie eingerichtet) auf TextMeBot umgestellt – sendet von Tobias' WhatsApp-Nummer an Tobias, Yvonne, Malte; Test an alle drei erfolgreich. Demo bis 09.12., danach Abo nötig (6 $/Monat für mehrere Empfänger). Abstand zwischen Nachrichten 6 s (Sperrgefahr bei WhatsApp)
+- WhatsApp senden aus dem Dashboard (Startseite, Bereich „WhatsApp“: Text + Empfänger + Senden) und per Sprache („Schreib Yvonne …“, „Schreib Malte …“, „Schreib allen …“), Nachrichten mit 🏠 vorne (packages/whatsapp_ui.yaml)
+- WhatsApp-Antworten: Webhook-Empfang vorbereitet (packages/whatsapp_empfang.yaml, Nabu-Casa-Cloudhook); „erledigt“ hakt Müll ab, „kochen“ startet Lüftung. Wartet auf Einrichtung durch TextMeBot-Support
 - Offen: Antworten empfangen (z. B. „erledigt“ für Müll) – Webhook bei support@textmebot.com beantragen
 
 ## 03.12.2026
