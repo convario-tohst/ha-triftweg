@@ -4,6 +4,10 @@
 - WhatsApp: von CallMeBot (Bot voll, nie eingerichtet) auf TextMeBot umgestellt – sendet von Tobias' WhatsApp-Nummer an Tobias, Yvonne, Malte; Test an alle drei erfolgreich. Demo bis 09.12., danach Abo nötig (6 $/Monat für mehrere Empfänger). Abstand zwischen Nachrichten 6 s (Sperrgefahr bei WhatsApp)
 - WhatsApp senden aus dem Dashboard (Startseite, Bereich „WhatsApp“: Text + Empfänger + Senden) und per Sprache („Schreib Yvonne …“, „Schreib Malte …“, „Schreib allen …“), Nachrichten mit 🏠 vorne (packages/whatsapp_ui.yaml)
 - WhatsApp-Antworten: Webhook-Empfang vorbereitet (packages/whatsapp_empfang.yaml, Nabu-Casa-Cloudhook); „erledigt“ hakt Müll ab, „kochen“ startet Lüftung. Wartet auf Einrichtung durch TextMeBot-Support
+- WhatsApp: alle Nachrichten beginnen mit „Home:“
+- Neue WhatsApp-Meldungen (packages/whatsapp_meldungen.yaml): Klingel bei Abwesenheit (alle), Bewegung draußen nachts bei Abwesenheit (Tobias, max. alle 15 min), Sauna warm nach 45 min Ofen (alle), Lüftungsfilter fällig montags 18:05 (Tobias), Ballonwetter morgen fahrbar 19:00 (Tobias); Frostwarnung jetzt auch per WhatsApp (alle); Systemmeldungen auch per WhatsApp (Tobias, ohne „wieder erreichbar“)
+- Kamerabilder per WhatsApp vorbereitet (packages/whatsapp_bild.yaml) – vorläufig nur Text, Bild-Version folgt nach Eintrag textmebot_apikey + whatsapp_nr_* in secrets.yaml
+- Nicht möglich: Fenster/Tür offen beim Verlassen – keine Fenster-/Türkontakte in HA
 - Offen: Antworten empfangen (z. B. „erledigt“ für Müll) – Webhook bei support@textmebot.com beantragen
 
 ## 03.12.2026

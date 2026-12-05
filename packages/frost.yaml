@@ -123,6 +123,11 @@ automation:
                   Pflanzen, Wasserleitungen außen, Boote und Autoscheiben bedenken.
                 data:
                   tag: frost
+      # 05.12.: zusätzlich WhatsApp an alle
+      - action: script.whatsapp_senden
+        continue_on_error: true
+        data:
+          text: "❄️ Frost {{ wann }}: Tiefstwert {{ tiefst }} °C{{ ' (' ~ tiefst_wann ~ ')' if tiefst_wann else '' }}. Pflanzen, Wasserleitungen außen, Boote und Autoscheiben bedenken."
       - action: logbook.log
         data: { name: "Frost", message: "Warnung verschickt: {{ wann }}, Tiefstwert {{ tiefst }} °C" }
 

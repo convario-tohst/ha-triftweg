@@ -37,6 +37,14 @@ script:
             tag: "system_{{ kennung | default('info') }}"
             channel: System
             notification_icon: mdi:home-alert
+      # 05.12.: zusätzlich WhatsApp an Tobias (nicht bei "wieder erreichbar")
+      - if: "{{ not (kennung | default('info')).startswith('wieder_') }}"
+        then:
+          - action: script.whatsapp_senden
+            continue_on_error: true
+            data:
+              an: [tobias]
+              text: "{{ titel }}\n{{ text }}"
       - action: persistent_notification.create
         data:
           notification_id: "system_{{ kennung | default('info') }}"

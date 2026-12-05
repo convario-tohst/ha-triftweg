@@ -1,0 +1,20 @@
+# WhatsApp mit Kamerabild (05.12.)
+# VORLÄUFIG ohne Bild: Sobald in secrets.yaml textmebot_apikey und whatsapp_nr_* stehen, wird diese Datei
+# durch die Bild-Version ersetzt (Schnappschuss nach /config/www/wa/, Abruf über Nabu Casa /local/).
+
+script:
+  whatsapp_bild_senden:
+    alias: "WhatsApp mit Kamerabild senden"
+    icon: mdi:camera-wireless
+    mode: queued
+    fields:
+      text: { name: Text, required: true, selector: { text: } }
+      kamera: { name: Kamera, required: true, selector: { entity: { domain: camera } } }
+      an:
+        name: Empfänger (leer = alle eingeschalteten)
+        selector: { select: { multiple: true, options: [tobias, yvonne, malte] } }
+    sequence:
+      - action: script.whatsapp_senden
+        data:
+          text: "{{ text }}"
+          an: "{{ an if an is defined and an else ['tobias', 'yvonne', 'malte'] }}"

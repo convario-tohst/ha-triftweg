@@ -1,0 +1,107 @@
+# Weitere WhatsApp-Meldungen (05.12., Wunsch Tobias: "alle")
+# "alle" = Tobias, Yvonne, Malte (später eine WhatsApp-Gruppe, sobald TextMeBot das einrichtet)
+# Bilder: script.whatsapp_bild_senden (packages/whatsapp_bild.yaml)
+# Fenster/Tür offen beim Verlassen: noch nicht möglich – es gibt in HA keine Fenster-/Türkontakte.
+
+automation:
+  # Klingel, wenn niemand zu Hause ist → alle, mit Kamerabild
+  - id: wa_klingel_abwesend
+    alias: "WhatsApp: Klingel bei Abwesenheit"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: event.front_door_klingeln
+        not_from: ["unavailable", "unknown"]
+    conditions:
+      - condition: state
+        entity_id: input_boolean.haus_abwesend
+        state: "on"
+    actions:
+      - action: script.whatsapp_bild_senden
+        data:
+          kamera: camera.front_door_live_ansicht
+          text: "🔔 Es hat an der Haustür geklingelt ({{ now().strftime('%H:%M') }} Uhr) – niemand zu Hause."
+      - delay: "00:02:00"
+
+  # Bewegung draußen nachts bei Abwesenheit → Tobias, mit Bild (höchstens alle 15 min)
+  - id: wa_bewegung_nachts_abwesend
+    alias: "WhatsApp: Bewegung draußen nachts bei Abwesenheit"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id:
+          - event.einfahrt_bewegung
+          - event.carport_hinten_bewegung
+          - event.vordereingang_bewegung
+          - event.mulltonne_bewegung
+          - event.front_door_bewegung
+        not_from: ["unavailable", "unknown"]
+    conditions:
+      - condition: state
+        entity_id: input_boolean.haus_abwesend
+        state: "on"
+      - condition: state
+        entity_id: sun.sun
+        state: "below_horizon"
+    variables:
+      ort: "{{ trigger.entity_id | replace('event.', '') | replace('_bewegung', '') }}"
+    actions:
+      - action: script.whatsapp_bild_senden
+        data:
+          kamera: "camera.{{ ort }}_live_ansicht"
+          an: [tobias]
+          text: "🚨 Bewegung {{ state_attr(trigger.entity_id, 'friendly_name') | replace(' Bewegung', '') }} um {{ now().strftime('%H:%M') }} Uhr – niemand zu Hause."
+      - delay: "00:15:00"
+
+  # Sauna warm → alle (Ofen läuft seit 45 min)
+  - id: wa_sauna_warm
+    alias: "WhatsApp: Sauna ist warm"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.saunaofen
+        to: "on"
+        for: "00:45:00"
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          text: "🧖 Die Sauna ist warm (Ofen läuft seit 45 Minuten)."
+
+  # Lüftungsfilter fällig → Tobias, montags 18:05
+  - id: wa_vallox_filter
+    alias: "WhatsApp: Lüftungsfilter fällig (montags)"
+    triggers:
+      - trigger: time
+        at: "18:05:00"
+    conditions:
+      - condition: time
+        weekday: [mon]
+      - condition: state
+        entity_id: binary_sensor.vallox_filter_fallig
+        state: "on"
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: "🌀 Lüftungsfilter (Vallox) ist fällig – seit {{ (states('sensor.vallox_filter_resttage') | int(0)) | abs }} Tagen überzogen. Nach dem Wechsel das Datum in der Anlage zurücksetzen."
+
+  # Ballonwetter morgen fahrbar → Tobias, 19:00
+  - id: wa_ballonwetter
+    alias: "WhatsApp: Ballonwetter morgen fahrbar"
+    triggers:
+      - trigger: time
+        at: "19:00:00"
+    variables:
+      tag: "{{ ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][(now() + timedelta(days=1)).weekday()] }}"
+      fahrten: >
+        {{ [states('sensor.ballon_morgenfahrt'), states('sensor.ballon_abendfahrt')]
+           | select('search', '^🟢') | select('search', '\\b' ~ tag ~ '\\b') | list }}
+    conditions:
+      - "{{ fahrten | count > 0 }}"
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: "🎈 Ballonwetter morgen:\n{{ fahrten | join('\n') }}"
