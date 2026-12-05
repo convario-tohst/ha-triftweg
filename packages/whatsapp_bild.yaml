@@ -33,6 +33,14 @@ script:
         target: { entity_id: "{{ kamera }}" }
         data: { filename: "/config/www/{{ datei }}" }
       - delay: 3
+      # 05.12.: an alle → ein Bild in die Familiengruppe
+      - if: "{{ is_state('input_boolean.whatsapp_gruppe', 'on') and (empfaenger | count) == 3 }}"
+        then:
+          - action: script.whatsapp_senden
+            data:
+              text: "{{ text }}"
+              bild: "https://z9710uqynjezlpjjub1a3oqsaa4rzec2.ui.nabu.casa/local/{{ datei }}"
+          - stop: "an Gruppe gesendet"
       - repeat:
           for_each: "{{ empfaenger }}"
           sequence:

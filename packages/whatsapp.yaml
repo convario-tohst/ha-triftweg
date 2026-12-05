@@ -1,7 +1,9 @@
 # WhatsApp-Benachrichtigungen über TextMeBot (05.12.: CallMeBot voll; sendet von Tobias' WhatsApp-Nummer)
-# Nummern + Schlüssel stehen in secrets.yaml. Pro Person ein Schalter "WhatsApp an …" –
-# erst einschalten, wenn die eigenen Daten eingetragen sind.
+# Nummern + Schlüssel stehen in secrets.yaml.
 # Aufruf aus anderen Automationen:  action: script.whatsapp_senden  data: { text: "…" }
+#   ohne "an" (oder an alle drei) → EINE Nachricht in die Gruppe "Familie Triftweg" (Schalter "WhatsApp an Gruppe")
+#   mit "an: [tobias]" o. ä.       → Einzelnachricht(en)
+# Alle Nachrichten beginnen mit "Home:".
 
 rest_command:
   whatsapp_tobias:
@@ -16,11 +18,18 @@ rest_command:
     url: !secret whatsapp_malte
     method: get
     timeout: 20
+  # Gruppe / beliebiger Empfänger mit optionalem Bild (Schlüssel wird vom Skript übergeben)
+  whatsapp_an:
+    url: >-
+      https://api.textmebot.com/send.php?recipient={{ empfaenger | urlencode }}&apikey={{ key }}&text={{ text | urlencode }}{{ ('&file=' ~ (bild | urlencode)) if bild is defined and bild else '' }}
+    method: get
+    timeout: 30
 
 input_boolean:
   whatsapp_tobias: { name: "WhatsApp an Tobias", icon: mdi:whatsapp }
   whatsapp_yvonne: { name: "WhatsApp an Yvonne", icon: mdi:whatsapp }
   whatsapp_malte: { name: "WhatsApp an Malte", icon: mdi:whatsapp }
+  whatsapp_gruppe: { name: "WhatsApp an Gruppe (statt einzeln an alle)", icon: mdi:account-group }
 
 script:
   whatsapp_senden:
@@ -33,20 +42,38 @@ script:
         required: true
         selector: { text: { multiline: true } }
       an:
-        name: Empfänger (leer = alle eingeschalteten)
+        name: Empfänger (leer = alle → Gruppe)
         selector:
           select:
             multiple: true
             options: [tobias, yvonne, malte]
+      bild:
+        name: Bild-URL (optional, nur Gruppe)
+        selector: { text: }
+    variables:
+      key: !secret textmebot_apikey
+      gruppe_id: "120363429657322833@g.us"
+      liste: "{{ an if an is defined and an else ['tobias', 'yvonne', 'malte'] }}"
+      an_gruppe: "{{ is_state('input_boolean.whatsapp_gruppe', 'on') and (liste | count) == 3 }}"
     sequence:
-      - repeat:
-          for_each: "{{ an if an is defined and an else ['tobias', 'yvonne', 'malte'] }}"
-          sequence:
-            - if: "{{ is_state('input_boolean.whatsapp_' ~ repeat.item, 'on') }}"
-              then:
-                - action: "rest_command.whatsapp_{{ repeat.item }}"
-                  continue_on_error: true
-                  data:
-                    text: "Home: {{ text }}"  # 05.12.: Kennzeichnung, Absender ist Tobias' Nummer
-                # TextMeBot: mind. 5 s Abstand zwischen Nachrichten, sonst droht WhatsApp-Sperre
-                - delay: 6
+      - if: "{{ an_gruppe }}"
+        then:
+          - action: rest_command.whatsapp_an
+            continue_on_error: true
+            data:
+              empfaenger: "{{ gruppe_id }}"
+              key: "{{ key }}"
+              text: "Home: {{ text }}"
+              bild: "{{ bild if bild is defined else '' }}"
+        else:
+          - repeat:
+              for_each: "{{ liste }}"
+              sequence:
+                - if: "{{ is_state('input_boolean.whatsapp_' ~ repeat.item, 'on') }}"
+                  then:
+                    - action: "rest_command.whatsapp_{{ repeat.item }}"
+                      continue_on_error: true
+                      data:
+                        text: "Home: {{ text }}"  # 05.12.: Kennzeichnung, Absender ist Tobias' Nummer
+                    # TextMeBot: mind. 5 s Abstand zwischen Nachrichten, sonst droht WhatsApp-Sperre
+                    - delay: 6

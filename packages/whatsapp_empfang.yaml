@@ -1,8 +1,9 @@
 # WhatsApp-Antworten über TextMeBot empfangen (05.12.)
-# TextMeBot leitet eingehende Nachrichten per Webhook an HA weiter (Nabu-Casa-Cloudhook, beim Support beantragt).
-# Achtung: Das verknüpfte WhatsApp ist Tobias' eigenes – es können ALLE an ihn gerichteten Nachrichten ankommen.
-# Deshalb: Inhalte werden NICHT protokolliert, nur exakte Schlüsselwörter lösen etwas aus.
-# Beim ersten Eingang wird nur der Aufbau (Feldnamen) ins Logbuch geschrieben, damit die Auswertung angepasst werden kann.
+# TextMeBot schickt JEDE an Tobias' WhatsApp eingehende Nachricht per POST (JSON) hierher:
+#   { "type": "text", "from": "49…", "from_name": "…", "to": "49…", "file": "null", "message": "…" }
+# Filter (laut Support nur selbst möglich): ausgewertet werden nur Nachrichten von Tobias, Yvonne, Malte.
+# Alle anderen werden sofort verworfen – kein Inhalt, kein Absender im Logbuch.
+# Webhook-Adresse: Nabu-Casa-Cloudhook, eingetragen unter api.textmebot.com/webhook.php
 
 automation:
   - id: whatsapp_antwort_empfangen
@@ -12,40 +13,54 @@ automation:
     triggers:
       - trigger: webhook
         webhook_id: textmebot_antwort_598f1e97d20fc0e7c881c0d561b9249b
-        allowed_methods: [POST, PUT, GET]
+        allowed_methods: [POST, PUT]
         local_only: false
     variables:
-      roh: >
-        {% if trigger.json is defined and trigger.json is mapping %}{{ trigger.json }}
-        {% elif trigger.data is defined and trigger.data %}{{ dict(trigger.data) }}
-        {% elif trigger.query is defined %}{{ dict(trigger.query) }}
-        {% else %}{{ {} }}{% endif %}
-      inner: "{{ roh.get('data') if roh is mapping and roh.get('data') is mapping else {} }}"
-      text: >
-        {% set r = roh if roh is mapping else {} %}
-        {{ (r.get('text') or r.get('message') or r.get('body') or r.get('msg')
-            or inner.get('text') or inner.get('message') or inner.get('body') or '') | string | trim | lower }}
+      familie:
+        tobias: !secret whatsapp_nr_tobias
+        yvonne: !secret whatsapp_nr_yvonne
+        malte: !secret whatsapp_nr_malte
+      roh: "{{ trigger.json if trigger.json is defined and trigger.json is mapping else {} }}"
+      von: "{{ (roh.get('from') or '') | string | regex_replace('[^0-9]', '') }}"
+      wer: >
+        {% set ns = namespace(w='') %}
+        {% for k, v in familie.items() if (v | string | regex_replace('[^0-9]', '')) == (von | string) and (von | string) != '' %}{% set ns.w = k %}{% endfor %}
+        {{ ns.w }}
+      # 05.12.: Nachrichten aus der Gruppe "Familie Triftweg" (Include Groups an)
+      gruppe: "{{ (von | string) == '120363429657322833' or '120363429657322833' in ((roh.get('to') or '') | string) }}"
+      name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
+      text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
+      befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle']
+    conditions:
+      # nur Familie, nur Text
+      - "{{ (wer != '' or gruppe) and roh.get('type', 'text') == 'text' }}"
     actions:
-      # Aufbau der Nachricht (nur Feldnamen, kein Inhalt) – zum Einrichten
       - action: logbook.log
         data:
           name: "WhatsApp-Eingang"
-          message: "Felder: {{ (roh.keys() | list if roh is mapping else []) | join(', ') }} {{ ('/ data: ' ~ (inner.keys() | list | join(', '))) if inner else '' }}"
+          message: "Nachricht von {{ name or 'Gruppe' }}{{ ' (Gruppe)' if gruppe else '' }}{{ ' – erkannt: ' ~ wort if wort in befehle else '' }}"
       - choose:
           # Müll erledigt
-          - conditions: "{{ wort in ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen'] }}"
+          - conditions: "{{ wort in ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen'] }}"
             sequence:
               - action: script.muell_erledigt
                 continue_on_error: true
               - action: script.whatsapp_senden
                 data:
-                  text: "✅ Müll ist als erledigt eingetragen – danke!"
+                  text: "✅ Müll ist erledigt – danke{{ ', ' ~ name if name else '' }}!"
           # Lüftung Kochen
           - conditions: "{{ wort in ['kochen', 'lüftung kochen'] }}"
             sequence:
               - action: script.lueftung_kochen_an
               - action: script.whatsapp_senden
                 data:
-                  an: [tobias]
+                  an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
                   text: "🍳 Lüftung läuft {{ states('input_number.lueftung_kochen_dauer') | int }} min auf 100 %."
+          # Hilfe
+          - conditions: "{{ wort in ['hilfe', 'help', 'befehle'] }}"
+            sequence:
+              - action: script.whatsapp_senden
+                data:
+                  an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
+                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“."

@@ -6,9 +6,10 @@
 - WhatsApp-Antworten: Webhook-Empfang vorbereitet (packages/whatsapp_empfang.yaml, Nabu-Casa-Cloudhook); „erledigt“ hakt Müll ab, „kochen“ startet Lüftung. Wartet auf Einrichtung durch TextMeBot-Support
 - WhatsApp: alle Nachrichten beginnen mit „Home:“
 - Neue WhatsApp-Meldungen (packages/whatsapp_meldungen.yaml): Klingel bei Abwesenheit (alle), Bewegung draußen nachts bei Abwesenheit (Tobias, max. alle 15 min), Sauna warm nach 45 min Ofen (alle), Lüftungsfilter fällig montags 18:05 (Tobias), Ballonwetter morgen fahrbar 19:00 (Tobias); Frostwarnung jetzt auch per WhatsApp (alle); Systemmeldungen auch per WhatsApp (Tobias, ohne „wieder erreichbar“)
-- Kamerabilder per WhatsApp vorbereitet (packages/whatsapp_bild.yaml) – vorläufig nur Text, Bild-Version folgt nach Eintrag textmebot_apikey + whatsapp_nr_* in secrets.yaml
+- Kamerabilder per WhatsApp (packages/whatsapp_bild.yaml): Schnappschuss nach /config/www/wa/, Abruf über Nabu Casa, Test erfolgreich; Bilder werden nach 7 Tagen gelöscht (03:45)
 - Nicht möglich: Fenster/Tür offen beim Verlassen – keine Fenster-/Türkontakte in HA
-- Offen: Antworten empfangen (z. B. „erledigt“ für Müll) – Webhook bei support@textmebot.com beantragen
+- WhatsApp-Gruppe „Familie Triftweg“ (120363429657322833@g.us): Meldungen „an alle“ gehen als EINE Nachricht in die Gruppe (Schalter input_boolean.whatsapp_gruppe), Bilder ebenfalls
+- Antworten empfangen aktiv: TextMeBot-Webhook → Nabu-Casa-Cloudhook; ausgewertet nur Nachrichten von Tobias/Yvonne/Malte und aus der Familiengruppe; Befehle „erledigt“, „kochen“, „hilfe“. TextMeBot „Mark as Read“ ausgeschaltet (sonst würden alle Nachrichten an Tobias als gelesen markiert), „Include Groups“ an
 
 ## 03.12.2026
 - Küche: Funktion „Kochen“ – Vallox Boost 100 % für einstellbare Dauer (Standard 60 min, 15–120 min), Timer zeigt Restzeit; Kachel auf Wohnen & Küche und Startseite „Schnell“ (tippen = an/aus, halten = Dauer). Endet beim Verlassen des Hauses; Bad-Boost verkürzt Kochen nicht mehr (packages/lueftung_kochen.yaml)
