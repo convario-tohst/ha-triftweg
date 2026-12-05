@@ -2,30 +2,16 @@
 {
 "p": 3,
 "k": "Integrationen",
-"t": "linkplay: Schlafzimmer",
-"s": "fehler",
-"i": "setup_retry"
-},
-{
-"p": 3,
-"k": "Integrationen",
 "t": "ring: t.ohst@convario.de",
 "s": "fehler",
 "i": "setup_error"
-},
-{
-"p": 3,
-"k": "Komfort",
-"t": "Schlafzimmer (Music Assistant)",
-"s": "fehler",
-"i": "unavailable"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
 "s": "warnung",
-"i": "seit 46 h ununterbrochen besetzt – Melder prüfen"
+"i": "seit 70 h ununterbrochen besetzt – Melder prüfen"
 },
 {
 "p": 1,
@@ -39,7 +25,7 @@
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 467 h"
+"i": "letzte Auslösung vor 491 h"
 },
 {
 "p": 1,
@@ -53,21 +39,21 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Ankleide aktuell",
 "s": "warnung",
-"i": "3.0, 33 h alt"
+"i": "3.0, 9 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "3.0, 33 h alt"
+"i": "3.0, 9 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur EG aktuell",
 "s": "warnung",
-"i": "1.0, 11 h alt"
+"i": "1.0, 9 h alt"
 },
 {
 "p": 2,
@@ -79,23 +65,16 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Gästebad aktuell",
-"s": "warnung",
-"i": "0.36, 7 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad Wand aktuell",
 "s": "warnung",
-"i": "1.0, 11 h alt"
+"i": "8.0, 9 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit HWR aktuell",
 "s": "warnung",
-"i": "3.0, 10 h alt"
+"i": "3.0, 9 h alt"
 },
 {
 "p": 2,
@@ -114,44 +93,23 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
-"s": "warnung",
-"i": "1.0, 33 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Schlafzimmer aktuell",
 "s": "warnung",
-"i": "1.0, 33 h alt (1-Wire OG offline)"
+"i": "1.0, 9 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Ankleide aktuell",
+"t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "warnung",
-"i": "7.57, 16 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Bad Yvonne aktuell",
-"s": "warnung",
-"i": "10.0, 9 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Flur EG aktuell",
-"s": "warnung",
-"i": "21.0, 9 h alt"
+"i": "0.0, 9 h alt"
 },
 {
 "p": 2,
 "k": "System",
 "t": "Keine neuen Fehler im HA-Log (2 h)",
 "s": "warnung",
-"i": "homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data"
+"i": "homeassistant.components.unifi: Error fetching UniFi FirewallPolicies data: TimeoutError | homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data"
 },
 {
 "p": 3,
@@ -172,21 +130,21 @@
 "k": "Sprache",
 "t": "Keine nicht erreichbaren Geräte für Sprache freigegeben",
 "s": "warnung",
-"i": "['binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.waschtrockner_door', 'light.einfahrt_licht', 'light.mulltonne_licht', 'media_player.browser_mod_5bc0dd37_30fa0ee0', 'media_player.ma_schlafzimmer', 'media_pl"
+"i": "['binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.waschtrockner_door', 'light.einfahrt_licht', 'light.mulltonne_licht', 'media_player.browser_mod_5bc0dd37_30fa0ee0', 'media_player.tv_samsung_6_series_55_2', "
 },
 {
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Malte Ohst meldet sich",
 "s": "info",
-"i": "seit 45.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 69.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 2,
 "k": "Anwesenheit",
-"t": "Handy Tobias Ohst meldet sich",
+"t": "Handy Yvonne Ohst meldet sich",
 "s": "info",
-"i": "seit 2.2 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 22.0 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -548,13 +506,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder Außensauna hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Bad belegt meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
@@ -612,6 +563,13 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Wohnzimmer meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder Außensauna meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -1011,6 +969,13 @@
 "p": 1,
 "k": "System",
 "t": "KNX: alle Aktoren/Melder verfügbar",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Anwesenheit",
+"t": "Handy Tobias Ohst meldet sich",
 "s": "ok",
 "i": ""
 },
@@ -1599,6 +1564,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Lüftung: Filterwechsel-Hinweis“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Lüftung Kochen: beim Verlassen beenden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Lüftung Kochen: beim Verlassen beenden“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -2795,7 +2774,14 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Werkstatt aktuell",
+"t": "Raumwert Helligkeit Gästebad aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2803,6 +2789,20 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Wohnzimmer aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Ankleide aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Bad Yvonne aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2887,6 +2887,13 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur Bad Yvonne aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Flur EG aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3146,6 +3153,27 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Neue Liste anlegen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Lüftung: Kochen starten“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Lüftung: Kochen beenden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Lüftung: Kochen an/aus“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -3635,6 +3663,13 @@
 {
 "p": 3,
 "k": "Integrationen",
+"t": "linkplay: Schlafzimmer",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
 "t": "dlna_dmr: Schlafzimmer",
 "s": "ok",
 "i": ""
@@ -3867,6 +3902,13 @@
 "p": 3,
 "k": "Komfort",
 "t": "Wohnzimmer (Music Assistant)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Komfort",
+"t": "Schlafzimmer (Music Assistant)",
 "s": "ok",
 "i": ""
 },
