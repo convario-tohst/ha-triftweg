@@ -247,6 +247,18 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:mach mal das carport licht an und giebel
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261205T095416Z
+UID:d56bba98-f091-11f1-b063-d83addc0128c
+CREATED:20261205T095416Z
+DESCRIPTION:{"dienst":"light.turn_on"\,"ziel":["light.dimmer_kuche_decke_2"
+ ]\,"daten":{"brightness_pct":100}\,"antwort":"Küchendecke steht auf 100 
+ Prozent."\,"anzahl":1}
+DTSTART;TZID=Europe/Berlin:20261205T105416
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:küchendeckenbeleuchtung 100%
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

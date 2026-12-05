@@ -1,5 +1,9 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 05.12.2026
+- WhatsApp: von CallMeBot (Bot voll, nie eingerichtet) auf TextMeBot umgestellt – sendet von Tobias' WhatsApp-Nummer an Tobias, Yvonne, Malte; Test an alle drei erfolgreich. Demo bis 09.12., danach Abo nötig (6 $/Monat für mehrere Empfänger). Abstand zwischen Nachrichten 6 s (Sperrgefahr bei WhatsApp)
+- Offen: Antworten empfangen (z. B. „erledigt“ für Müll) – Webhook bei support@textmebot.com beantragen
+
 ## 03.12.2026
 - Küche: Funktion „Kochen“ – Vallox Boost 100 % für einstellbare Dauer (Standard 60 min, 15–120 min), Timer zeigt Restzeit; Kachel auf Wohnen & Küche und Startseite „Schnell“ (tippen = an/aus, halten = Dauer). Endet beim Verlassen des Hauses; Bad-Boost verkürzt Kochen nicht mehr (packages/lueftung_kochen.yaml)
 - Lüftung Analyse 29.11.–03.12.: Away-Profil lief nur 2,5 h (Ø 5 %), Home 93 h (Ø 35 %) (nicht aussagekräftig: alle krank zu Hause)

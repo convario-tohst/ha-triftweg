@@ -1,4 +1,4 @@
-# WhatsApp-Benachrichtigungen über CallMeBot (privat, kostenlos)
+# WhatsApp-Benachrichtigungen über TextMeBot (05.12.: CallMeBot voll; sendet von Tobias' WhatsApp-Nummer)
 # Nummern + Schlüssel stehen in secrets.yaml. Pro Person ein Schalter "WhatsApp an …" –
 # erst einschalten, wenn die eigenen Daten eingetragen sind.
 # Aufruf aus anderen Automationen:  action: script.whatsapp_senden  data: { text: "…" }
@@ -48,5 +48,5 @@ script:
                   continue_on_error: true
                   data:
                     text: "{{ text }}"
-                # CallMeBot: nicht mehrere Nachrichten in derselben Sekunde
-                - delay: 2
+                # TextMeBot: mind. 5 s Abstand zwischen Nachrichten, sonst droht WhatsApp-Sperre
+                - delay: 6
