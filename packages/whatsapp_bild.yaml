@@ -1,6 +1,12 @@
 # WhatsApp mit Kamerabild (05.12.)
-# VORLÄUFIG ohne Bild: Sobald in secrets.yaml textmebot_apikey und whatsapp_nr_* stehen, wird diese Datei
-# durch die Bild-Version ersetzt (Schnappschuss nach /config/www/wa/, Abruf über Nabu Casa /local/).
+# Schnappschuss nach /config/www/wa/ (zufälliger Dateiname), TextMeBot holt das Bild über Nabu Casa (/local/).
+# Benötigt in secrets.yaml: textmebot_apikey, whatsapp_nr_tobias, whatsapp_nr_yvonne, whatsapp_nr_malte
+
+rest_command:
+  whatsapp_bild:
+    url: "https://api.textmebot.com/send.php?recipient={{ nummer | urlencode }}&apikey={{ key }}&text={{ text | urlencode }}&file={{ bild | urlencode }}"
+    method: get
+    timeout: 30
 
 script:
   whatsapp_bild_senden:
@@ -13,8 +19,43 @@ script:
       an:
         name: Empfänger (leer = alle eingeschalteten)
         selector: { select: { multiple: true, options: [tobias, yvonne, malte] } }
+    variables:
+      key: !secret textmebot_apikey
+      nummern:
+        tobias: !secret whatsapp_nr_tobias
+        yvonne: !secret whatsapp_nr_yvonne
+        malte: !secret whatsapp_nr_malte
+      datei: "wa/{{ now().strftime('%Y%m%d%H%M%S') }}_{{ range(10000, 99999) | random }}{{ range(10000, 99999) | random }}.jpg"
+      empfaenger: "{{ an if an is defined and an else ['tobias', 'yvonne', 'malte'] }}"
     sequence:
-      - action: script.whatsapp_senden
-        data:
-          text: "{{ text }}"
-          an: "{{ an if an is defined and an else ['tobias', 'yvonne', 'malte'] }}"
+      - action: camera.snapshot
+        continue_on_error: true
+        target: { entity_id: "{{ kamera }}" }
+        data: { filename: "/config/www/{{ datei }}" }
+      - delay: 3
+      - repeat:
+          for_each: "{{ empfaenger }}"
+          sequence:
+            - if: "{{ is_state('input_boolean.whatsapp_' ~ repeat.item, 'on') }}"
+              then:
+                - action: rest_command.whatsapp_bild
+                  continue_on_error: true
+                  data:
+                    nummer: "{{ nummern[repeat.item] }}"
+                    key: "{{ key }}"
+                    text: "Home: {{ text }}"
+                    bild: "https://z9710uqynjezlpjjub1a3oqsaa4rzec2.ui.nabu.casa/local/{{ datei }}"
+                - delay: 6
+
+automation:
+  # alte Schnappschüsse nach 7 Tagen löschen
+  - id: whatsapp_bilder_aufraeumen
+    alias: "WhatsApp: alte Kamerabilder löschen"
+    triggers:
+      - trigger: time
+        at: "03:45:00"
+    actions:
+      - action: shell_command.whatsapp_bilder_aufraeumen
+
+shell_command:
+  whatsapp_bilder_aufraeumen: "find /config/www/wa -name '*.jpg' -mtime +7 -delete"
