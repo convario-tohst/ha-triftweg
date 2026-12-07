@@ -33,18 +33,46 @@
       no_motion_wait: 20
 - id: '1741813885977'
   alias: Präsenz Lara Stripe
-  description: ''
-  use_blueprint:
-    path: homeassistant/motion_light.yaml
-    input:
-      light_target:
-        device_id:
-        - e1d2e5ba7dddba6d483f318cc749b9e8
-        entity_id:
-        - light.wled
-        - light.licht_lara_decke
-      motion_entity: binary_sensor.prasenzmelder_og_lara_decke
-      no_motion_wait: 20
+  description: '07.12.: Stripe mit Effekt Solid statt Twinkle (Twinkle startete mit
+    nur einer LED)'
+  triggers:
+    platform: state
+    entity_id: binary_sensor.prasenzmelder_og_lara_decke
+    from: 'off'
+    to: 'on'
+  actions:
+  - alias: Turn on the light
+    target:
+      device_id:
+      - e1d2e5ba7dddba6d483f318cc749b9e8
+      entity_id:
+      - light.licht_lara_decke
+    action: light.turn_on
+  - alias: 'Stripe gleichmäßig an (07.12.: Effekt Twinkle zeigte anfangs nur einzelne
+      Punkte)'
+    action: light.turn_on
+    target:
+      entity_id: light.wled
+    data:
+      effect: Solid
+  - alias: Wait until there is no motion from device
+    wait_for_trigger:
+      platform: state
+      entity_id: binary_sensor.prasenzmelder_og_lara_decke
+      from: 'on'
+      to: 'off'
+  - alias: Wait the number of seconds that has been set
+    delay: 20
+  - alias: Turn off the light
+    target:
+      device_id:
+      - e1d2e5ba7dddba6d483f318cc749b9e8
+      entity_id:
+      - light.wled
+      - light.licht_lara_decke
+    action: light.turn_off
+  mode: restart
+  max_exceeded: silent
 - id: '1742413207883'
   alias: Malte Präsenz
   description: ''

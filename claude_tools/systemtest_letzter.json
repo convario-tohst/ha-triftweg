@@ -1,38 +1,38 @@
 [
 {
-"p": 2,
-"k": "Automationen",
-"t": "„WhatsApp: Antwort empfangen“: ohne Laufzeitfehler (24 h)",
-"s": "fehler",
-"i": "string value is None at 'conversation_id'"
-},
-{
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
 "s": "warnung",
-"i": "seit 118 h ununterbrochen besetzt – Melder prüfen"
+"i": "seit 142 h ununterbrochen besetzt – Melder prüfen"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Bewegung im Haus hängt nicht auf 'besetzt'",
+"s": "warnung",
+"i": "seit 22 h ununterbrochen besetzt – Melder prüfen"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
 "s": "warnung",
-"i": "seit 38 h ununterbrochen besetzt – Melder prüfen"
+"i": "seit 62 h ununterbrochen besetzt – Melder prüfen"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 539 h"
+"i": "letzte Auslösung vor 563 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Wohnzimmer: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 72 h"
+"i": "letzte Auslösung vor 96 h"
 },
 {
 "p": 1,
@@ -44,23 +44,23 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Feuchte Flur OG aktuell",
+"t": "Raumwert Feuchte Ankleide aktuell",
 "s": "warnung",
-"i": "40.82, 7 h alt"
+"i": "43.4, 10 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Ankleide aktuell",
 "s": "warnung",
-"i": "2.0, 39 h alt"
+"i": "2.0, 63 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "4.0, 39 h alt"
+"i": "1.0, 12 h alt"
 },
 {
 "p": 2,
@@ -74,49 +74,63 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur OG aktuell",
 "s": "warnung",
-"i": "1.0, 8 h alt"
+"i": "1.0, 12 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad Wand aktuell",
 "s": "warnung",
-"i": "1.0, 13 h alt"
+"i": "5.0, 19 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit HWR aktuell",
 "s": "warnung",
-"i": "2.0, 10 h alt"
+"i": "3.0, 10 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Lara aktuell",
+"s": "warnung",
+"i": "1.0, 7 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Malte aktuell",
 "s": "warnung",
-"i": "1.0, 8 h alt (1-Wire OG offline)"
+"i": "6.0, 14 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
 "s": "warnung",
-"i": "1.0, 7 h alt"
+"i": "1.0, 31 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Schlafzimmer aktuell",
 "s": "warnung",
-"i": "7.0, 39 h alt (1-Wire OG offline)"
+"i": "7.0, 63 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "warnung",
-"i": "0.0, 15 h alt"
+"i": "0.0, 11 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Wohnzimmer aktuell",
+"s": "warnung",
+"i": "1.0, 7 h alt"
 },
 {
 "p": 2,
@@ -151,14 +165,14 @@
 "k": "Anwesenheit",
 "t": "Handy Malte Ohst meldet sich",
 "s": "info",
-"i": "seit 117.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 141.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Yvonne Ohst meldet sich",
 "s": "info",
-"i": "seit 28.8 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 2.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -513,7 +527,21 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Bewegung im Haus hängt nicht auf 'besetzt'",
+"t": "Präsenz Präsenz Wohnbereich hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Wohnzimmer hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Lara Decke hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
 },
@@ -569,20 +597,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Wohnbereich meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Wohnzimmer meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder Außensauna meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
@@ -591,13 +605,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder EG Flur Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Lara Decke meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -2438,6 +2445,13 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„WhatsApp: Antwort empfangen“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„WhatsApp: Ballonwetter morgen fahrbar“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -2802,13 +2816,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Feuchte Ankleide aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Feuchte Bad Yvonne aktuell",
 "s": "ok",
 "i": ""
@@ -2817,6 +2824,13 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Feuchte Flur EG aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Flur OG aktuell",
 "s": "ok",
 "i": ""
 },
@@ -2880,20 +2894,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Lara aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Wohnzimmer aktuell",
 "s": "ok",
 "i": ""
 },
