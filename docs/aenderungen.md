@@ -1,5 +1,8 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 07.12.2026
+- Lara-Stripe (WLED 192.168.11.228): leuchtete manchmal nur als einzelner Punkt – Ursache Effekt „Twinkle“ (startet mit einzelnen LEDs in Palettenfarben). Automation „Präsenz Lara Stripe“ schaltet jetzt mit Effekt Solid ein, Effekt im Stripe auf Solid gesetzt
+
 ## 05.12.2026
 - WhatsApp: von CallMeBot (Bot voll, nie eingerichtet) auf TextMeBot umgestellt – sendet von Tobias' WhatsApp-Nummer an Tobias, Yvonne, Malte; Test an alle drei erfolgreich. Demo bis 09.12., danach Abo nötig (6 $/Monat für mehrere Empfänger). Abstand zwischen Nachrichten 6 s (Sperrgefahr bei WhatsApp)
 - WhatsApp senden aus dem Dashboard (Startseite, Bereich „WhatsApp“: Text + Empfänger + Senden) und per Sprache („Schreib Yvonne …“, „Schreib Malte …“, „Schreib allen …“), Nachrichten mit 🏠 vorne (packages/whatsapp_ui.yaml)
