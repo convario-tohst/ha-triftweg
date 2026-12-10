@@ -4,28 +4,21 @@
 "k": "Präsenz & Licht",
 "t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
 "s": "warnung",
-"i": "seit 166 h ununterbrochen besetzt – Melder prüfen"
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
-"s": "warnung",
-"i": "seit 86 h ununterbrochen besetzt – Melder prüfen"
+"i": "seit 190 h ununterbrochen besetzt – Melder prüfen"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 587 h"
+"i": "letzte Auslösung vor 611 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Wohnzimmer: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 120 h"
+"i": "letzte Auslösung vor 144 h"
 },
 {
 "p": 1,
@@ -37,30 +30,44 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Feuchte Malte aktuell",
+"s": "warnung",
+"i": "44.16, 6 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Ankleide aktuell",
+"s": "warnung",
+"i": "1.0, 7 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "1.0, 13 h alt"
+"i": "1.0, 9 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur EG aktuell",
 "s": "warnung",
-"i": "2.0, 10 h alt"
+"i": "1.0, 11 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur OG aktuell",
 "s": "warnung",
-"i": "1.0, 12 h alt"
+"i": "1.0, 8 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad Wand aktuell",
 "s": "warnung",
-"i": "1.0, 13 h alt"
+"i": "1.0, 11 h alt"
 },
 {
 "p": 2,
@@ -74,7 +81,7 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Lara aktuell",
 "s": "warnung",
-"i": "1.0, 9 h alt (1-Wire OG offline)"
+"i": "1.0, 8 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
@@ -88,14 +95,14 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
 "s": "warnung",
-"i": "1.0, 55 h alt"
+"i": "1.0, 8 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Schlafzimmer aktuell",
 "s": "warnung",
-"i": "4.0, 13 h alt (1-Wire OG offline)"
+"i": "5.0, 15 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
@@ -106,17 +113,10 @@
 },
 {
 "p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Malte aktuell",
-"s": "warnung",
-"i": "20.5, 7 h alt (1-Wire OG offline)"
-},
-{
-"p": 2,
 "k": "System",
 "t": "Keine neuen Fehler im HA-Log (2 h)",
 "s": "warnung",
-"i": "homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data"
+"i": "homeassistant.components.ring.coordinator: Timeout fetching devices data | homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data"
 },
 {
 "p": 3,
@@ -137,21 +137,28 @@
 "k": "Sprache",
 "t": "Keine nicht erreichbaren Geräte für Sprache freigegeben",
 "s": "warnung",
-"i": "['binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.waschtrockner_door', 'media_player.browser_mod_5bc0dd37_30fa0ee0', 'vacuum.roborock_s7_buro']"
+"i": "['binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.waschtrockner_door', 'media_player.browser_mod_5bc0dd37_30fa0ee0', 'media_player.tv_samsung_6_series_55_2', 'vacuum.qrevo_s_pro_series', 'vacuum.roborock_s7_"
 },
 {
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Malte Ohst meldet sich",
 "s": "info",
-"i": "seit 165.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 189.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+},
+{
+"p": 2,
+"k": "Anwesenheit",
+"t": "Handy Tobias Ohst meldet sich",
+"s": "info",
+"i": "seit 2.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Yvonne Ohst meldet sich",
 "s": "info",
-"i": "seit 3.3 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 3.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -513,6 +520,20 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
+"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Schlafzimmer Decke hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
 "t": "Präsenz Bad belegt meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
@@ -598,13 +619,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder OG Malte Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Schlafzimmer Decke meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -969,13 +983,6 @@
 "p": 1,
 "k": "System",
 "t": "KNX: alle Aktoren/Melder verfügbar",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Anwesenheit",
-"t": "Handy Tobias Ohst meldet sich",
 "s": "ok",
 "i": ""
 },
@@ -2851,13 +2858,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Feuchte Malte aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Feuchte Sauna Aufenthaltsraum aktuell",
 "s": "ok",
 "i": ""
@@ -2873,13 +2873,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Feuchte Wohnzimmer aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Ankleide aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3027,6 +3020,13 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur Lara aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Malte aktuell",
 "s": "ok",
 "i": ""
 },
