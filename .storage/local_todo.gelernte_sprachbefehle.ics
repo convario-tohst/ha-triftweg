@@ -270,6 +270,17 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:carport licht einschalten
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261211T055921Z
+UID:028f58b4-f528-11f1-b063-d83addc0128c
+CREATED:20261211T055921Z
+DESCRIPTION:{"dienst":"light.turn_off"\,"ziel":["light.wled_kuche"]\,"daten
+ ":{}\,"antwort":"Erledigt\, der Küchenstripe ist aus."\,"anzahl":1}
+DTSTART;TZID=Europe/Berlin:20261211T065921
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:stripe in der küche aus
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

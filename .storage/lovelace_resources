@@ -6,12 +6,12 @@
     "items": [
       {
         "id": "a21fe8ca7a6b45e1a2c79ca2ba6205cd",
-        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.3.0",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.4.0",
         "type": "module"
       },
       {
         "id": "138521298b2f450f9ea6b4fafdd00d2b",
-        "url": "/browser_mod.js?automatically-added&3.4.2",
+        "url": "/browser_mod.js?3.5.0",
         "type": "module"
       },
       {
