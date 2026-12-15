@@ -289,3 +289,75 @@
       entity_id:
       - automation.prasenz_lara_stripe
   mode: single
+- id: nacht_licht_zeitplan_nachlauf
+  alias: 'Präsenz-Zeitplan: Licht nach Abschalten der Melder-Automation ausmachen'
+  description: '15.12. (Claude): Wenn der Zeitplan abends die Präsenz-Automation eines
+    Zimmers abschaltet, wurde ein laufendes „Licht aus nach Präsenz-Ende“ abgebrochen
+    – Licht (z. B. Lara-Stripe) blieb die ganze Nacht an. Diese Automation macht das
+    Licht aus, sobald im Zimmer keine Präsenz mehr ist (max. 3 h warten).'
+  triggers:
+  - trigger: state
+    entity_id:
+    - automation.prasenz_lara_stripe
+    - automation.malte_prasenz
+    - automation.prasenz_schlafzimmer
+    from: 'on'
+    to: 'off'
+  actions:
+  - condition: template
+    value_template: '{{ zimmer.licht | select(''is_state'', ''on'') | list | count
+      > 0 }}'
+  - if:
+    - condition: template
+      value_template: '{{ is_state(zimmer.melder, ''on'') }}'
+    then:
+    - wait_template: '{{ is_state(zimmer.melder, ''off'') }}'
+      timeout: 03:00:00
+      continue_on_timeout: false
+    - delay: 20
+  - action: light.turn_off
+    target:
+      entity_id: '{{ zimmer.licht }}'
+  - action: logbook.log
+    data:
+      name: Präsenz-Zeitplan
+      message: Licht {{ zimmer.licht | join(', ') }} aus (Melder-Automation abgeschaltet,
+        keine Präsenz)
+  mode: parallel
+  variables:
+    zimmer: '{{ {''automation.prasenz_lara_stripe'': {''melder'': ''binary_sensor.prasenzmelder_og_lara_decke'',
+      ''licht'': [''light.wled'', ''light.licht_lara_decke'']}, ''automation.malte_prasenz'':
+      {''melder'': ''binary_sensor.prasenzmelder_og_malte_decke'', ''licht'': [''light.licht_malte_decke'',
+      ''light.licht_malte_stripe_2'']}, ''automation.prasenz_schlafzimmer'': {''melder'':
+      ''binary_sensor.prasenzmelder_og_schlafzimmer_decke'', ''licht'': [''light.licht_schlafzimmer'']}}[trigger.entity_id]
+      }}'
+- id: nachtkontrolle_eg_licht
+  alias: 'Nachtkontrolle EG: vergessenes Licht ausmachen'
+  description: '15.12. (Claude): Küche/Esstisch/Sofa blieben nachts an (z. B. 14./15.12.
+    19:27–10:30, per Taster eingeschaltet). Um 0:30 und 2:30: wenn im Wohnzimmer seit
+    30 min keine Präsenz, Licht unten aus.'
+  triggers:
+  - trigger: time
+    at:
+    - 00:30:00
+    - 02:30:00
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.prasenz_wohnzimmer
+    state: 'off'
+    for: 00:30:00
+  - condition: template
+    value_template: '{{ [''light.dimmer_kuche_decke_2'',''light.dimmer_kuche_decke'',''light.wled_kuche'',''light.dimmer_wohnzimmer_esstisch'',''light.dimmer_wand_sofa'']
+      | select(''is_state'',''on'') | list | count > 0 }}'
+  actions:
+  - variables:
+      an: '{{ [''light.dimmer_kuche_decke_2'',''light.dimmer_kuche_decke'',''light.wled_kuche'',''light.dimmer_wohnzimmer_esstisch'',''light.dimmer_wand_sofa'']
+        | select(''is_state'',''on'') | list }}'
+  - action: light.turn_off
+    target:
+      entity_id: '{{ an }}'
+  - action: logbook.log
+    data:
+      name: Nachtkontrolle EG
+      message: 'Vergessenes Licht aus: {{ an | join('', '') }}'
+  mode: single
