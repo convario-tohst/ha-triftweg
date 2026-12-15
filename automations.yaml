@@ -361,3 +361,34 @@
       name: Nachtkontrolle EG
       message: 'Vergessenes Licht aus: {{ an | join('', '') }}'
   mode: single
+- id: urlaub_auto_ende_heimkehr
+  alias: 'Urlaub: automatisch beenden, wenn jemand heimkommt'
+  description: '15.12. (Claude, Wunsch Tobias): Urlaubsmodus aus, sobald ein Familienmitglied
+    (Handy) nach Hause kommt – nur wenn der Urlaub schon mind. 2 h läuft (nicht beim
+    Einschalten vor der Abreise).'
+  triggers:
+  - trigger: state
+    entity_id:
+    - person.tobias_ohst
+    - person.yvonne_ohst
+    - person.malte_ohst
+    to: home
+  conditions:
+  - condition: state
+    entity_id: input_boolean.urlaub
+    state: 'on'
+    for: 02:00:00
+  actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.urlaub
+  - action: logbook.log
+    data:
+      name: Urlaub
+      message: Urlaubsmodus automatisch beendet – {{ trigger.to_state.name }} ist
+        zu Hause
+  - action: script.whatsapp_senden
+    data:
+      text: "\U0001F3E1 Willkommen zurück! Urlaubsmodus ist aus, {{ trigger.to_state.name
+        }} ist zu Hause."
+  mode: single

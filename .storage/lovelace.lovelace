@@ -341,47 +341,6 @@
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "WhatsApp",
-                  "icon": "mdi:whatsapp"
-                },
-                {
-                  "type": "entities",
-                  "entities": [
-                    {
-                      "entity": "input_text.whatsapp_nachricht",
-                      "name": "Nachricht"
-                    },
-                    {
-                      "entity": "input_select.whatsapp_empfaenger",
-                      "name": "An"
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.whatsapp_dashboard_senden",
-                  "name": "Senden",
-                  "icon": "mdi:send",
-                  "hide_state": true,
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.whatsapp_dashboard_senden"
-                  },
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": 1
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
                   "heading": "Klima",
                   "heading_style": "title",
                   "icon": "mdi:home-thermometer",
@@ -1384,16 +1343,6 @@
                     }
                   ],
                   "features_position": "inline"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.mull_nachste_abholung",
-                  "name": "Nächste Müllabfuhr",
-                  "color": "brown",
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "icon": "mdi:trash-can"
                 }
               ]
             },
@@ -1498,6 +1447,56 @@
                 }
               ]
             },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "WhatsApp",
+                  "icon": "mdi:whatsapp"
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "input_text.whatsapp_nachricht",
+                      "name": "Nachricht"
+                    },
+                    {
+                      "entity": "input_select.whatsapp_empfaenger",
+                      "name": "An"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.whatsapp_dashboard_senden",
+                  "name": "Senden",
+                  "icon": "mdi:send",
+                  "hide_state": true,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.whatsapp_dashboard_senden"
+                  },
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Haushalt",
+          "path": "haushalt",
+          "icon": "mdi:home-heart",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
             {
               "type": "grid",
               "cards": [
@@ -1711,107 +1710,6 @@
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "Lüftung & Raumklima",
-                  "icon": "mdi:fan"
-                },
-                {
-                  "type": "tile",
-                  "entity": "fan.vallox",
-                  "name": "Lüftung",
-                  "vertical": false,
-                  "features_position": "inline",
-                  "features": [
-                    {
-                      "type": "fan-preset-modes",
-                      "style": "dropdown",
-                      "preset_modes": [
-                        "Home",
-                        "Away",
-                        "Boost",
-                        "Fireplace"
-                      ]
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "humidifier.entfeuchter_og",
-                      "state_not": "unavailable"
-                    }
-                  ],
-                  "card": {
-                    "type": "tile",
-                    "entity": "humidifier.entfeuchter_og",
-                    "name": "Entfeuchter OG",
-                    "color": "blue",
-                    "features": [
-                      {
-                        "type": "target-humidity"
-                      }
-                    ],
-                    "features_position": "inline"
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.schlafmodus_og",
-                  "name": "Schlafmodus OG",
-                  "icon": "mdi:sleep",
-                  "color": "indigo",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_select.entfeuchter_nachtmodus",
-                  "name": "Entfeuchter nachts",
-                  "color": "indigo",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "features": [
-                    {
-                      "type": "select-options"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Lüftung Details",
-                  "secondary": "{{ states('sensor.vallox_aktuelles_profil') }} · {{ states('sensor.vallox_luftergeschwindigkeit') }} % · {{ states('sensor.luftung_feuchte_modus') }} · EG {{ states('sensor.feuchte_eg') }} % · OG {{ states('sensor.feuchte_og') }} %",
-                  "icon": "mdi:fan",
-                  "icon_color": "cyan",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_lueftung', 'on') else 'mdi:chevron-down' }}",
-                  "badge_color": "grey",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_lueftung"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
                   "heading": "Einfahrt",
                   "icon": "mdi:cctv"
                 },
@@ -1946,6 +1844,107 @@
                     }
                   ],
                   "features_position": "bottom"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Lüftung & Raumklima",
+                  "icon": "mdi:fan"
+                },
+                {
+                  "type": "tile",
+                  "entity": "fan.vallox",
+                  "name": "Lüftung",
+                  "vertical": false,
+                  "features_position": "inline",
+                  "features": [
+                    {
+                      "type": "fan-preset-modes",
+                      "style": "dropdown",
+                      "preset_modes": [
+                        "Home",
+                        "Away",
+                        "Boost",
+                        "Fireplace"
+                      ]
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "humidifier.entfeuchter_og",
+                      "state_not": "unavailable"
+                    }
+                  ],
+                  "card": {
+                    "type": "tile",
+                    "entity": "humidifier.entfeuchter_og",
+                    "name": "Entfeuchter OG",
+                    "color": "blue",
+                    "features": [
+                      {
+                        "type": "target-humidity"
+                      }
+                    ],
+                    "features_position": "inline"
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.schlafmodus_og",
+                  "name": "Schlafmodus OG",
+                  "icon": "mdi:sleep",
+                  "color": "indigo",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.entfeuchter_nachtmodus",
+                  "name": "Entfeuchter nachts",
+                  "color": "indigo",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "features": [
+                    {
+                      "type": "select-options"
+                    }
+                  ],
+                  "features_position": "inline"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Lüftung Details",
+                  "secondary": "{{ states('sensor.vallox_aktuelles_profil') }} · {{ states('sensor.vallox_luftergeschwindigkeit') }} % · {{ states('sensor.luftung_feuchte_modus') }} · EG {{ states('sensor.feuchte_eg') }} % · OG {{ states('sensor.feuchte_og') }} %",
+                  "icon": "mdi:fan",
+                  "icon_color": "cyan",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_lueftung', 'on') else 'mdi:chevron-down' }}",
+                  "badge_color": "grey",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_lueftung"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
                 }
               ]
             }
