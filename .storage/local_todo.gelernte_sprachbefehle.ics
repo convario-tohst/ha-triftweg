@@ -281,6 +281,18 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:stripe in der küche aus
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261216T152217Z
+UID:7aa54d14-f964-11f1-96cf-d83addc0128c
+CREATED:20261216T152217Z
+DESCRIPTION:{"dienst":"light.turn_on"\,"ziel":["light.aussenbeleuchtung_gar
+ ten"]\,"daten":{}\,"antwort":"Erledigt\, das Gartenlicht 
+ brennt."\,"anzahl":1}
+DTSTART;TZID=Europe/Berlin:20261216T162217
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:schalte das gartenlicht ein
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
