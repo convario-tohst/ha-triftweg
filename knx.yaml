@@ -80,11 +80,11 @@ select:
     options: *zwang
   # 18.12.: Zwangsführung wie Sauna außen (Sperre = Licht aus erzwingen, LED rot)
   - name: "Melder Wohnzimmer Zwang"
-    address: "0/4/3" # 1.1.23 Lichtkanal 1 Zwangsführung
+    address: "0/4/4" # 1.1.23 Lichtkanal 1 Zwangsführung (ETS: "Licht Zwang Wohnzimmer Decke")
     payload_length: 0
     options: *zwang
   - name: "Melder Flur OG Zwang"
-    address: "0/4/4" # 1.1.24 Lichtkanal 1 Zwangsführung (Obj. 8)
+    address: "0/4/5" # 1.1.24 Lichtkanal 1 Zwangsführung (Obj. 8, ETS: "Licht Zwang OG Flur Decke")
     payload_length: 0
     options: *zwang
 

@@ -1,6 +1,6 @@
 # Präsenzmelder sperren = Licht AUS erzwingen (Zwangsführung, Melder-LED rot) – wie Sauna außen (Wunsch Tobias 18.12.)
-# Wohnzimmer: Schalter input_boolean.wohnzimmer_melder_gesperrt → select.melder_wohnzimmer_zwang (0/4/3, 1.1.23)
-# Flur OG:    Schalter switch.melder_flur_og_sperre            → select.melder_flur_og_zwang   (0/4/4, 1.1.24 Obj. 8)
+# Wohnzimmer: Schalter input_boolean.wohnzimmer_melder_gesperrt → select.melder_wohnzimmer_zwang (0/4/4, 1.1.23)
+# Flur OG:    Schalter switch.melder_flur_og_sperre            → select.melder_flur_og_zwang   (0/4/5, 1.1.24 Obj. 8)
 # Die 1-Bit-Sperren (0/5/5, 0/5/8) bleiben bestehen; die Zwangsführung hat im Melder Vorrang.
 
 automation:
