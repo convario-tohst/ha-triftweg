@@ -1,0 +1,31 @@
+# Präsenzmelder sperren = Licht AUS erzwingen (Zwangsführung, Melder-LED rot) – wie Sauna außen (Wunsch Tobias 18.12.)
+# Wohnzimmer: Schalter input_boolean.wohnzimmer_melder_gesperrt → select.melder_wohnzimmer_zwang (0/4/3, 1.1.23)
+# Flur OG:    Schalter switch.melder_flur_og_sperre            → select.melder_flur_og_zwang   (0/4/4, 1.1.24 Obj. 8)
+# Die 1-Bit-Sperren (0/5/5, 0/5/8) bleiben bestehen; die Zwangsführung hat im Melder Vorrang.
+
+automation:
+  - id: melder_zwang_wohnzimmer
+    alias: "Melder Wohnzimmer: Sperre als Zwang AUS (LED rot)"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.wohnzimmer_melder_gesperrt
+        to: ["on", "off"]
+    actions:
+      - action: select.select_option
+        target: { entity_id: select.melder_wohnzimmer_zwang }
+        data:
+          option: "{{ 'Aus erzwingen' if trigger.to_state.state == 'on' else 'Automatik' }}"
+
+  - id: melder_zwang_flur_og
+    alias: "Melder Flur OG: Sperre als Zwang AUS (LED rot)"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: switch.melder_flur_og_sperre
+        to: ["on", "off"]
+    actions:
+      - action: select.select_option
+        target: { entity_id: select.melder_flur_og_zwang }
+        data:
+          option: "{{ 'Aus erzwingen' if trigger.to_state.state == 'on' else 'Automatik' }}"
