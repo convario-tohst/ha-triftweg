@@ -1174,6 +1174,16 @@ STATUS:NEEDS-ACTION
 SUMMARY:Heute morgen: Licht Wohnzimmer und Küche war komplett an und ging 
  nicht aus – Ursache untersuchen
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261217T065013Z
+UID:1c31675e-f9e6-11f1-96cf-d83addc0128c
+CREATED:20261217T065013Z
+DTSTART;TZID=Europe/Berlin:20261217T075013
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Erkennungswort 'Carbonlicht' wurde nicht verstanden – gemeint war 
+ Carport Licht. Spracherkennung hat Nutzer nicht verstanden\, nervig.
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
