@@ -1,5 +1,10 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 18.12.2026
+- Melder Wohnzimmer (1.1.23) und Flur OG (1.1.24): Sperre = Zwangsführung „Aus erzwingen“ wie Sauna außen (Melder-LED rot). Neue GAs 0/4/4 (Wohnzimmer) und 0/4/5 (Flur OG), packages/melder_zwang.yaml; Flur OG zusätzlich 0/5/8 → Obj. 7 (vorher fehlte 0/5/8 in der ETS, Sperre wirkungslos)
+- Offen: Sperr-GAs 0/5/6, 0/5/7, 0/5/9, 0/5/10 (HA) fehlen in der ETS
+- 15.12. (nachgetragen): Automation „Präsenz-Zeitplan: Licht nach Abschalten der Melder-Automation ausmachen“ (Lara-Stripe blieb nachts an), „Nachtkontrolle EG“ 0:30/2:30, „Urlaub: automatisch beenden, wenn jemand heimkommt“, Ludwig: Gartenlicht ohne Giebel; Dashboard: Startseite 7 Bereiche, neue Seite „Haushalt“
+
 ## 07.12.2026
 - Lara-Stripe (WLED 192.168.11.228): leuchtete manchmal nur als einzelner Punkt – Ursache Effekt „Twinkle“ (startet mit einzelnen LEDs in Palettenfarben). Automation „Präsenz Lara Stripe“ schaltet jetzt mit Effekt Solid ein, Effekt im Stripe auf Solid gesetzt
 
