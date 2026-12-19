@@ -1,5 +1,8 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 19.12.2026
+- WhatsApp-Absender umgestellt: TextMeBot sendet jetzt von der eigenen Triftweg-Nummer (WhatsApp Business +49 441 24924213) statt von Tobias' Handy; Tobias' Nummer bei TextMeBot entfernt. Abo TextMeBot Monatsplan (unbegrenzte Empfänger) aktiv. Webhook unverändert; Antworten an die Triftweg-Nummer gehen an HA (jetzt auch von Tobias)
+
 ## 18.12.2026
 - Melder Wohnzimmer (1.1.23) und Flur OG (1.1.24): Sperre = Zwangsführung „Aus erzwingen“ wie Sauna außen (Melder-LED rot). Neue GAs 0/4/4 (Wohnzimmer) und 0/4/5 (Flur OG), packages/melder_zwang.yaml; Flur OG zusätzlich 0/5/8 → Obj. 7 (vorher fehlte 0/5/8 in der ETS, Sperre wirkungslos)
 - Offen: Sperr-GAs 0/5/6, 0/5/7, 0/5/9, 0/5/10 (HA) fehlen in der ETS

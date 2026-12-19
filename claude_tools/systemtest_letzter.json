@@ -1,24 +1,45 @@
 [
 {
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Entfeuchter (Schlafzimmer) Dehumidifier",
+"s": "fehler",
+"i": "unavailable"
+},
+{
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
 "s": "warnung",
-"i": "seit 164 h ununterbrochen besetzt – Melder prüfen"
+"i": "seit 188 h ununterbrochen besetzt – Melder prüfen"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
+"s": "warnung",
+"i": "seit 33 h ununterbrochen besetzt – Melder prüfen"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 827 h"
+"i": "letzte Auslösung vor 851 h"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
+"s": "warnung",
+"i": "letzte Auslösung vor 75 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Wohnzimmer: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 360 h"
+"i": "letzte Auslösung vor 384 h"
 },
 {
 "p": 1,
@@ -30,23 +51,16 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Ankleide aktuell",
-"s": "warnung",
-"i": "10.0, 103 h alt"
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "1.0, 8 h alt"
+"i": "1.0, 11 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur EG aktuell",
 "s": "warnung",
-"i": "2.0, 8 h alt"
+"i": "1.0, 11 h alt"
 },
 {
 "p": 2,
@@ -60,42 +74,56 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad Wand aktuell",
 "s": "warnung",
-"i": "1.0, 13 h alt"
+"i": "1.0, 11 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit HWR aktuell",
 "s": "warnung",
-"i": "3.0, 12 h alt"
+"i": "3.0, 10 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Lara aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Malte aktuell",
 "s": "warnung",
-"i": "3.0, 12 h alt (1-Wire OG offline)"
+"i": "3.0, 11 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
 "s": "warnung",
-"i": "1.0, 8 h alt"
+"i": "1.0, 14 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Schlafzimmer aktuell",
 "s": "warnung",
-"i": "1.0, 58 h alt (1-Wire OG offline)"
+"i": "1.0, 9 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "warnung",
-"i": "0.0, 8 h alt"
+"i": "0.0, 13 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur HWR aktuell",
+"s": "warnung",
+"i": "21.26, 8 h alt"
 },
 {
 "p": 2,
@@ -116,14 +144,14 @@
 "k": "Sprache",
 "t": "Keine nicht erreichbaren Geräte für Sprache freigegeben",
 "s": "warnung",
-"i": "['binary_sensor.browser_mod_3e0dce36_bbb3f0cb', 'binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.browser_mod_eb83467f_09ef7959', 'binary_sensor.waschtrockner_door', 'light.browser_mod_3e0dce36_bbb3f0cb_scree"
+"i": "['binary_sensor.browser_mod_3e0dce36_bbb3f0cb', 'binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.browser_mod_eb83467f_09ef7959', 'binary_sensor.waschtrockner_door', 'humidifier.entfeuchter_og', 'light.browse"
 },
 {
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Yvonne Ohst meldet sich",
 "s": "info",
-"i": "seit 5.6 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 15.5 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -471,21 +499,14 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Bewegung im Haus hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Bad belegt meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Bewegung im Haus meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -822,13 +843,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
 "s": "ok",
 "i": ""
 },
@@ -1675,6 +1689,20 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„Melder Flur OG: Sperre als Zwang AUS (LED rot)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Melder Flur OG: Sperre als Zwang AUS (LED rot)“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„Melder: Raumsperre Malte/Lara/Schlafzimmer“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -1725,6 +1753,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Melder: Sperre/Zwangsführung melden“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Melder Wohnzimmer: Sperre als Zwang AUS (LED rot)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Melder Wohnzimmer: Sperre als Zwang AUS (LED rot)“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -2634,13 +2676,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Entfeuchter (Schlafzimmer) Dehumidifier",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Entfeuchter OG Soll",
 "s": "ok",
 "i": ""
@@ -2928,6 +2963,13 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Ankleide aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Außen aktuell",
 "s": "ok",
 "i": ""
@@ -2936,13 +2978,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Lara aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3062,13 +3097,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur HWR aktuell",
 "s": "ok",
 "i": ""
 },
