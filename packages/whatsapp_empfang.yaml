@@ -38,7 +38,7 @@ automation:
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
-      befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle']
+      befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm']
     conditions:
       # nur Familie, nur Text
       - "{{ (wer != '' or gruppe) and roh.get('type', 'text') == 'text' }}"
@@ -56,6 +56,15 @@ automation:
               - action: script.whatsapp_senden
                 data:
                   text: "✅ Müll ist erledigt – danke{{ ', ' ~ name if name else '' }}!"
+          # 19.12.: Alarmanlage – Sirene nur nach Freigabe per WhatsApp
+          - conditions: "{{ wort == 'sirene' and states('alarm_control_panel.alarmanlage') in ['triggered', 'pending'] }}"
+            sequence:
+              - action: script.alarm_sirene
+                data: { von: "{{ name or 'WhatsApp' }}" }
+          - conditions: "{{ wort in ['alarm aus', 'aus', 'entwarnung', 'fehlalarm'] and states('alarm_control_panel.alarmanlage') not in ['disarmed', 'unavailable'] }}"
+            sequence:
+              - action: script.alarm_beenden
+                data: { von: "{{ name or 'WhatsApp' }}" }
           # Lüftung Kochen
           - conditions: "{{ wort in ['kochen', 'lüftung kochen'] }}"
             sequence:
@@ -92,4 +101,4 @@ automation:
               - action: script.whatsapp_senden
                 data:
                   an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
-                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“ – und alles, was mit „Ludwig“ anfängt, z. B. „Ludwig, mach die Sauna an“."
+                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“; bei Alarm: „sirene“ oder „aus“ – und alles, was mit „Ludwig“ anfängt, z. B. „Ludwig, mach die Sauna an“."

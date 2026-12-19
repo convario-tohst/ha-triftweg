@@ -1,0 +1,271 @@
+# Alarmanlage (19.12., Wunsch Tobias) – ohne zusätzliche Hardware
+# Melder: KNX-Präsenzmelder innen + Bewegung der Ring-Innenkameras (Vordereingang, Wohnzimmer, Schlafzimmer)
+# Scharf: automatisch mit Urlaubsmodus (oder per Kachel „Abwesend“). Unscharf: Urlaub aus, Familie (Handy) kommt heim,
+#         Kachel, oder WhatsApp „aus“ an die Triftweg-Nummer.
+# Ablauf bei Auslösung: 30 s Eintrittsverzögerung → STILLER ALARM: alle Lichter an, Giebel + Carport blinken (5 min),
+#         WhatsApp mit Bildern der 3 Innenkameras an die Familiengruppe, Bilder alle 3 min erneut (3×).
+#         SIRENE nur nach Freigabe: WhatsApp „sirene“ (oder Kachel) → Ring-Sirenen + Durchsage + Küchen-Stripe.
+# Blinken: Giebel ist ein Dimmer (verschleißfrei); Carport hängt an einem Relais → langsam (4-s-Takt) und max. 5 min,
+#          danach Dauerlicht. Das sind ~75 Schaltspiele pro Alarm – für ein Relais (typ. >100.000) unkritisch.
+
+alarm_control_panel:
+  - platform: manual
+    name: "Alarmanlage"
+    unique_id: alarmanlage_triftweg
+    code_arm_required: false
+    arming_time: 60          # Zeit zum Verlassen des Hauses
+    delay_time: 30           # Eintrittsverzögerung zum Entschärfen
+    trigger_time: 1800       # 30 min ausgelöst, danach zurück in den scharfen Zustand
+    disarm_after_trigger: false
+    armed_home:
+      arming_time: 0
+      delay_time: 0
+    disarmed:
+      trigger_time: 0
+
+input_text:
+  alarm_ausloeser:
+    name: "Alarm: Auslöser"
+    icon: mdi:motion-sensor
+    max: 120
+
+input_boolean:
+  alarm_sirene_aktiv:
+    name: "Alarm: Sirene läuft"
+    icon: mdi:alarm-light
+
+script:
+  alarm_sirene:
+    alias: "Alarm: Sirene auslösen"
+    icon: mdi:alarm-light
+    mode: single
+    fields:
+      von: { name: Freigabe von, selector: { text: } }
+    sequence:
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.alarm_sirene_aktiv }
+      - action: siren.turn_on
+        continue_on_error: true
+        target:
+          entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
+                      siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
+                      siren.vorraum_sirene, siren.flur_sirene_2, siren.mobil_sirene]
+      - action: rest_command.wled_kueche_alarm
+        continue_on_error: true
+      - action: media_player.volume_set
+        continue_on_error: true
+        target: { entity_id: media_player.wohnzimmer }
+        data: { volume_level: 0.8 }
+      - action: tts.speak
+        continue_on_error: true
+        target: { entity_id: tts.home_assistant_cloud }
+        data:
+          media_player_entity_id: media_player.wohnzimmer
+          message: "Achtung! Alarm! Sie werden gefilmt. Die Polizei ist verständigt. Verlassen Sie sofort das Haus!"
+          language: de-DE
+      - action: script.whatsapp_senden
+        data:
+          text: "🚨 SIRENE ausgelöst{{ ' (Freigabe: ' ~ von ~ ')' if von is defined and von else '' }}. Beenden mit „aus“."
+      - action: logbook.log
+        data: { name: "Alarmanlage", message: "Sirene ausgelöst{{ ' – Freigabe ' ~ von if von is defined and von else '' }}" }
+
+  alarm_beenden:
+    alias: "Alarm: beenden / unscharf"
+    icon: mdi:shield-off
+    mode: single
+    fields:
+      von: { name: Von, selector: { text: } }
+    sequence:
+      - action: alarm_control_panel.alarm_disarm
+        target: { entity_id: alarm_control_panel.alarmanlage }
+      - action: siren.turn_off
+        continue_on_error: true
+        target:
+          entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
+                      siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
+                      siren.vorraum_sirene, siren.flur_sirene_2, siren.mobil_sirene]
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.alarm_sirene_aktiv }
+      - action: media_player.media_stop
+        continue_on_error: true
+        target: { entity_id: media_player.wohnzimmer }
+      - action: light.turn_on
+        continue_on_error: true
+        target: { entity_id: light.wled_kuche }
+        data: { effect: "Solid" }
+      - action: script.whatsapp_senden
+        data:
+          text: "✅ Alarmanlage unscharf{{ ' (' ~ von ~ ')' if von is defined and von else '' }}."
+
+automation:
+  # Scharf/unscharf mit dem Urlaubsmodus
+  - id: alarm_mit_urlaub
+    alias: "Alarm: mit Urlaubsmodus scharf / unscharf"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.urlaub
+        to: ["on", "off"]
+    actions:
+      - if: "{{ trigger.to_state.state == 'on' }}"
+        then:
+          - action: alarm_control_panel.alarm_arm_vacation
+            target: { entity_id: alarm_control_panel.alarmanlage }
+          - action: script.whatsapp_senden
+            data: { an: [tobias], text: "🛡️ Alarmanlage wird scharf (Urlaub) – 60 s zum Verlassen." }
+        else:
+          - if: "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') }}"
+            then:
+              - action: script.alarm_beenden
+                data: { von: "Urlaub beendet" }
+
+  # Familie kommt heim (Handy) → sofort unscharf, auch während Eintrittsverzögerung oder Alarm
+  - id: alarm_heimkehr_unscharf
+    alias: "Alarm: unscharf, wenn die Familie heimkommt"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: [person.tobias_ohst, person.yvonne_ohst, person.malte_ohst]
+        to: "home"
+    conditions:
+      - "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') }}"
+    actions:
+      - action: script.alarm_beenden
+        data: { von: "{{ trigger.to_state.name }} ist zu Hause" }
+
+  # Bewegung innen bei scharfer Anlage → Auslösung (mit 30 s Eintrittsverzögerung)
+  - id: alarm_ausloesen_bewegung
+    alias: "Alarm: Bewegung innen bei scharfer Anlage"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.prasenzmelder_eg_flur_decke
+          - binary_sensor.prasenz_wohnzimmer
+          - binary_sensor.prasenz_hwr
+          - binary_sensor.prasenz_gastebad
+          - binary_sensor.prasenz_bad_yvonne
+          - binary_sensor.prasenz_flur_og
+          - binary_sensor.prasenzmelder_og_schlafzimmer_decke
+          - binary_sensor.prasenzmelder_og_malte_decke
+          - binary_sensor.prasenzmelder_og_lara_decke
+          - binary_sensor.prasenz_ankleide_tobias
+          - binary_sensor.prasenzmelder_sauna
+        from: "off"
+        to: "on"
+      - trigger: state
+        entity_id:
+          - event.vordereingang_bewegung
+          - event.wohnzimmer_bewegung
+          - event.schlafzimmer_bewegung
+        not_from: ["unavailable", "unknown"]
+    conditions:
+      - "{{ states('alarm_control_panel.alarmanlage') in ['armed_away', 'armed_vacation', 'armed_night'] }}"
+    actions:
+      - action: input_text.set_value
+        target: { entity_id: input_text.alarm_ausloeser }
+        data:
+          value: "{{ state_attr(trigger.entity_id, 'friendly_name') }} um {{ now().strftime('%H:%M:%S') }}"
+      - action: alarm_control_panel.alarm_trigger
+        target: { entity_id: alarm_control_panel.alarmanlage }
+      - action: logbook.log
+        data: { name: "Alarmanlage", message: "Ausgelöst durch {{ states('input_text.alarm_ausloeser') }}" }
+
+  # Eintrittsverzögerung läuft → kurze Info an Tobias
+  - id: alarm_vorwarnung
+    alias: "Alarm: Eintrittsverzögerung läuft"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmanlage
+        to: "pending"
+    conditions:
+      - "{{ trigger.from_state.state in ['armed_away', 'armed_vacation', 'armed_night'] }}"
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: "⚠️ Bewegung: {{ states('input_text.alarm_ausloeser') }} – Alarm in 30 s. Mit „aus“ abbrechen."
+
+  # STILLER ALARM
+  - id: alarm_stiller_alarm
+    alias: "Alarm: stiller Alarm (Licht, Blinken, WhatsApp mit Bildern)"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmanlage
+        to: "triggered"
+    actions:
+      - action: light.turn_on
+        continue_on_error: true
+        target: { entity_id: light.alle_lichter }
+        data: { brightness_pct: 100 }
+      - action: script.whatsapp_senden
+        data:
+          text: >-
+            🚨 ALARM am Triftweg! Auslöser: {{ states('input_text.alarm_ausloeser') }}.
+            Licht ist an, Bilder folgen.
+            Antworte „sirene“ für Sirene + Durchsage oder „aus“ bei Fehlalarm.
+      - parallel:
+          # Bilder der drei Innenkameras, alle 3 min erneut (3 Runden)
+          - repeat:
+              count: 3
+              sequence:
+                - condition: state
+                  entity_id: alarm_control_panel.alarmanlage
+                  state: "triggered"
+                - repeat:
+                    for_each:
+                      - { kamera: camera.vordereingang_live_ansicht, name: "Vordereingang" }
+                      - { kamera: camera.wohnzimmer_live_ansicht, name: "Wohnzimmer" }
+                      - { kamera: camera.schlafzimmer_live_ansicht, name: "Schlafzimmer" }
+                    sequence:
+                      - action: script.whatsapp_bild_senden
+                        continue_on_error: true
+                        data:
+                          kamera: "{{ repeat.item.kamera }}"
+                          text: "📷 {{ repeat.item.name }} {{ now().strftime('%H:%M:%S') }}"
+                - delay: "00:03:00"
+          # Giebel + Carport blinken (4-s-Takt, max. 5 min), danach Dauerlicht
+          - sequence:
+              - repeat:
+                  count: 75
+                  sequence:
+                    - condition: state
+                      entity_id: alarm_control_panel.alarmanlage
+                      state: "triggered"
+                    - action: light.turn_on
+                      continue_on_error: true
+                      target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke] }
+                      data: {}
+                    - delay: 2
+                    - action: light.turn_off
+                      continue_on_error: true
+                      target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke] }
+                    - delay: 2
+              - condition: state
+                entity_id: alarm_control_panel.alarmanlage
+                state: "triggered"
+              - action: light.turn_on
+                continue_on_error: true
+                target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke] }
+
+  # Nach Ende eines Alarms (Zeit abgelaufen, wieder scharf) → Info
+  - id: alarm_zeit_abgelaufen
+    alias: "Alarm: Alarmzeit abgelaufen – wieder scharf"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmanlage
+        from: "triggered"
+        to: ["armed_away", "armed_vacation", "armed_night"]
+    actions:
+      - action: siren.turn_off
+        continue_on_error: true
+        target:
+          entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
+                      siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
+                      siren.vorraum_sirene, siren.flur_sirene_2, siren.mobil_sirene]
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.alarm_sirene_aktiv }
+      - action: script.whatsapp_senden
+        data: { text: "ℹ️ Alarm nach 30 min beendet, Anlage ist wieder scharf. Licht bleibt an." }

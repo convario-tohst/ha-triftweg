@@ -1221,6 +1221,56 @@
                 },
                 {
                   "type": "tile",
+                  "entity": "alarm_control_panel.alarmanlage",
+                  "name": "Alarmanlage",
+                  "features": [
+                    {
+                      "type": "alarm-modes",
+                      "modes": [
+                        "armed_away",
+                        "armed_vacation",
+                        "disarmed"
+                      ]
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "alarm_control_panel.alarmanlage",
+                      "state": "triggered"
+                    }
+                  ],
+                  "card": {
+                    "type": "tile",
+                    "entity": "script.alarm_sirene",
+                    "name": "Sirene auslösen",
+                    "icon": "mdi:alarm-light",
+                    "hide_state": true,
+                    "tap_action": {
+                      "action": "perform-action",
+                      "perform_action": "script.alarm_sirene",
+                      "data": {
+                        "von": "Dashboard"
+                      },
+                      "confirmation": {
+                        "text": "Sirene und Durchsage jetzt auslösen?"
+                      }
+                    },
+                    "grid_options": {
+                      "columns": 12,
+                      "rows": 1
+                    }
+                  }
+                },
+                {
+                  "type": "tile",
                   "entity": "input_boolean.kinder_wach_alarm",
                   "name": "Kinder-wach-Alarm",
                   "icon": "mdi:baby-face-outline",
