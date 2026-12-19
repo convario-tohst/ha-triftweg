@@ -5,6 +5,15 @@ intents:
     data:
       - sentences:
           - "{satz}"
+  GelernterBefehl:
+    data:
+      - sentences:
+          - "carport licht einschalten"
+        slots:
+          dienst: "light.turn_on"
+          ziel: "[\"light.licht_decke\"]"
+          daten: "{}"
+          antwort: "Erledigt, das Carport-Licht ist an."
 lists:
   satz:
     wildcard: true
