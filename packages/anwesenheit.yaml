@@ -282,7 +282,7 @@ automation:
         state: "on"
         for: "00:05:00" # erst 5 min nach dem Verlassen scharf
       # Bewegung, während der Sauger fährt, ist keine Rückkehr (26.10.)
-      - "{{ trigger.id == 'handy' or is_state('binary_sensor.sauger_unterwegs', 'off') }}"
+      - "{{ trigger.id == 'handy' or not is_state('binary_sensor.sauger_unterwegs', 'on') }}"  # 20.12.: Sauger-Integration entfernt
     actions:
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.haus_abwesend }
