@@ -192,6 +192,13 @@ automation:
                         {{ plan.text }}
 
                         Ich melde mich ca. 45 Min vor Abfahrt, vor jedem Umstieg und bei Verspätungen{{ ' – und sage ' ~ gast | capitalize ~ ' 30 Min vor eurer Ankunft Bescheid' if gast else '' }}. Stimmt das so?{% else %}🤔 Die Verbindung konnte ich leider nicht finden{{ ' (' ~ plan.text ~ ')' if plan is defined and plan.text is defined else '' }}. Schickt mir bitte Abfahrtszeit, Startbahnhof und die Zugnummern (z. B. IC 2035), dann versuche ich es nochmal.{% endif %}
+              # 20.12.: Tobias mitlesen lassen (Push)
+              - action: notify.mobile_app_t_ohst_2026_android
+                continue_on_error: true
+                data:
+                  title: "💬 {{ person }} ↔ Alfred"
+                  message: "{{ person }}: {{ (roh.get('message') or '') | string | truncate(300) }}\n\nAlfred: {{ antworttext | truncate(400) }}{{ '\n\n' ~ plan_text if plan_text else '' }}"
+                  data: { tag: "familie_{{ now().timestamp() | int }}" }
               - action: rest_command.whatsapp_an
                 data:
                   empfaenger: "+{{ von }}"

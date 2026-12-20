@@ -161,6 +161,13 @@ script:
       test: "{{ d.get('test', false) | bool }}"
       liste: "{{ [tobias] if test else (an if an is defined and an else d.get('reisende', [])) }}"
     sequence:
+      # 20.12.: Tobias bekommt jede Reise-Nachricht als Push mit (auf dem Laufenden bleiben)
+      - action: notify.mobile_app_t_ohst_2026_android
+        continue_on_error: true
+        data:
+          title: "🚆 Alfred → {{ 'Test' if test else (d.get('ziel_name', 'Gastgeber') if an is defined and an and an != d.get('reisende', []) else d.get('namen', 'Reisende')) }}"
+          message: "{{ text }}"
+          data: { tag: "reise_{{ now().timestamp() | int }}" }
       - repeat:
           for_each: "{{ liste }}"
           sequence:

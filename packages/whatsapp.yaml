@@ -3,7 +3,7 @@
 # Aufruf aus anderen Automationen:  action: script.whatsapp_senden  data: { text: "…" }
 #   ohne "an" (oder an alle drei) → EINE Nachricht in die Gruppe "Familie Triftweg" (Schalter "WhatsApp an Gruppe")
 #   mit "an: [tobias]" o. ä.       → Einzelnachricht(en)
-# Alle Nachrichten beginnen mit "Home:".
+# 20.12.: kein „Home:“-Präfix mehr (eigene Nummer, Absender = Alfred).
 
 rest_command:
   whatsapp_tobias:
@@ -63,7 +63,7 @@ script:
             data:
               empfaenger: "{{ gruppe_id }}"
               key: "{{ key }}"
-              text: "Home: {{ text }}"
+              text: "{{ text }}"
               bild: "{{ bild if bild is defined else '' }}"
         else:
           - repeat:
@@ -74,6 +74,6 @@ script:
                     - action: "rest_command.whatsapp_{{ repeat.item }}"
                       continue_on_error: true
                       data:
-                        text: "Home: {{ text }}"  # 05.12.: Kennzeichnung, Absender ist Tobias' Nummer
+                        text: "{{ text }}"  # 20.12.: kein „Home:“ mehr – eigene Triftweg-Nummer, Absender ist Alfred
                     # TextMeBot: mind. 5 s Abstand zwischen Nachrichten, sonst droht WhatsApp-Sperre
                     - delay: 6
