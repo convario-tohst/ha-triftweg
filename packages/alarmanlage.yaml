@@ -12,17 +12,9 @@
 # 20.12. (v4): Privatsphäre – Innenkameras zeichnen nur auf, wenn die Anlage scharf ist
 #          (Ring-Bewegungserkennung Vordereingang/Wohnzimmer/Schlafzimmer an bei scharf, aus bei unscharf).
 # 20.12. (v5): Durchsage läuft in Schleife (alle 20 s, Wohnzimmer + Schlafzimmer + Voice PE), bis „aus“ oder Alarmzeit vorbei;
-#          Küchen-Stripe blinkt bei Sirene klar ROT/AUS (eigener Befehl, Kinder-wach-Alarm bleibt rot/weiß).
-
-rest_command:
-  # Küchen-Stripe: rot/aus blinken (deutlicher als rot/weiß)
-  wled_kueche_alarmanlage:
-    url: "http://192.168.11.162/json/state"
-    method: post
-    content_type: "application/json"
-    payload: >
-      {"on": true, "bri": 255, "transition": 0,
-       "seg": [{"id": 0, "fx": 1, "sx": 200, "ix": 128, "col": [[255, 0, 0], [0, 0, 0], [0, 0, 0]]}]}
+#          (Küchen-Stripe wieder rot/weiß wie Kinder-wach-Alarm – Wunsch Tobias).
+# 20.12. (v6): Gartenstrahler blinken mit; Erinnerung alle 2 min bis jemand reagiert („gesehen“/„sirene“/„aus“);
+#          Notfallkontakte (/config/notfallkontakte.yaml, nicht im Git) nach 5 min ohne Reaktion + Entwarnung danach.
 
 alarm_control_panel:
   - platform: manual
@@ -57,6 +49,12 @@ timer:
     restore: true
 
 input_boolean:
+  alarm_quittiert:
+    name: "Alarm: gesehen (jemand hat reagiert)"
+    icon: mdi:check-decagram
+  alarm_notfall_informiert:
+    name: "Alarm: Notfallkontakte informiert"
+    icon: mdi:account-alert
   alarm_sirene_aktiv:
     name: "Alarm: Sirene läuft"
     icon: mdi:alarm-light
@@ -77,7 +75,7 @@ script:
           entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
                       siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
                       siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
-      - action: rest_command.wled_kueche_alarmanlage
+      - action: rest_command.wled_kueche_alarm
         continue_on_error: true
       # Durchsage in Schleife (eigenes Script, läuft parallel weiter)
       - action: script.turn_on
@@ -119,6 +117,30 @@ script:
                       language: de-DE
             - delay: 20
 
+  # 20.12.: Nachricht an alle Notfallkontakte (Nummern in /config/notfallkontakte.yaml, nicht im Git)
+  alarm_notfallkontakte:
+    alias: "Alarm: Notfallkontakte benachrichtigen"
+    icon: mdi:account-alert
+    mode: queued
+    fields:
+      text: { name: Text, required: true, selector: { text: { multiline: true } } }
+    variables:
+      key: !secret textmebot_apikey
+      kontakte: !include ../notfallkontakte.yaml
+    sequence:
+      - repeat:
+          for_each: "{{ kontakte | selectattr('nummer') | list }}"
+          sequence:
+            - action: rest_command.whatsapp_an
+              continue_on_error: true
+              data:
+                empfaenger: "{{ repeat.item.nummer }}"
+                key: "{{ key }}"
+                text: "Hallo {{ repeat.item.name.split(' ')[0] }}, {{ text }}"
+            - delay: 6
+      - action: logbook.log
+        data: { name: "Alarmanlage", message: "Notfallkontakte benachrichtigt: {{ (kontakte | selectattr('nummer') | map(attribute='name') | list) | join(', ') or 'keine Nummern hinterlegt' }}" }
+
   alarm_beenden:
     alias: "Alarm: beenden / unscharf"
     icon: mdi:shield-off
@@ -135,7 +157,7 @@ script:
                       siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
                       siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
       - action: input_boolean.turn_off
-        target: { entity_id: input_boolean.alarm_sirene_aktiv }
+        target: { entity_id: [input_boolean.alarm_sirene_aktiv, input_boolean.alarm_quittiert] }
       - action: timer.cancel
         continue_on_error: true
         target: { entity_id: timer.alarm_besuch }
@@ -146,6 +168,13 @@ script:
         continue_on_error: true
         target: { entity_id: light.wled_kuche }
         data: { effect: "Solid" }
+      - if: "{{ is_state('input_boolean.alarm_notfall_informiert', 'on') }}"
+        then:
+          - action: script.alarm_notfallkontakte
+            data:
+              text: "✅ Entwarnung bei Familie Ohst: Der Alarm ist beendet. Danke fürs Kümmern!"
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.alarm_notfall_informiert }
       - action: script.whatsapp_senden
         data:
           text: "✅ Alarmanlage unscharf{{ ' (' ~ von ~ ')' if von is defined and von else '' }}."
@@ -364,6 +393,8 @@ automation:
         entity_id: alarm_control_panel.alarmanlage
         to: "triggered"
     actions:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.alarm_quittiert }
       - action: light.turn_on
         continue_on_error: true
         target: { entity_id: light.alle_lichter }
@@ -375,6 +406,29 @@ automation:
             Licht ist an, Bilder folgen.
             Antworte „sirene“ für Sirene + Durchsage oder „aus“ bei Fehlalarm.
       - parallel:
+          # 20.12.: Erinnerung alle 2 min, bis jemand reagiert (max. 30 min)
+          - repeat:
+              count: 15
+              sequence:
+                - delay: "00:02:00"
+                - condition: template
+                  value_template: "{{ is_state('alarm_control_panel.alarmanlage', 'triggered') and is_state('input_boolean.alarm_quittiert', 'off') and is_state('input_boolean.alarm_sirene_aktiv', 'off') }}"
+                - action: script.whatsapp_senden
+                  data:
+                    text: "🚨 ALARM läuft weiter ({{ states('input_text.alarm_ausloeser') }})! Antworte „gesehen“, „sirene“ oder „aus“."
+          # 20.12.: Notfallkontakte, wenn nach 5 min niemand reagiert hat
+          - sequence:
+              - delay: "00:05:00"
+              - condition: template
+                value_template: "{{ is_state('alarm_control_panel.alarmanlage', 'triggered') and is_state('input_boolean.alarm_quittiert', 'off') }}"
+              - action: script.alarm_notfallkontakte
+                data:
+                  text: >-
+                    🚨 Notfall bei Familie Ohst (Triftweg 106, Oldenburg): Die Alarmanlage hat ausgelöst
+                    ({{ states('input_text.alarm_ausloeser') }}) und die Familie reagiert nicht. Bitte Tobias anrufen
+                    (0171 1730658) oder vorsichtig von außen nachsehen – nicht allein hineingehen, im Zweifel 110.
+              - action: input_boolean.turn_on
+                target: { entity_id: input_boolean.alarm_notfall_informiert }
           # Bilder der drei Innenkameras, alle 3 min erneut (3 Runden)
           - repeat:
               count: 3
@@ -404,19 +458,19 @@ automation:
                       state: "triggered"
                     - action: light.turn_on
                       continue_on_error: true
-                      target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke] }
+                      target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke, light.aussenbeleuchtung_garten] }
                       data: {}
                     - delay: 2
                     - action: light.turn_off
                       continue_on_error: true
-                      target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke] }
+                      target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke, light.aussenbeleuchtung_garten] }
                     - delay: 2
               - condition: state
                 entity_id: alarm_control_panel.alarmanlage
                 state: "triggered"
               - action: light.turn_on
                 continue_on_error: true
-                target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke] }
+                target: { entity_id: [light.dimmer_aussenbeleuchtung_giebel, light.licht_decke, light.aussenbeleuchtung_garten] }
 
   # Nach Ende eines Alarms (Zeit abgelaufen, wieder scharf) → Info
   - id: alarm_zeit_abgelaufen
@@ -435,6 +489,13 @@ automation:
                       siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.alarm_sirene_aktiv }
+      - if: "{{ is_state('input_boolean.alarm_notfall_informiert', 'on') }}"
+        then:
+          - action: script.alarm_notfallkontakte
+            data:
+              text: "✅ Entwarnung bei Familie Ohst: Der Alarm ist beendet. Danke fürs Kümmern!"
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.alarm_notfall_informiert }
       - action: script.whatsapp_senden
         data: { text: "ℹ️ Alarm nach 30 min beendet, Anlage ist wieder scharf. Licht bleibt an." }
 

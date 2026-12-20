@@ -43,3 +43,6 @@ protokoll/
 
 # Startwort-Aufnahmen (Sprachaufnahmen der Familie)
 aufnahmen_startwort/
+
+# Notfallkontakte (Telefonnummern)
+notfallkontakte.yaml
