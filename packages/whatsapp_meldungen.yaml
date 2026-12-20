@@ -6,22 +6,20 @@
 automation:
   # Klingel, wenn niemand zu Hause ist → alle, mit Kamerabild
   - id: wa_klingel_abwesend
-    alias: "WhatsApp: Klingel bei Abwesenheit"
+    alias: "WhatsApp: Klingel (immer, mit Bild)"
+    # 20.12.: immer an Tobias + Yvonne (vorher nur bei Abwesenheit an alle)
     mode: single
     max_exceeded: silent
     triggers:
       - trigger: state
         entity_id: event.front_door_klingeln
         not_from: ["unavailable", "unknown"]
-    conditions:
-      - condition: state
-        entity_id: input_boolean.haus_abwesend
-        state: "on"
     actions:
       - action: script.whatsapp_bild_senden
         data:
           kamera: camera.front_door_live_ansicht
-          text: "🔔 Es hat an der Haustür geklingelt ({{ now().strftime('%H:%M') }} Uhr) – niemand zu Hause."
+          an: [tobias, yvonne]
+          text: "🔔 Es hat an der Haustür geklingelt ({{ now().strftime('%H:%M') }} Uhr){{ ' – niemand zu Hause.' if is_state('input_boolean.haus_abwesend', 'on') else '.' }}"
       - delay: "00:02:00"
 
   # Bewegung draußen nachts bei Abwesenheit → Tobias, mit Bild (höchstens alle 15 min)

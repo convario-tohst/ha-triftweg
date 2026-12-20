@@ -1,0 +1,175 @@
+# Butler-Funktionen (20.12.)
+#  1) Morgen-Briefing per WhatsApp an Tobias + Yvonne – bei der ersten Bewegung morgens (EG-Flur, 05–10 Uhr, 1× pro Tag)
+#  4) Pakete: Bewegung an der Außensauna tagsüber → WhatsApp „Paket?“; abends Erinnerung, bis „reingeholt“ geantwortet wird
+#     (Klingel immer mit Bild → whatsapp_meldungen.yaml)
+#  6) Einkaufsliste per WhatsApp: „liste“ → offene Artikel; hinzufügen per Alfred („Milch auf die Liste“) oder Sprache
+
+input_boolean:
+  paket_da: { name: "Paket liegt draußen (Außensauna)", icon: mdi:package-variant-closed }
+  butler_briefing: { name: "Morgen-Briefing aktiv", icon: mdi:weather-sunset-up }
+
+input_datetime:
+  butler_briefing_letztes: { name: "Morgen-Briefing zuletzt", has_date: true, has_time: true }
+
+script:
+  einkaufsliste_whatsapp:
+    alias: "Einkaufsliste per WhatsApp schicken"
+    icon: mdi:cart
+    mode: queued
+    fields:
+      an: { name: Empfänger, selector: { select: { multiple: true, options: [tobias, yvonne, malte] } } }
+    sequence:
+      - action: todo.get_items
+        target: { entity_id: todo.einkaufsliste }
+        data: { status: needs_action }
+        response_variable: l
+      - variables:
+          artikel: "{{ l['todo.einkaufsliste']['items'] | map(attribute='summary') | list }}"
+      - action: script.whatsapp_senden
+        data:
+          an: "{{ an if an is defined and an else ['tobias'] }}"
+          text: >-
+            {% if artikel | count == 0 %}🛒 Die Einkaufsliste ist leer – alles da, sehr ordentlich.{% else %}🛒 Einkaufsliste ({{ artikel | count }}):
+            {% for a in artikel %}• {{ a }}
+            {% endfor %}
+            Neues einfach schreiben, z. B. „Milch auf die Liste“.{% endif %}
+
+  morgen_briefing:
+    alias: "Morgen-Briefing senden"
+    icon: mdi:weather-sunset-up
+    mode: single
+    fields:
+      an: { name: Empfänger, selector: { select: { multiple: true, options: [tobias, yvonne, malte] } } }
+    sequence:
+      - action: weather.get_forecasts
+        continue_on_error: true
+        target: { entity_id: weather.forecast_home }
+        data: { type: hourly }
+        response_variable: wh
+      - action: calendar.get_events
+        continue_on_error: true
+        target: { entity_id: calendar.abfallkalender }
+        data: { duration: { hours: 48 } }
+        response_variable: muell
+      - action: todo.get_items
+        continue_on_error: true
+        target: { entity_id: todo.einkaufsliste }
+        data: { status: needs_action }
+        response_variable: einkauf
+      - variables:
+          stunden: "{{ (wh['weather.forecast_home'].forecast if wh is defined and wh['weather.forecast_home'] is defined else [])[:14] }}"
+          wetter: >-
+            {% if stunden %}{% set t = stunden | map(attribute='temperature') | list %}{% set r = stunden | map(attribute='precipitation') | map('float', 0) | sum %}
+            jetzt {{ states('weather.forecast_home') }} {{ state_attr('weather.forecast_home', 'temperature') }}°C, bis zum Abend {{ t | min | round(0) }}–{{ t | max | round(0) }}°C, Regen gesamt {{ r | round(1) }} mm, Wind {{ state_attr('weather.forecast_home', 'wind_speed') }} km/h; Verlauf: {% for s in stunden[::3] %}{{ as_local(as_datetime(s.datetime)).strftime('%H') }} Uhr {{ s.condition }} {{ s.temperature | round(0) }}°{{ ', ' if not loop.last }}{% endfor %}{% else %}keine Vorhersage{% endif %}
+          muell_txt: >-
+            {% set ev = (muell['calendar.abfallkalender'].events if muell is defined and muell['calendar.abfallkalender'] is defined else []) %}
+            {% for e in ev %}{{ e.summary }} {{ 'heute' if e.start[:10] == now().strftime('%Y-%m-%d') else 'morgen' }}{{ ', ' if not loop.last }}{% else %}nichts{% endfor %}
+          daten: >-
+            Datum: {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}, {{ now().strftime('%H:%M') }} Uhr.
+            Wetter Oldenburg: {{ wetter }}.
+            Müllabfuhr (heute/morgen): {{ muell_txt }}.
+            Ballonwetter Happy Sky: Morgenfahrt {{ states('sensor.ballon_morgenfahrt') }}; Abendfahrt {{ states('sensor.ballon_abendfahrt') }}.
+            Einkaufsliste: {{ (einkauf['todo.einkaufsliste']['items'] | map(attribute='summary') | list | join(', ')) if einkauf is defined else '?' }}.
+            Paket liegt draußen: {{ 'ja' if is_state('input_boolean.paket_da', 'on') else 'nein' }}.
+            Nacht: Alarmanlage {{ states('alarm_control_panel.alarmanlage') }}{{ ', Klingel um ' ~ as_local(as_datetime(states('event.front_door_klingeln'))).strftime('%H:%M') if states('event.front_door_klingeln') not in ['unknown', 'unavailable'] and (now() - as_datetime(states('event.front_door_klingeln'))).total_seconds() < 36000 else '' }}.
+            {% if is_state('sensor.reise', 'aktiv') %}Zugreise läuft ({{ state_attr('sensor.reise', 'daten').namen }} nach {{ state_attr('sensor.reise', 'daten').ziel_ort }}, Alfred begleitet).{% endif %}
+            System: {{ states.update | selectattr('state', 'eq', 'on') | list | count }} Updates offen{{ ', ' ~ states('sensor.admin_pausen') ~ ' Automation(en) pausiert' if states('sensor.admin_pausen') | int(0) > 0 else '' }}.
+            Termine: (Kalender noch nicht verbunden – weglassen).
+      - action: conversation.process
+        response_variable: antwort
+        data:
+          agent_id: conversation.alfred_familie
+          language: de
+          conversation_id: "briefing_{{ now().strftime('%Y%m%d%H%M') }}"
+          text: >-
+            [Systemauftrag, kein Gruppenchat: Schreibe das Morgen-Briefing für Tobias und Yvonne als WhatsApp.
+            Stil: Butler Alfred, herzlich, ein Schuss Humor, max. 8 kurze Zeilen mit passenden Emojis, keine Überschriften-Floskeln.
+            Inhalt nur aus diesen Daten, nichts erfinden, Unwichtiges weglassen (z. B. Müll nur wenn heute/morgen, Paket nur wenn ja, System nur wenn auffällig).
+            Wetter in Alltagssprache (Bedingungen auf Deutsch, Schirm/Jacke-Tipp). Ballonwetter in einer Zeile.
+            Daten: {{ daten }}]
+      - variables:
+          text: "{{ antwort.response.speech.plain.speech | default('') | regex_replace('^\\s*\\[?Alfred\\]?:\\s*', '') | trim }}"
+      - condition: "{{ text != '' and 'SCHWEIGEN' not in text }}"
+      - action: script.whatsapp_senden
+        data:
+          an: "{{ an if an is defined and an else ['tobias', 'yvonne'] }}"
+          text: "{{ text }}"
+
+automation:
+  - id: butler_morgen_briefing
+    alias: "Butler: Morgen-Briefing bei erster Bewegung"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.prasenzmelder_eg_flur_decke
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.butler_briefing
+        state: "on"
+      - condition: time
+        after: "05:00:00"
+        before: "10:30:00"
+      - condition: state
+        entity_id: input_boolean.haus_abwesend
+        state: "off"
+      - "{{ states('input_datetime.butler_briefing_letztes')[:10] != now().strftime('%Y-%m-%d') }}"
+    actions:
+      - action: input_datetime.set_datetime
+        target: { entity_id: input_datetime.butler_briefing_letztes }
+        data: { datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}" }
+      - action: script.morgen_briefing
+
+  # Paket: Bewegung an der Außensauna tagsüber (dort legt die Post Pakete ab)
+  - id: butler_paket_erkannt
+    alias: "Butler: Paket an der Außensauna"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.prasenzmelder_aussensauna
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: time
+        after: "08:00:00"
+        before: "20:00:00"
+        weekday: [mon, tue, wed, thu, fri, sat]
+      - condition: state
+        entity_id: input_boolean.paket_da
+        state: "off"
+    actions:
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.paket_da }
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias, yvonne]
+          text: "📦 An der Außensauna war gerade jemand ({{ now().strftime('%H:%M') }} Uhr) – vermutlich wurde ein Paket abgelegt. Antwortet „reingeholt“, wenn es drin ist (oder „kein paket“)."
+      - delay: "00:30:00"
+
+  - id: butler_paket_erinnerung
+    alias: "Butler: Paket-Erinnerung abends"
+    triggers:
+      - trigger: time
+        at: "18:30:00"
+      - trigger: time
+        at: "20:30:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.paket_da
+        state: "on"
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias, yvonne]
+          text: "📦 Kleine Erinnerung: An der Außensauna liegt vermutlich noch ein Paket. „reingeholt“ antworten, dann gebe ich Ruhe."
+
+  - id: butler_paket_reset
+    alias: "Butler: Paket-Status nachts zurücksetzen"
+    triggers:
+      - trigger: time
+        at: "23:30:00"
+    actions:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.paket_da }

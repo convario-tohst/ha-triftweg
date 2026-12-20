@@ -54,7 +54,7 @@ automation:
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
-      befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm', 'scharf', 'alarm an', 'alarm scharf', 'unscharf', 'alarm unscharf', 'status', 'alarm status', 'alarm', 'besuch', 'besuch h', 'besuch std', 'besuch stunden', 'besuch min', 'gesehen', 'ok', 'okay', 'ich kümmere mich']
+      befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm', 'scharf', 'alarm an', 'alarm scharf', 'unscharf', 'alarm unscharf', 'status', 'alarm status', 'alarm', 'besuch', 'besuch h', 'besuch std', 'besuch stunden', 'besuch min', 'gesehen', 'ok', 'okay', 'ich kümmere mich', 'liste', 'einkaufsliste', 'einkauf', 'reingeholt', 'paket reingeholt', 'paket drin', 'kein paket', 'briefing', 'guten morgen']
     conditions:
       # nur Familie, nur Text
       - "{{ (wer != '' or verwandt != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
@@ -212,6 +212,23 @@ automation:
                       empfaenger: "+{{ von }}"
                       key: "{{ key }}"
                       text: "{{ plan_text }}"
+          # 20.12.: Butler – Einkaufsliste, Paket, Morgen-Briefing auf Zuruf
+          - conditions: "{{ wort in ['liste', 'einkaufsliste', 'einkauf'] and wer != '' }}"
+            sequence:
+              - action: script.einkaufsliste_whatsapp
+                data: { an: ["{{ wer }}"] }
+          - conditions: "{{ wort in ['reingeholt', 'paket reingeholt', 'paket drin', 'kein paket'] and wer != '' }}"
+            sequence:
+              - action: input_boolean.turn_off
+                target: { entity_id: input_boolean.paket_da }
+              - action: script.whatsapp_senden
+                data:
+                  an: "{{ ['tobias', 'yvonne'] }}"
+                  text: "📦 {{ name }} hat sich ums Paket gekümmert – danke! Ich gebe Ruhe."
+          - conditions: "{{ wort in ['briefing', 'guten morgen'] and wer != '' }}"
+            sequence:
+              - action: script.morgen_briefing
+                data: { an: ["{{ wer }}"] }
           # Müll erledigt
           - conditions: "{{ wort in ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen'] }}"
             sequence:
@@ -226,7 +243,7 @@ automation:
               - action: script.alarm_sirene
                 data: { von: "{{ name or 'WhatsApp' }}" }
           # 20.12.: Alarm gesehen – Erinnerungen und Notfallkontakte stoppen, Alarm (Licht/Bilder) läuft weiter
-          - conditions: "{{ wort in ['gesehen', 'ok', 'okay', 'ich kümmere mich'] and states('alarm_control_panel.alarmanlage') in ['triggered', 'pending'] }}"
+          - conditions: "{{ wort in ['gesehen', 'ok', 'okay', 'ich kümmere mich', 'liste', 'einkaufsliste', 'einkauf', 'reingeholt', 'paket reingeholt', 'paket drin', 'kein paket', 'briefing', 'guten morgen'] and states('alarm_control_panel.alarmanlage') in ['triggered', 'pending'] }}"
             sequence:
               - action: input_boolean.turn_on
                 target: { entity_id: input_boolean.alarm_quittiert }

@@ -51,7 +51,7 @@ script:
                   data:
                     nummer: "{{ nummern[repeat.item] }}"
                     key: "{{ key }}"
-                    text: "Home: {{ text }}"
+                    text: "{{ text }}"
                     bild: "https://z9710uqynjezlpjjub1a3oqsaa4rzec2.ui.nabu.casa/local/{{ datei }}"
                 - delay: 6
 
