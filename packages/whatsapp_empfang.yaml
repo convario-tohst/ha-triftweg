@@ -75,7 +75,8 @@ automation:
                   text: "🍳 Lüftung läuft {{ states('input_number.lueftung_kochen_dauer') | int }} min auf 100 %."
           # 05.12.: Ludwig (Butler-Agent) – nur wenn die Nachricht mit "Ludwig" beginnt,
           #   damit normale Chats mit Tobias und in der Gruppe NICHT beantwortet werden
-          - conditions: "{{ (text | regex_replace('^[^a-zäöüß]+', '')).startswith('ludwig') }}"
+          # 20.12.: Triftweg hat eine eigene Nummer → jede Nachricht der Familie geht an Ludwig (kein „Ludwig“ nötig)
+          - conditions: "{{ wort not in ['hilfe', 'help', 'befehle'] }}"
             sequence:
               - variables:
                   kanal: "{{ 'gruppe' if gruppe else wer }}"
@@ -101,4 +102,4 @@ automation:
               - action: script.whatsapp_senden
                 data:
                   an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
-                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“; bei Alarm: „sirene“ oder „aus“ – und alles, was mit „Ludwig“ anfängt, z. B. „Ludwig, mach die Sauna an“."
+                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“; bei Alarm: „sirene“ oder „aus“ – alles andere beantwortet Ludwig, z. B. „Mach die Sauna an“."

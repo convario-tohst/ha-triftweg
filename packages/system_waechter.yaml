@@ -28,6 +28,15 @@ script:
       text: { name: Text, required: true, selector: { text: { multiline: true } } }
       kennung: { name: Kennung, selector: { text: } }
     sequence:
+      # 20.12. (Wunsch Tobias): keine Push-/WhatsApp-Meldungen zum Staubsauger – nur noch Hinweis in HA
+      - if: "{{ (kennung | default('')).startswith('sauger') }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: "system_{{ kennung }}"
+              title: "{{ titel }}"
+              message: "{{ text }}"
+          - stop: "Staubsauger-Meldung nur in HA"
       - action: notify.mobile_app_t_ohst_2026_android
         continue_on_error: true
         data:
