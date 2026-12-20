@@ -2,6 +2,7 @@
 
 ## 19.12.2026
 - WhatsApp-Absender umgestellt: TextMeBot sendet jetzt von der eigenen Triftweg-Nummer (WhatsApp Business +49 441 24924213) statt von Tobias' Handy; Tobias' Nummer bei TextMeBot entfernt. Abo TextMeBot Monatsplan (unbegrenzte Empfänger) aktiv. Webhook unverändert; Antworten an die Triftweg-Nummer gehen an HA (jetzt auch von Tobias)
+- Alarmanlage (packages/alarmanlage.yaml): HA-Alarmzentrale „Alarmanlage“, scharf mit Urlaubsmodus oder per Kachel (Abwesend/Urlaub), unscharf bei Heimkehr (Handy), Urlaub aus, Kachel oder WhatsApp „aus“. Melder: KNX-Präsenzmelder innen + Ring-Innenkameras Vordereingang/Wohnzimmer/Schlafzimmer. 60 s Ausgangs-, 30 s Eintrittsverzögerung. Stiller Alarm: alle Lichter an, Giebel + Carport blinken 5 min (4-s-Takt), WhatsApp mit Kamerabildern an die Gruppe (3× alle 3 min). Sirene (Ring-Sirenen, Durchsage, Küchen-Stripe) nur nach Freigabe per WhatsApp „sirene“ oder Kachel. Dashboard: Kachel im Bereich Zuhause
 
 ## 18.12.2026
 - Melder Wohnzimmer (1.1.23) und Flur OG (1.1.24): Sperre = Zwangsführung „Aus erzwingen“ wie Sauna außen (Melder-LED rot). Neue GAs 0/4/4 (Wohnzimmer) und 0/4/5 (Flur OG), packages/melder_zwang.yaml; Flur OG zusätzlich 0/5/8 → Obj. 7 (vorher fehlte 0/5/8 in der ETS, Sperre wirkungslos)
