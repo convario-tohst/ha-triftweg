@@ -145,6 +145,10 @@ automation:
               continue_on_error: true
               target: { entity_id: light.sauna_decke }
             - delay: 2
+      # 20.12.: ist inzwischen jemand an der Außensauna, Außenlicht AN lassen statt alten Zustand (aus) herzustellen
+      - variables:
+          jetzt_aussen: "{{ is_state('binary_sensor.praesenz_sauna_aussen', 'on') or is_state('binary_sensor.prasenzmelder_aussensauna', 'on') }}"
+          nacht_hell: "{{ ((states('input_number.aussensauna_hell_nacht') | int(30) if now().hour >= 22 or now().hour < 6 else states('input_number.aussensauna_hell_abend') | int(70)) * 2.55) | int }}"
       # vorherigen Zustand wiederherstellen
       - if: "{{ war_an }}"
         then:
@@ -154,12 +158,12 @@ automation:
         else:
           - action: light.turn_off
             target: { entity_id: light.sauna_decke }
-      - if: "{{ stripe_an }}"
+      - if: "{{ stripe_an or jetzt_aussen }}"
         then:
           - action: light.turn_on
             continue_on_error: true
             target: { entity_id: light.aussensauna }
-            data: { effect: "Solid", rgb_color: [255, 160, 60], brightness: "{{ stripe_hell }}" }
+            data: { effect: "Solid", rgb_color: [255, 160, 60], brightness: "{{ stripe_hell if stripe_an else nacht_hell }}" }
         else:
           # erst Blink-Effekt im Stripe zurücksetzen, sonst blinkt er beim nächsten Einschalten weiter (Fehler 24.10.)
           - action: light.turn_on
@@ -183,11 +187,11 @@ automation:
           - action: light.turn_off
             continue_on_error: true
             target: { entity_id: light.wled_kuche }
-      - if: "{{ aussen_an }}"
+      - if: "{{ aussen_an or jetzt_aussen }}"
         then:
           - action: light.turn_on
             target: { entity_id: light.dimmer_aussenbeleuchtung_sauna }
-            data: { brightness: "{{ aussen_hell }}" }
+            data: { brightness: "{{ aussen_hell if aussen_an else nacht_hell }}" }
         else:
           - action: light.turn_off
             target: { entity_id: light.dimmer_aussenbeleuchtung_sauna }
