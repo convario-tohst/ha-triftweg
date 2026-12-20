@@ -59,13 +59,16 @@ automation:
         to: "off"
         for: "00:02:00"
         id: aus
-    conditions:
-      - "{{ state_attr('automation.kinder_wach_alarm_sauna_decke_blinkt_bei_bewegung_flur_og', 'current') | int(0) == 0 }}"
     actions:
+      # 20.12.: läuft gerade der Kinder-wach-Alarm (blinkt ~1 min), nicht abbrechen, sondern warten und danach schalten
+      - wait_template: "{{ state_attr('automation.kinder_wach_alarm_sauna_decke_blinkt_bei_bewegung_flur_og', 'current') | int(0) == 0 }}"
+        timeout: "00:03:00"
+        continue_on_timeout: true
       - choose:
           # nur wenn es draußen dunkel genug ist; nachts (22–6 Uhr) gedimmter als abends
           - conditions: >
               {{ trigger.id == 'an' and is_state('select.melder_sauna_aussen', 'Automatik')
+                 and (is_state('binary_sensor.praesenz_sauna_aussen', 'on') or is_state('binary_sensor.prasenzmelder_aussensauna', 'on'))
                  and states('sensor.helligkeit_aussen') | float(0) < states('input_number.aussensauna_lux_schwelle') | float(20) }}
             sequence:
               - action: light.turn_on
