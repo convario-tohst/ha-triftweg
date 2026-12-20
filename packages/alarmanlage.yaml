@@ -49,7 +49,7 @@ script:
         target:
           entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
                       siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
-                      siren.vorraum_sirene, siren.flur_sirene_2, siren.mobil_sirene]
+                      siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
       - action: rest_command.wled_kueche_alarm
         continue_on_error: true
       - action: media_player.volume_set
@@ -83,7 +83,7 @@ script:
         target:
           entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
                       siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
-                      siren.vorraum_sirene, siren.flur_sirene_2, siren.mobil_sirene]
+                      siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.alarm_sirene_aktiv }
       - action: media_player.media_stop
@@ -264,7 +264,7 @@ automation:
         target:
           entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
                       siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
-                      siren.vorraum_sirene, siren.flur_sirene_2, siren.mobil_sirene]
+                      siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.alarm_sirene_aktiv }
       - action: script.whatsapp_senden

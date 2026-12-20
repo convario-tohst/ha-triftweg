@@ -1658,7 +1658,7 @@
                   "camera_image": "camera.wohnzimmer_live_ansicht",
                   "camera_view": "live",
                   "show_state": false,
-                  "name": "Carport innen",
+                  "name": "Wohnzimmer",
                   "tap_action": {
                     "action": "more-info"
                   },
@@ -1701,7 +1701,7 @@
                       "event.front_door_klingeln",
                       "event.vordereingang_bewegung",
                       "event.schlafzimmer_bewegung",
-                      "event.mobil_bewegung",
+                      "event.wohnzimmer_bewegung",
                       "event.flur_bewegung",
                       "event.carport_hinten_bewegung",
                       "event.wohnzimmer_bewegung",
@@ -1722,7 +1722,7 @@
                       "binary_sensor.prasenzmelder_sauna",
                       "siren.vordereingang_sirene",
                       "siren.schlafzimmer_sirene",
-                      "siren.mobil_sirene",
+                      "siren.wohnzimmer_sirene",
                       "siren.flur_sirene_2",
                       "siren.carport_hinten_sirene",
                       "siren.wohnzimmer_sirene",
@@ -1764,11 +1764,11 @@
                 },
                 {
                   "type": "picture-entity",
-                  "entity": "camera.mobil_live_ansicht",
-                  "camera_image": "camera.mobil_live_ansicht",
+                  "entity": "camera.carport_innen_live_ansicht",
+                  "camera_image": "camera.carport_innen_live_ansicht",
                   "camera_view": "auto",
                   "show_state": false,
-                  "name": "Wohnzimmer",
+                  "name": "Carport innen",
                   "tap_action": {
                     "action": "more-info"
                   },
@@ -3328,7 +3328,7 @@
                         "name": "Mülltonne"
                       },
                       {
-                        "entity": "switch.wohnzimmer_bewegungserkennung",
+                        "entity": "switch.carport_innen_bewegungserkennung",
                         "name": "Carport innen"
                       },
                       {
@@ -3344,7 +3344,7 @@
                         "name": "Flur"
                       },
                       {
-                        "entity": "switch.mobil_bewegungserkennung",
+                        "entity": "switch.wohnzimmer_bewegungserkennung",
                         "name": "Wohnzimmer"
                       },
                       {
@@ -5419,27 +5419,27 @@
                   "type": "entities",
                   "entities": [
                     {
-                      "entity": "switch.keller_sirene",
+                      "entity": "switch.wohnzimmer_sirene",
                       "name": "Sirene"
                     },
                     {
-                      "entity": "sensor.keller_batterie",
+                      "entity": "sensor.wohnzimmer_batterie",
                       "name": "Batterie"
                     },
                     {
-                      "entity": "binary_sensor.keller_bewegung",
+                      "entity": "binary_sensor.wohnzimmer_bewegung",
                       "name": "Bewegung"
                     },
                     {
-                      "entity": "sensor.keller_lautstarke",
+                      "entity": "sensor.wohnzimmer_lautstarke",
                       "name": "Lautstärke"
                     },
                     {
-                      "entity": "sensor.keller_letzte_aktivitat",
+                      "entity": "sensor.wohnzimmer_letzte_aktivitat",
                       "name": "Letzte Aktivität"
                     },
                     {
-                      "entity": "sensor.keller_letzte_bewegung",
+                      "entity": "sensor.wohnzimmer_letzte_bewegung",
                       "name": "Letzte Bewegung"
                     }
                   ],
@@ -5447,7 +5447,7 @@
                 },
                 {
                   "type": "picture-entity",
-                  "entity": "camera.keller"
+                  "entity": "camera.wohnzimmer"
                 }
               ]
             },
@@ -5505,23 +5505,23 @@
                   "type": "entities",
                   "entities": [
                     {
-                      "entity": "switch.wohnzimmer_sirene",
+                      "entity": "switch.carport_innen_sirene",
                       "name": "Sirene"
                     },
                     {
-                      "entity": "sensor.wohnzimmer_batterie",
+                      "entity": "sensor.carport_innen_batterie",
                       "name": "Batterie"
                     },
                     {
-                      "entity": "binary_sensor.wohnzimmer_bewegung",
+                      "entity": "binary_sensor.carport_innen_bewegung",
                       "name": "Bewegung"
                     },
                     {
-                      "entity": "sensor.wohnzimmer_lautstarke",
+                      "entity": "sensor.carport_innen_lautstarke",
                       "name": "Lautstärke"
                     },
                     {
-                      "entity": "sensor.wohnzimmer_letzte_aktivitat",
+                      "entity": "sensor.carport_innen_letzte_aktivitat",
                       "name": "Letzte Aktivität"
                     },
                     {
@@ -5533,7 +5533,7 @@
                 },
                 {
                   "type": "picture-entity",
-                  "entity": "camera.wohnzimmer"
+                  "entity": "camera.carport_innen"
                 }
               ]
             }

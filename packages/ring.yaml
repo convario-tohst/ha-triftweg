@@ -1,7 +1,8 @@
 # Ring: zentrale Steuerung (Dashboard + Sprache)
+# 20.12.: Entity-IDs an Ring-Namen angepasst: mobil_* → wohnzimmer_*, altes wohnzimmer_* → carport_innen_*
 # Geräte-Kürzel = Anfang der Entity-IDs:
-#   front_door (Haustür-Klingel), vordereingang, schlafzimmer, flur, mobil (= "Wohnzimmer"),
-#   carport_hinten, wohnzimmer (= "Carport innen"), vorraum, mulltonne, einfahrt
+#   front_door (Haustür-Klingel), vordereingang, schlafzimmer, flur, wohnzimmer,
+#   carport_hinten, carport_innen (= "Carport innen"), vorraum, mulltonne, einfahrt
 # Ruhemodus: alle Ring-Lautstärken auf 0, danach zurück auf "Normal-Lautstärke".
 # Ruhezeiten: optional automatisch, wenn jemand zu Hause ist (Zeiten einstellbar).
 
@@ -105,7 +106,7 @@ script:
     alias: "Ring steuern"
     description: >
       Ring-Geräte steuern. geraet: alle, front_door (Haustür-Klingel), vordereingang, schlafzimmer, flur,
-      mobil (Wohnzimmer-Kamera), carport_hinten, wohnzimmer (= Carport innen!), vorraum, mulltonne, einfahrt.
+      wohnzimmer (Wohnzimmer-Kamera), carport_hinten, carport_innen, vorraum, mulltonne, einfahrt.
       aktion: bewegung_an / bewegung_aus (Bewegungserkennung), sirene_an / sirene_aus, licht_an / licht_aus
       (Kameralicht), lautstaerke (mit wert 0–11).
     icon: mdi:doorbell-video
@@ -116,7 +117,7 @@ script:
         default: alle
         selector:
           select:
-            options: [alle, front_door, vordereingang, schlafzimmer, flur, mobil, carport_hinten, wohnzimmer, vorraum, mulltonne, einfahrt]
+            options: [alle, front_door, vordereingang, schlafzimmer, flur, wohnzimmer, carport_hinten, carport_innen, vorraum, mulltonne, einfahrt]
       aktion:
         name: Aktion
         required: true
@@ -127,7 +128,7 @@ script:
         name: Lautstärke (0–11)
         selector: { number: { min: 0, max: 11, step: 1 } }
     variables:
-      alle: [front_door, vordereingang, schlafzimmer, flur, mobil, carport_hinten, wohnzimmer, vorraum, mulltonne, einfahrt]
+      alle: [front_door, vordereingang, schlafzimmer, flur, wohnzimmer, carport_hinten, carport_innen, vorraum, mulltonne, einfahrt]
       gs: "{{ alle if (geraet | default('alle')) in ['alle', '', none] else [geraet] }}"
       art: "{{ aktion.split('_')[0] }}"
       ziele: >
@@ -172,8 +173,8 @@ intent_script:
     speech:
       text: >
         {% set namen = {'alle': 'allen Ring-Geräten', 'front_door': 'der Haustür', 'vordereingang': 'dem Vordereingang',
-           'schlafzimmer': 'der Schlafzimmer-Kamera', 'flur': 'der Flur-Kamera', 'mobil': 'der Wohnzimmer-Kamera',
-           'carport_hinten': 'Carport hinten', 'wohnzimmer': 'Carport innen', 'vorraum': 'dem Vorraum',
+           'schlafzimmer': 'der Schlafzimmer-Kamera', 'flur': 'der Flur-Kamera', 'wohnzimmer': 'der Wohnzimmer-Kamera',
+           'carport_hinten': 'Carport hinten', 'carport_innen': 'Carport innen', 'vorraum': 'dem Vorraum',
            'mulltonne': 'der Mülltonne', 'einfahrt': 'der Einfahrt'} %}
         {% set g = namen.get(ringgeraet | default('alle'), 'Ring') %}
         {% set a = {'bewegung_an': 'Bewegungserkennung an', 'bewegung_aus': 'Bewegungserkennung aus',

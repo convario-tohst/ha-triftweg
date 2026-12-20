@@ -101,11 +101,11 @@ lists:
       - in: "[ring] flur [kamera]"
         out: flur
       - in: "[ring] wohnzimmer [kamera]"
-        out: mobil
+        out: wohnzimmer
       - in: "(carport hinten|hinten|hinterm carport)"
         out: carport_hinten
       - in: "(carport innen|carport)"
-        out: wohnzimmer
+        out: carport_innen
       - in: "vorraum"
         out: vorraum
       - in: "(mülltonne|mülltonnen|müll)"
