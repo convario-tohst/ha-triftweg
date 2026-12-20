@@ -1,0 +1,319 @@
+# Reisebegleitung per WhatsApp (20.12.) – Alfred begleitet Familie bei Zugreisen
+# Fahrplan:  Transitous (MOTIS, api.transitous.org) – Verbindungssuche
+# Echtzeit:  DBF (dbf.finalrewind.org, DB-IRIS) – Verspätung, Gleis, Ausfall; gedrosselt → nur alle 5 min, nur 1 Abfrage
+# Ablauf:
+#   1. Thea/Dieter schicken Alfred per WhatsApp ihre Verbindung → Alfred hängt eine REISE|…-Zeile an
+#      → script.reise_planen sucht die Verbindung und speichert sie in sensor.reise (Attribut daten)
+#   2. automation reise_ueberwachen (alle 5 min): Start-Erinnerung 45 min vorher, Verspätung/Gleiswechsel/Ausfall,
+#      Umsteige-Erinnerung ~12 min vor Ankunft, Susanne 30 min vor Ankunft, Begrüßung am Ziel
+#   test: true → alle Nachrichten gehen mit [TEST] nur an Tobias
+
+rest_command:
+  bahn_get:
+    url: "{{ url }}"
+    method: get
+    timeout: 30
+    headers:
+      User-Agent: "HomeAssistant-Triftweg-Reisebegleitung"
+
+input_text:
+  wa_nummer_dieter: { name: "WhatsApp-Nummer Dieter", max: 20 }
+  wa_nummer_paul: { name: "WhatsApp-Nummer Paul", max: 20 }
+
+template:
+  - triggers:
+      - trigger: event
+        event_type: reise_setzen
+    sensor:
+      - name: "Reise"
+        unique_id: reise_begleitung_status
+        icon: mdi:train
+        state: "{{ trigger.event.data.status | default('keine') }}"
+        attributes:
+          daten: "{{ trigger.event.data.daten | default({}) }}"
+
+script:
+  # ---------------------------------------------------------------- Verbindung suchen + speichern
+  reise_planen:
+    alias: "Reise planen (Zugbegleitung)"
+    icon: mdi:train
+    mode: queued
+    fields:
+      von: { name: Startbahnhof, required: true, selector: { text: } }
+      nach: { name: Zielbahnhof, required: true, selector: { text: } }
+      datum: { name: "Datum (JJJJ-MM-TT)", selector: { text: } }
+      zeit: { name: "Abfahrt (HH:MM)", required: true, selector: { text: } }
+      zuege: { name: "Zugnummern (optional)", selector: { text: } }
+      reisende: { name: "Nummern der Reisenden", selector: { object: } }
+      namen: { name: "Namen (z. B. Thea und Dieter)", selector: { text: } }
+      ziel_name: { name: "Abholer/Gastgeber", selector: { text: } }
+      ziel_nr: { name: "Nummer Abholer", selector: { text: } }
+      test: { name: "Test (alles an Tobias)", selector: { boolean: } }
+    variables:
+      tag: "{{ datum if datum is defined and datum | regex_search('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') else now().strftime('%Y-%m-%d') }}"
+      z: "{{ now().strftime('%z') }}"
+      zeitpunkt: "{{ tag }}T{{ zeit | regex_replace('[^0-9:]', '') }}:00{{ z[:3] }}:{{ z[3:] }}"
+      zug_nrn: "{{ (zuege if zuege is defined and zuege else '') | string | regex_findall('[0-9]{2,}') }}"
+    sequence:
+      - action: rest_command.bahn_get
+        response_variable: g1
+        data: { url: "https://api.transitous.org/api/v1/geocode?language=de&text={{ von | urlencode }}" }
+      - action: rest_command.bahn_get
+        response_variable: g2
+        data: { url: "https://api.transitous.org/api/v1/geocode?language=de&text={{ nach | urlencode }}" }
+      - variables:
+          a: "{{ ((g1.content if g1.content is not string else []) | selectattr('type', 'eq', 'STOP') | list | first | default({})).get('id', '') }}"
+          b: "{{ ((g2.content if g2.content is not string else []) | selectattr('type', 'eq', 'STOP') | list | first | default({})).get('id', '') }}"
+      - if: "{{ a == '' or b == '' }}"
+        then:
+          - variables:
+              erg: { ok: false, text: "Bahnhof nicht gefunden: {{ von if a == '' else nach }}" }
+          - stop: "Bahnhof nicht gefunden"
+            response_variable: erg
+      - action: rest_command.bahn_get
+        response_variable: p
+        data:
+          url: "https://api.transitous.org/api/v5/plan?numItineraries=5&fromPlace={{ a | urlencode }}&toPlace={{ b | urlencode }}&time={{ (as_datetime(zeitpunkt) - timedelta(minutes=2)).isoformat() | urlencode }}"
+      - variables:
+          wahl: >
+            {% set its = (p.content.itineraries if p.content is mapping else []) | default([]) %}
+            {% set ns = namespace(best=-1, score=-1) %}
+            {% for it in its %}
+              {% set ts = namespace(s=0) %}
+              {% for x in it.legs if x.mode != 'WALK' %}
+                {% set n = (x.tripShortName or '') | regex_findall('[0-9]+') | last | default('0') | int(0) %}
+                {% if n > 0 and n in (zug_nrn | map('int') | list) %}{% set ts.s = ts.s + 1 %}{% endif %}
+              {% endfor %}
+              {% if ts.s > ns.score %}{% set ns.best = loop.index0 %}{% set ns.score = ts.s %}{% endif %}
+            {% endfor %}
+            {{ ns.best }}
+      - if: "{{ wahl | int < 0 }}"
+        then:
+          - variables:
+              erg: { ok: false, text: "Keine Verbindung gefunden." }
+          - stop: "Keine Verbindung"
+            response_variable: erg
+      - variables:
+          legs: >
+            {% set ns = namespace(l=[]) %}
+            {% for x in p.content.itineraries[wahl | int].legs if x.mode != 'WALK' %}
+              {% set nv = x.from.name | replace('Hauptbahnhof', 'Hbf') | regex_replace('\) Hbf', ')Hbf') %}
+              {% set nn = x.to.name | replace('Hauptbahnhof', 'Hbf') | regex_replace('\) Hbf', ')Hbf') %}
+              {% set ns.l = ns.l + [{
+                'zug': x.displayName or x.tripShortName or x.routeShortName or x.mode,
+                'nr': (((x.tripShortName or '') | regex_findall('[0-9]+') | last | default('0') | int(0)) or '') | string,
+                'von': x.from.name | replace('Hauptbahnhof', 'Hbf'), 'von_q': nv,
+                'nach': x.to.name | replace('Hauptbahnhof', 'Hbf'), 'nach_q': nn,
+                'ab': (as_datetime(x.scheduledStartTime or x.startTime) | as_local).isoformat(),
+                'an': (as_datetime(x.scheduledEndTime or x.endTime) | as_local).isoformat(),
+                'gl_ab': (x.from.scheduledTrack or x.from.track or '') | replace('Gl', '') | trim,
+                'gl_an': (x.to.scheduledTrack or x.to.track or '') | replace('Gl', '') | trim,
+                'vab': (((as_datetime(x.startTime) - as_datetime(x.scheduledStartTime)).total_seconds() / 60) | round(0) | int) if x.scheduledStartTime else 0,
+                'van': (((as_datetime(x.endTime) - as_datetime(x.scheduledEndTime)).total_seconds() / 60) | round(0) | int) if x.scheduledEndTime else 0,
+                'ausfall': x.cancelled | default(false), 'erinnert': false }] %}
+            {% endfor %}
+            {{ ns.l }}
+          uebersicht: |-
+            {% for l in legs %}{{ as_datetime(l.ab).strftime('%H:%M') }}{{ ' (aktuell +' ~ l.vab ~ ')' if l.vab >= 3 else '' }} {{ l.von }}{{ ' (Gl. ' ~ l.gl_ab ~ ')' if l.gl_ab else '' }} → {{ as_datetime(l.an).strftime('%H:%M') }} {{ l.nach }} · {{ l.zug }}
+            {% endfor %}
+          daten:
+            test: "{{ test | default(false) | bool }}"
+            reisende: "{{ reisende | default([]) }}"
+            namen: "{{ namen | default('') }}"
+            ziel_name: "{{ ziel_name | default('') }}"
+            ziel_nr: "{{ ziel_nr | default('') }}"
+            ziel_ort: "{{ legs[-1].nach }}"
+            datum: "{{ tag }}"
+            legs: "{{ legs }}"
+            start_erinnert: false
+            ziel_informiert: false
+      - event: reise_setzen
+        event_data:
+          status: aktiv
+          daten: "{{ daten }}"
+      - action: logbook.log
+        data: { name: "Reisebegleitung", message: "Reise gespeichert: {{ legs | count }} Fahrten, Ankunft {{ as_datetime(legs[-1].an).strftime('%H:%M') }} {{ legs[-1].nach }}" }
+      - variables:
+          erg: { ok: true, text: "{{ uebersicht | trim }}" }
+      - stop: "ok"
+        response_variable: erg
+
+  reise_beenden:
+    alias: "Reise beenden (Zugbegleitung)"
+    icon: mdi:train-variant
+    sequence:
+      - event: reise_setzen
+        event_data:
+          status: beendet
+          daten: "{{ state_attr('sensor.reise', 'daten') or {} }}"
+
+  # Nachricht an Reisende senden (TextMeBot: mind. 5 s Abstand)
+  reise_nachricht:
+    alias: "Reise: Nachricht an Reisende"
+    mode: queued
+    fields:
+      text: { name: Text, required: true, selector: { text: { multiline: true } } }
+      an: { name: "Nummern", selector: { object: } }
+    variables:
+      key: !secret textmebot_apikey
+      tobias: !secret whatsapp_nr_tobias
+      d: "{{ state_attr('sensor.reise', 'daten') or {} }}"
+      test: "{{ d.get('test', false) | bool }}"
+      liste: "{{ [tobias] if test else (an if an is defined and an else d.get('reisende', [])) }}"
+    sequence:
+      - repeat:
+          for_each: "{{ liste }}"
+          sequence:
+            - action: rest_command.whatsapp_an
+              continue_on_error: true
+              data:
+                empfaenger: "+{{ repeat.item | string | regex_replace('[^0-9]', '') }}"
+                key: "{{ key }}"
+                text: "{{ '[TEST] ' if test else '' }}{{ text }}"
+            - delay: 6
+
+automation:
+  - id: reise_ueberwachen
+    alias: "Reise: Zugverbindung überwachen"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+    conditions:
+      - condition: state
+        entity_id: sensor.reise
+        state: aktiv
+    variables:
+      d: "{{ state_attr('sensor.reise', 'daten') or {} }}"
+      legs: "{{ d.get('legs', []) }}"
+      n: "{{ legs | count }}"
+      i: >
+        {% set ns = namespace(i=-1) %}
+        {% for l in legs %}{% if ns.i < 0 and (as_datetime(l.an) + timedelta(minutes=l.van | int(0) + 2)) > now() %}{% set ns.i = loop.index0 %}{% endif %}{% endfor %}
+        {{ ns.i }}
+    actions:
+      - if: "{{ n == 0 }}"
+        then:
+          - action: script.reise_beenden
+          - stop: "keine Fahrten"
+      # ---------------- angekommen
+      - if: "{{ i | int < 0 }}"
+        then:
+          - action: script.reise_nachricht
+            data:
+              text: "🎉 Ihr müsstet jetzt in {{ d.ziel_ort }} angekommen sein – herzlich willkommen!{{ ' Schöne Tage bei ' ~ d.ziel_name ~ '.' if d.ziel_name else '' }} Alfred meldet sich als Reisebegleiter ab 🎩"
+          - action: script.reise_beenden
+          - stop: "angekommen"
+      - variables:
+          leg: "{{ legs[i | int] }}"
+          ab: "{{ (as_datetime(leg.ab) + timedelta(minutes=leg.vab | int(0))).isoformat() }}"
+          an: "{{ (as_datetime(leg.an) + timedelta(minutes=leg.van | int(0))).isoformat() }}"
+          vor: "{{ now() < as_datetime(ab) }}"
+          station: "{{ leg.von_q if vor else leg.nach_q }}"
+          bald: "{{ ((as_datetime(ab if vor else an) - now()).total_seconds()) < 6000 }}"
+      - if: "{{ bald }}"
+        then:
+          - action: rest_command.bahn_get
+            continue_on_error: true
+            response_variable: r
+            data: { url: "https://dbf.finalrewind.org/{{ station | urlencode }}?mode=json&version=3" }
+      - variables:
+          # große Antwort (München Hbf > 300 Abfahrten) nicht als Variable speichern – nur den eigenen Zug herausziehen
+          zz: >
+            {% set c = (r.content if r.content is mapping else (r.content | from_json if r.content is string and r.content[:1] == '{' else {})) if r is defined and r.status | default(0) == 200 else {} %}
+            {% set ns = namespace(z={}) %}
+            {% for x in c.get('departures', []) if leg.nr and (x.trainNumber | string | int(0)) == (leg.nr | int(0)) and not ns.z %}{% set ns.z = {'delayDeparture': x.delayDeparture, 'delayArrival': x.delayArrival, 'platform': x.platform, 'isCancelled': x.isCancelled} %}{% endfor %}
+            {{ ns.z }}
+          nl: "{{ legs[i | int + 1] if (i | int) < (n | int) - 1 else {} }}"
+          nz: >
+            {% set c = (r.content if r.content is mapping else (r.content | from_json if r.content is string and r.content[:1] == '{' else {})) if r is defined and r.status | default(0) == 200 else {} %}
+            {% set ns = namespace(z={}) %}
+            {% if not vor and nl and nl.nr %}{% for x in c.get('departures', []) if (x.trainNumber | string | int(0)) == (nl.nr | int(0)) and not ns.z %}{% set ns.z = {'delayDeparture': x.delayDeparture, 'delayArrival': x.delayArrival, 'platform': x.platform, 'isCancelled': x.isCancelled} %}{% endfor %}{% endif %}
+            {{ ns.z }}
+          # ---------------- Auswertung: neue Werte + Nachrichten
+          erg: >
+            {% set m = namespace(t=[], ziel='', d=d) %}
+            {% set L = leg %}
+            {% set vab = (zz.delayDeparture | int(0)) if (vor and zz) else (L.vab | int(0)) %}
+            {% set van = (zz.delayArrival | int(0)) if (not vor and zz) else ([L.van | int(0), vab] | max if vor else L.van | int(0)) %}
+            {% set gab = ((zz.platform or '') | string) if (vor and zz and zz.platform) else L.gl_ab %}
+            {% set gan = ((zz.platform or '') | string) if (not vor and zz and zz.platform) else L.gl_an %}
+            {% set ausf = (zz.isCancelled | default(false) | bool) if zz else L.ausfall %}
+            {% set t_ab = as_datetime(L.ab) + timedelta(minutes=vab) %}
+            {% set t_an = as_datetime(L.an) + timedelta(minutes=van) %}
+            {% set erin = L.erinnert %}
+            {% set start_neu = (i | int == 0) and vor and not d.start_erinnert and (t_ab - now()).total_seconds() <= 2700 %}
+            {% if start_neu %}
+              {% set m.t = m.t + ['🎩 ' ~ ('Guten Morgen' if now().hour < 11 else ('Hallo' if now().hour < 18 else 'Guten Abend')) ~ (', ' ~ d.namen if d.namen else '') ~ '! Euer ' ~ L.zug ~ ' nach ' ~ L.nach ~ ' fährt um ' ~ t_ab.strftime('%H:%M') ~ (' von Gleis ' ~ gab if gab else '') ~ (' (ca. ' ~ vab ~ ' Min später als geplant)' if vab >= 3 else ', bisher pünktlich') ~ '. Ich melde mich rechtzeitig vor dem Umsteigen. Gute Reise! 🚆'] %}
+            {% endif %}
+            {% if vor and ausf and not L.ausfall %}
+              {% set m.t = m.t + ['❌ Achtung: ' ~ L.zug ~ ' um ' ~ as_datetime(L.ab).strftime('%H:%M') ~ ' ab ' ~ L.von ~ ' fällt laut Bahn aus! Bitte bei der DB-Info oder am Bahnsteig nachfragen. Schickt mir die neue Verbindung, dann übernehme ich sie.'] %}
+            {% endif %}
+            {% if vor and not start_neu and not ausf %}
+              {% if vab >= 5 and (vab - (L.vab | int(0))) | abs >= 5 %}
+                {% set m.t = m.t + ['⏱️ ' ~ L.zug ~ ' ab ' ~ L.von ~ ' hat ca. ' ~ vab ~ ' Min Verspätung – neue Abfahrt ' ~ t_ab.strftime('%H:%M') ~ '.'] %}
+              {% elif vab < 5 and (L.vab | int(0)) >= 5 %}
+                {% set m.t = m.t + ['👍 ' ~ L.zug ~ ' ist wieder fast pünktlich: Abfahrt ' ~ t_ab.strftime('%H:%M') ~ '.'] %}
+              {% endif %}
+              {% if gab and L.gl_ab and gab != L.gl_ab %}
+                {% set m.t = m.t + ['🚉 Gleiswechsel: ' ~ L.zug ~ ' fährt heute von Gleis ' ~ gab ~ ' (statt ' ~ L.gl_ab ~ ').'] %}
+              {% endif %}
+            {% endif %}
+            {% if not vor and nl and not erin and (t_an - now()).total_seconds() <= 720 %}
+              {% set nvab = (nz.delayDeparture | int(0)) if nz else (nl.vab | int(0)) %}
+              {% set ngl = ((nz.platform or '') | string) if (nz and nz.platform) else nl.gl_ab %}
+              {% set n_ab = as_datetime(nl.ab) + timedelta(minutes=nvab) %}
+              {% set puffer = ((n_ab - t_an).total_seconds() / 60) | round(0) | int %}
+              {% set rest = [((t_an - now()).total_seconds() / 60) | round(0) | int, 1] | max %}
+              {% set txt = '🔔 In ca. ' ~ rest ~ ' Min seid ihr in ' ~ L.nach ~ (' (Ankunft Gleis ' ~ gan ~ ')' if gan else '') ~ '. Dort umsteigen in ' ~ nl.zug ~ ' Richtung ' ~ nl.nach ~ ': Abfahrt ' ~ n_ab.strftime('%H:%M') ~ (' von Gleis ' ~ ngl if ngl else '') ~ '. Ihr habt ' ~ puffer ~ ' Min Zeit.' %}
+              {% if (nz.isCancelled | default(false)) %}
+                {% set txt = txt ~ ' ❌ Achtung: Der Anschlusszug fällt laut Bahn aus – bitte bei der DB-Info nachfragen und mir die neue Verbindung schicken.' %}
+              {% elif puffer < 0 %}
+                {% set txt = txt ~ ' ⚠️ Den Anschluss schafft ihr laut Plan leider nicht. Fragt den Zugbegleiter nach der nächsten Verbindung und schickt sie mir, dann übernehme ich.' %}
+              {% elif puffer <= 4 %}
+                {% set txt = txt ~ ' ⚠️ Das wird knapp – fragt am besten den Zugbegleiter, ob der Anschluss wartet.' %}
+              {% else %}
+                {% set txt = txt ~ ' Ganz in Ruhe 🙂' %}
+              {% endif %}
+              {% set m.t = m.t + [txt] %}
+              {% set erin = true %}
+            {% elif not vor and not erin and van >= 5 and (van - (L.van | int(0))) | abs >= 5 %}
+              {% set m.t = m.t + ['⏱️ ' ~ L.zug ~ ' hat ca. ' ~ van ~ ' Min Verspätung – Ankunft ' ~ L.nach ~ ' etwa ' ~ t_an.strftime('%H:%M') ~ '.'] %}
+            {% endif %}
+            {% set letzte = (i | int) == (n | int) - 1 %}
+            {% set ziel_inf = d.ziel_informiert %}
+            {% if letzte and d.ziel_nr and not ziel_inf and (t_an - now()).total_seconds() <= 1920 %}
+              {% set m.ziel = 'Hallo ' ~ d.ziel_name ~ ', hier ist Alfred vom Triftweg 🎩 ' ~ (d.namen or 'Deine Gäste') ~ ' kommen voraussichtlich um ' ~ t_an.strftime('%H:%M') ~ ' in ' ~ L.nach ~ ' an (' ~ L.zug ~ (', Gleis ' ~ gan if gan else '') ~ '). Ich melde mich, falls sich noch etwas ändert.' %}
+              {% set m.t = m.t + ['📲 Ich habe ' ~ d.ziel_name ~ ' Bescheid gegeben, dass ihr gegen ' ~ t_an.strftime('%H:%M') ~ ' ankommt.'] %}
+              {% set ziel_inf = true %}
+            {% elif letzte and d.ziel_nr and ziel_inf and not vor and (van - (L.van | int(0))) | abs >= 5 %}
+              {% set m.ziel = 'Kleines Update von Alfred: ' ~ (d.namen or 'Deine Gäste') ~ ' kommen jetzt etwa um ' ~ t_an.strftime('%H:%M') ~ ' in ' ~ L.nach ~ ' an.' %}
+            {% endif %}
+            {% set neu_l = namespace(l=[]) %}
+            {% for x in legs %}
+              {% if loop.index0 == i | int %}
+                {% set neu_l.l = neu_l.l + [dict(x, vab=vab, van=van, gl_ab=gab, gl_an=gan, ausfall=ausf, erinnert=erin)] %}
+              {% elif loop.index0 == (i | int) + 1 and nz %}
+                {% set neu_l.l = neu_l.l + [dict(x, vab=nz.delayDeparture | int(0), gl_ab=((nz.platform or x.gl_ab) | string))] %}
+              {% else %}
+                {% set neu_l.l = neu_l.l + [x] %}
+              {% endif %}
+            {% endfor %}
+            {{ {'texte': m.t, 'ziel': m.ziel, 'daten': dict(d, legs=neu_l.l, start_erinnert=(d.start_erinnert or start_neu), ziel_informiert=ziel_inf)} }}
+      # erst speichern (damit nichts doppelt kommt), dann senden
+      - event: reise_setzen
+        event_data:
+          status: aktiv
+          daten: "{{ erg.daten }}"
+      - if: "{{ erg.texte | count > 0 }}"
+        then:
+          - action: script.reise_nachricht
+            data:
+              text: "{{ erg.texte | join('\n\n') }}"
+      - if: "{{ erg.ziel != '' }}"
+        then:
+          - action: script.reise_nachricht
+            data:
+              an: ["{{ d.ziel_nr }}"]
+              text: "{{ erg.ziel }}"

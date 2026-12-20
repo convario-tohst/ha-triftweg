@@ -44,13 +44,20 @@ automation:
       # Achtung: lange Zahl wird sonst als Zahl gelesen → überall mit | string vergleichen
       gid: "{{ ((roh.get('from') or '') | string ~ ' ' ~ (roh.get('to') or '') | string) | regex_findall('120363[0-9]{6,}') | reject('eq', '120363429657322833') | first | default('') }}"
       key: !secret textmebot_apikey
+      # 20.12.: erweiterte Familie (Thea, Susanne, Dieter, Paul) – direkt an Alfred-Familie, KEINE Hausbefehle
+      verwandte_datei: !include ../familie_nummern.yaml
+      verwandt: >
+        {% set ns = namespace(w='') %}
+        {% set alle = dict(verwandte_datei, dieter=states('input_text.wa_nummer_dieter'), paul=states('input_text.wa_nummer_paul')) %}
+        {% for k, v in alle.items() if (v | string | regex_replace('[^0-9]', '')) == (von | string) and (von | string) | length > 6 %}{% set ns.w = k %}{% endfor %}
+        {{ ns.w if not wer else '' }}
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
       befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm', 'scharf', 'alarm an', 'alarm scharf', 'unscharf', 'alarm unscharf', 'status', 'alarm status', 'alarm', 'besuch', 'besuch h', 'besuch std', 'besuch stunden', 'besuch min', 'gesehen', 'ok', 'okay', 'ich kümmere mich']
     conditions:
       # nur Familie, nur Text
-      - "{{ (wer != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
+      - "{{ (wer != '' or verwandt != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
     actions:
       - action: logbook.log
         data:
@@ -99,6 +106,105 @@ automation:
                   empfaenger: "{{ gid }}@g.us"
                   key: "{{ key }}"
                   text: "{{ antworttext }}"
+          # 20.12.: Direktnachricht der erweiterten Familie → Alfred-Familie (Butler, kein Hauszugriff) + Reisebegleitung
+          - conditions: "{{ verwandt != '' and (gid | string) == '' and not gruppe }}"
+            sequence:
+              - variables:
+                  person: "{{ verwandt | capitalize }}"
+                  reise: "{{ state_attr('sensor.reise', 'daten') or {} }}"
+                  reise_aktiv: "{{ is_state('sensor.reise', 'aktiv') }}"
+                  reise_info: >-
+                    {% if reise_aktiv %}Aktuell begleitest du diese Zugreise von {{ reise.namen }} (Ziel {{ reise.ziel_ort }}):{% for l in reise.legs %} {{ as_datetime(l.ab).strftime('%H:%M') }}{{ ' (+' ~ l.vab ~ ')' if l.vab | int(0) > 0 else '' }} {{ l.von }}{{ ' Gl. ' ~ l.gl_ab if l.gl_ab else '' }} → {{ as_datetime(l.an).strftime('%H:%M') }}{{ ' (+' ~ l.van ~ ')' if l.van | int(0) > 0 else '' }} {{ l.nach }} mit {{ l.zug }};{% endfor %} Ankunft-Info an {{ reise.ziel_name }}: {{ 'schon gesendet' if reise.ziel_informiert else '30 min vor Ankunft' }}.{% else %}Gerade begleitest du keine Reise.{% endif %}
+              - action: conversation.process
+                response_variable: antwort
+                data:
+                  agent_id: conversation.alfred_familie
+                  language: de
+                  conversation_id: "wa_direkt_{{ verwandt }}_{{ now().strftime('%Y%m%d') }}"
+                  text: >-
+                    [WhatsApp direkt an dich von {{ person }}. Antworte immer, persönlich und kurz.
+                    Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}
+                    Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|HH:MM|Zugnummern oder leer. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
+                    Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
+                    Wird die Reise abgesagt oder soll die Begleitung enden: Zeile REISE_STOPP.
+                    Diese Zeilen sieht niemand, sie werden automatisch entfernt.]
+                    {{ (roh.get('message') or '') | string }}
+              - variables:
+                  roh_antwort: "{{ antwort.response.speech.plain.speech | default('') }}"
+                  reise_zeile: "{{ roh_antwort | regex_findall('REISE\\|[^\\n]*') | first | default('') }}"
+                  nummer_zeile: "{{ roh_antwort | regex_findall('NUMMER\\|[^\\n]*') | first | default('') }}"
+                  stopp: "{{ 'REISE_STOPP' in roh_antwort }}"
+                  antworttext: >-
+                    {{ roh_antwort | regex_replace('(?m)^.*(REISE\|.*|NUMMER\|.*|REISE_STOPP).*$', '') | regex_replace('^\s*\[?Alfred\]?:\s*', '') | trim }}
+              # Nummer von Dieter/Paul lernen
+              - if: "{{ nummer_zeile != '' }}"
+                then:
+                  - variables:
+                      nteile: "{{ nummer_zeile.split('|') }}"
+                      nname: "{{ (nteile[1] | default('') | trim | lower) }}"
+                      nnr: "{{ '+' ~ (nteile[2] | default('') | regex_replace('[^0-9]', '') | regex_replace('^0', '49')) }}"
+                  - if: "{{ nname in ['dieter', 'paul'] and nnr | length > 9 }}"
+                    then:
+                      - action: input_text.set_value
+                        target: { entity_id: "input_text.wa_nummer_{{ nname }}" }
+                        data: { value: "{{ nnr }}" }
+                      # Dieter fährt mit → auch an ihn
+                      - if: "{{ nname == 'dieter' and is_state('sensor.reise', 'aktiv') and nnr not in (reise.reisende | default([])) }}"
+                        then:
+                          - event: reise_setzen
+                            event_data:
+                              status: aktiv
+                              daten: "{{ dict(reise, reisende=(reise.reisende | default([])) + [nnr]) }}"
+              - if: "{{ stopp }}"
+                then:
+                  - action: script.reise_beenden
+              # Verbindung suchen
+              - variables:
+                  plan_text: ""
+              - if: "{{ reise_zeile != '' }}"
+                then:
+                  - variables:
+                      rt: "{{ reise_zeile.split('|') }}"
+                      dieter_nr: "{{ states('input_text.wa_nummer_dieter') if states('input_text.wa_nummer_dieter') | length > 9 else '' }}"
+                      mitreisende: >
+                        {% set l = ['+' ~ von] %}
+                        {% if verwandt == 'thea' and dieter_nr %}{% set l = l + [dieter_nr] %}{% endif %}
+                        {% if verwandt == 'dieter' %}{% set l = l + [verwandte_datei.thea] %}{% endif %}
+                        {{ l }}
+                      gast: "{{ 'susanne' if (rt[2] | default('') | lower) is search('seeshaupt|münchen|muenchen|tutzing') and verwandt in ['thea', 'dieter'] else '' }}"
+                  - action: script.reise_planen
+                    continue_on_error: true
+                    response_variable: plan
+                    data:
+                      von: "{{ rt[1] | default('') | trim }}"
+                      nach: "{{ rt[2] | default('') | trim }}"
+                      datum: "{{ rt[3] | default('') | trim }}"
+                      zeit: "{{ rt[4] | default('') | trim }}"
+                      zuege: "{{ rt[5] | default('') | trim }}"
+                      reisende: "{{ mitreisende }}"
+                      namen: "{{ 'Thea und Dieter' if dieter_nr and verwandt in ['thea', 'dieter'] else person }}"
+                      ziel_name: "{{ gast | capitalize }}"
+                      ziel_nr: "{{ verwandte_datei.get(gast, '') if gast else '' }}"
+                      test: false
+                  - variables:
+                      plan_text: |-
+                        {% if plan is defined and plan.ok | default(false) %}🚆 Ich habe eure Verbindung gefunden:
+                        {{ plan.text }}
+
+                        Ich melde mich ca. 45 Min vor Abfahrt, vor jedem Umstieg und bei Verspätungen{{ ' – und sage ' ~ gast | capitalize ~ ' 30 Min vor eurer Ankunft Bescheid' if gast else '' }}. Stimmt das so?{% else %}🤔 Die Verbindung konnte ich leider nicht finden{{ ' (' ~ plan.text ~ ')' if plan is defined and plan.text is defined else '' }}. Schickt mir bitte Abfahrtszeit, Startbahnhof und die Zugnummern (z. B. IC 2035), dann versuche ich es nochmal.{% endif %}
+              - action: rest_command.whatsapp_an
+                data:
+                  empfaenger: "+{{ von }}"
+                  key: "{{ key }}"
+                  text: "{{ antworttext if antworttext else '🎩' }}"
+              - if: "{{ plan_text != '' }}"
+                then:
+                  - delay: 6
+                  - action: rest_command.whatsapp_an
+                    data:
+                      empfaenger: "+{{ von }}"
+                      key: "{{ key }}"
+                      text: "{{ plan_text }}"
           # Müll erledigt
           - conditions: "{{ wort in ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen'] }}"
             sequence:
