@@ -2,6 +2,9 @@
 
 ## 20.12.2026
 - Staubsauger: Roborock-Integration komplett entfernt (Wunsch Tobias; Büro- und Am-Markt-Sauger stehen nicht am Triftweg), packages/staubsauger.yaml geleert, Dashboard-Bereich Staubsauger entfernt, Verweise in anwesenheit.yaml und sprache_zustand.yaml bereinigt. Systemmeldungen „sauger*“ nur noch als Hinweis in HA
+- Ring: Entity-IDs an Ring-Gerätenamen angepasst – Ring „Wohnzimmer“ war mobil_*/keller_* → jetzt wohnzimmer_*; altes wohnzimmer_* war „Carport innen“ → jetzt carport_innen_*. Angepasst: alarmanlage.yaml, ring.yaml, custom_sentences/de/ring.yaml, Dashboard
+- Dashboard: neue Seite „Alarm“ (Alarmanlage, letzter Auslöser, Sirene/Aus, Innenkameras live, Protokoll 72 h, Außenkameras); Labs-Funktion „Zwei-Wege-Audio“ eingeschaltet (Sprechen im Kamera-Livebild, App/https)
+- Netzwerk/VPN: Netz ist Fritzbox 7590 (192.168.254.x) → UniFi Cloud Gateway Max (WAN 192.168.254.105) → Heimnetz 192.168.11.x. WireGuard-Server „Triftweg“ auf dem UCG Max (Port 51820, VPN-Netz 192.168.2.0/24, Client-Adresse eay49alivmqn1z9x.myfritz.net), Clients „Handy Tobias“ (192.168.2.2) und „Laptop Tobias“ (192.168.2.3, Datei Triftweg-Laptop-Tobias.conf). Fritzbox: Portfreigabe „WireGuard UniFi“ UDP 51820 → 192.168.254.105
 - WhatsApp: Jede Nachricht der Familie an die Triftweg-Nummer beantwortet Ludwig (kein „Ludwig“ am Anfang mehr nötig); Befehle erledigt/kochen/hilfe/sirene/aus bleiben
 
 ## 19.12.2026
