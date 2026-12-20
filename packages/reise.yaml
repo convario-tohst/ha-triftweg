@@ -21,6 +21,19 @@ input_text:
   wa_nummer_paul: { name: "WhatsApp-Nummer Paul", max: 20 }
 
 template:
+  # Letzte Nachricht, die Alfred an eine Nummer geschickt hat (damit er bei einer Antwort den Zusammenhang kennt)
+  - triggers:
+      - trigger: event
+        event_type: alfred_gesendet
+    sensor:
+      - name: "Alfred letzte Nachrichten"
+        unique_id: alfred_letzte_nachrichten
+        icon: mdi:message-arrow-right
+        state: "{{ now().isoformat() }}"
+        attributes:
+          nachrichten: >
+            {% set alt = (this.attributes.nachrichten if this.attributes is defined and this.attributes.nachrichten is defined else {}) %}
+            {{ dict(alt, **{(trigger.event.data.nr | string): {'text': (trigger.event.data.text | string)[:900], 'zeit': now().strftime('%d.%m. %H:%M')}}) }}
   - triggers:
       - trigger: event
         event_type: reise_setzen
@@ -171,6 +184,10 @@ script:
       - repeat:
           for_each: "{{ liste }}"
           sequence:
+            - event: alfred_gesendet
+              event_data:
+                nr: "{{ repeat.item | string | regex_replace('[^0-9]', '') }}"
+                text: "{{ text }}"
             - action: rest_command.whatsapp_an
               continue_on_error: true
               data:

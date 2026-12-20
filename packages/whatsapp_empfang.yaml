@@ -113,6 +113,7 @@ automation:
                   person: "{{ verwandt | capitalize }}"
                   reise: "{{ state_attr('sensor.reise', 'daten') or {} }}"
                   reise_aktiv: "{{ is_state('sensor.reise', 'aktiv') }}"
+                  letzte: "{{ (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).get(von | string, {}) }}"
                   reise_info: >-
                     {% if reise_aktiv %}Aktuell begleitest du diese Zugreise von {{ reise.namen }} (Ziel {{ reise.ziel_ort }}):{% for l in reise.legs %} {{ as_datetime(l.ab).strftime('%H:%M') }}{{ ' (+' ~ l.vab ~ ')' if l.vab | int(0) > 0 else '' }} {{ l.von }}{{ ' Gl. ' ~ l.gl_ab if l.gl_ab else '' }} → {{ as_datetime(l.an).strftime('%H:%M') }}{{ ' (+' ~ l.van ~ ')' if l.van | int(0) > 0 else '' }} {{ l.nach }} mit {{ l.zug }};{% endfor %} Ankunft-Info an {{ reise.ziel_name }}: {{ 'schon gesendet' if reise.ziel_informiert else '30 min vor Ankunft' }}.{% else %}Gerade begleitest du keine Reise.{% endif %}
               - action: conversation.process
@@ -123,7 +124,7 @@ automation:
                   conversation_id: "wa_direkt_{{ verwandt }}_{{ now().strftime('%Y%m%d') }}"
                   text: >-
                     [WhatsApp direkt an dich von {{ person }}. Antworte immer, persönlich und kurz.
-                    Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}
+                    Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}{% if letzte %} Deine letzte Nachricht an {{ person }} ({{ letzte.zeit }}) war: „{{ letzte.text }}“ – die aktuelle Nachricht ist vermutlich die Antwort darauf.{% endif %}
                     Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|HH:MM|Zugnummern oder leer. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                     Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
                     Wird die Reise abgesagt oder soll die Begleitung enden: Zeile REISE_STOPP.
@@ -199,6 +200,8 @@ automation:
                   title: "💬 {{ person }} ↔ Alfred"
                   message: "{{ person }}: {{ (roh.get('message') or '') | string | truncate(300) }}\n\nAlfred: {{ antworttext | truncate(400) }}{{ '\n\n' ~ plan_text if plan_text else '' }}"
                   data: { tag: "familie_{{ now().timestamp() | int }}" }
+              - event: alfred_gesendet
+                event_data: { nr: "{{ von }}", text: "{{ (antworttext ~ ('\n' ~ plan_text if plan_text else '')) }}" }
               - action: rest_command.whatsapp_an
                 data:
                   empfaenger: "+{{ von }}"
