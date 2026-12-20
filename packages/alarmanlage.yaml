@@ -9,6 +9,8 @@
 #          danach Dauerlicht. Das sind ~75 Schaltspiele pro Alarm – für ein Relais (typ. >100.000) unkritisch.
 # 20.12. (v3): WhatsApp „scharf“ / „unscharf“ / „status“ / „besuch [Stunden]“; Besuchsmodus (pausiert die Anlage,
 #          danach automatisch wieder scharf); Sabotage-/Ausfallmeldung (Ring-Kamera offline, Akku schwach).
+# 20.12. (v4): Privatsphäre – Innenkameras zeichnen nur auf, wenn die Anlage scharf ist
+#          (Ring-Bewegungserkennung Vordereingang/Wohnzimmer/Schlafzimmer an bei scharf, aus bei unscharf).
 
 alarm_control_panel:
   - platform: manual
@@ -495,3 +497,30 @@ automation:
           an: [tobias]
           text: >-
             🛡️ Alarmanlage ist scharf.{{ ' Kameras alle online.' if not offline else ' ⚠️ OFFLINE: ' ~ offline | join(', ') }}
+
+  # 20.12.: Privatsphäre – Innenkameras: Bewegungserkennung/Aufzeichnung nur bei scharfer Anlage
+  - id: alarm_innenkameras_privat
+    alias: "Alarm: Innenkameras nur bei scharfer Anlage aufzeichnen"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmanlage
+        not_to: ["unavailable", "unknown"]
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: [switch.vordereingang_bewegungserkennung, switch.wohnzimmer_bewegungserkennung, switch.schlafzimmer_bewegungserkennung]
+        from: "unavailable"
+        for: "00:00:30"
+    variables:
+      scharf: "{{ states('alarm_control_panel.alarmanlage') not in ['disarmed', 'unavailable', 'unknown'] }}"
+    actions:
+      - delay: 5
+      - action: "switch.turn_{{ 'on' if scharf else 'off' }}"
+        continue_on_error: true
+        target:
+          entity_id: [switch.vordereingang_bewegungserkennung, switch.wohnzimmer_bewegungserkennung, switch.schlafzimmer_bewegungserkennung]
+      - action: logbook.log
+        data:
+          name: "Alarmanlage"
+          message: "Innenkameras: Aufzeichnung {{ 'an (scharf)' if scharf else 'aus (unscharf)' }}"

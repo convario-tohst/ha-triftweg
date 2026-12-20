@@ -4,8 +4,10 @@ intents:
   StartwortAufnahmeStart:
     data:
       - sentences:
-          - "(beginn|beginne|start|starte) [die] [aufnahme] [für|von] {person} [hey] {wort}"
-          - "aufnahme [für|von] {person} [hey] {wort}"
+          - "(beginn|beginne|beginnt|beginnen|start|starte|starten) [die] [aufnahme] [für|von|mit] {person} [mit] [hey] {wort}"
+          - "(beginn|beginne|beginnt|beginnen|start|starte|starten) [die] [aufnahme] [für|von|mit] [hey] {wort} [für|von|mit] {person}"
+          - "aufnahme [für|von] {person} [mit] [hey] {wort}"
+          - "aufnahme [mit] [hey] {wort} [für|von] {person}"
   StartwortAufnahmeStopp:
     data:
       - sentences:

@@ -3,7 +3,7 @@
 #   { "type": "text", "from": "49…", "from_name": "…", "to": "49…", "file": "null", "message": "…" }
 # Filter (laut Support nur selbst möglich): ausgewertet werden nur Nachrichten von Tobias, Yvonne, Malte.
 # Alle anderen werden sofort verworfen – kein Inhalt, kein Absender im Logbuch.
-# Ludwig: Nachrichten, die mit "Ludwig" beginnen, gehen an den Butler-Agenten (Claude) und werden beantwortet.
+# Alfred (bis 20.12. „Ludwig“): Nachrichten der Familie gehen an den Butler-Agenten (Claude) und werden beantwortet.
 # Webhook-Adresse: Nabu-Casa-Cloudhook, eingetragen unter api.textmebot.com/webhook.php
 
 input_text:
@@ -132,4 +132,4 @@ automation:
               - action: script.whatsapp_senden
                 data:
                   an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
-                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“; Alarmanlage: „scharf“, „unscharf“, „status“, „besuch“ (1 h pausieren, „besuch 3“ = 3 h); bei Alarm: „sirene“ oder „aus“ – alles andere beantwortet Ludwig, z. B. „Mach die Sauna an“."
+                  text: "Ich verstehe: „erledigt“ (Müll ist draußen), „kochen“ (Lüftung 100 %), „hilfe“; Alarmanlage: „scharf“, „unscharf“, „status“, „besuch“ (1 h pausieren, „besuch 3“ = 3 h); bei Alarm: „sirene“ oder „aus“ – alles andere beantwortet Alfred, z. B. „Mach die Sauna an“."

@@ -1,7 +1,7 @@
 # Startwort-Aufnahmen über den Voice PE (20.12., Wunsch Tobias)
 # Zweck: echte Aufnahmen von "Hey Ludwig" / "Hey Alfred" über das Mikrofon des Voice PE (so wie er euch später hört),
 #        als Trainingsdaten für eigene Startwörter (microWakeWord, Training auf Google Colab).
-# Ablauf: Script startet, Voice PE sagt Nummer + Hinweis (z. B. "3 – etwas leiser"), hört zu, sagt "Gut", nächste Nummer.
+# Ablauf: Voice PE sagt den Hinweis (z. B. "Etwas leiser, jetzt!"), hört zu (nur Aufnahme, keine Antwort), nächster Hinweis.
 #         Alle 5 Aufnahmen: "Platz wechseln". Stoppen: Knopf, "Aufnahme stopp" sagen, oder Script stoppen.
 # Starten per Sprache: "Beginn Yvonne Alfred" / "Starte Aufnahme Malte Ludwig".
 # Audio: HA speichert jede Spracheingabe als WAV unter /config/aufnahmen_startwort/ (debug_recording_dir, nicht im Git).
@@ -56,8 +56,8 @@ script:
       n: "{{ (anzahl if anzahl is defined and anzahl else states('input_number.aufnahme_anzahl')) | int(25) }}"
       sat: assist_satellite.home_assistant_voice_0adb1a_assist_satellit
       pipe: select.home_assistant_voice_0adb1a_assistent
-      hinweise: ["normal", "etwas leiser", "lauter", "schnell", "langsam", "wie nebenbei", "freundlich", "etwas genervt",
-                 "normal", "leise", "ganz normal", "deutlich", "laut", "nuschelnd", "fragend"]
+      hinweise: ["Normal", "Etwas leiser", "Lauter", "Schnell", "Langsam", "Wie nebenbei", "Freundlich", "Etwas genervt",
+                 "Normal", "Leise", "Ganz normal", "Deutlich", "Laut", "Nuschelnd", "Fragend"]
     sequence:
       - action: input_boolean.turn_on
         target: { entity_id: input_boolean.aufnahme_laeuft }
@@ -74,8 +74,7 @@ script:
         data:
           preannounce: false
           message: >-
-            Aufnahme für {{ p }}: Hey {{ w }}, {{ n }} Mal. Ich sage jedes Mal eine Nummer und einen Hinweis.
-            Danach einmal Hey {{ w }} sagen. Stoppen mit: Aufnahme stopp.
+            Aufnahme für {{ p }}: Hey {{ w }}, {{ n }} Mal. Ich sage jedes Mal, wie. Erst nach dem Piep einmal Hey {{ w }} sagen. Stoppen mit: Aufnahme stopp.
       - repeat:
           count: "{{ n }}"
           sequence:
@@ -88,14 +87,34 @@ script:
                 platz: "{{ repeat.index > 1 and (repeat.index - 1) % 5 == 0 }}"
             - action: logbook.log
               data: { name: "Startwort-Aufnahme", message: "{{ p }};{{ w }};{{ nr }};{{ hinweis }}" }
-            - action: assist_satellite.start_conversation
+            # Platzwechsel als eigene Ansage mit Pause, damit der Hinweis direkt vor der Aufnahme kommt
+            - if: "{{ platz }}"
+              then:
+                - action: assist_satellite.announce
+                  continue_on_error: true
+                  target: { entity_id: "{{ sat }}" }
+                  data: { preannounce: false, message: "Bitte Platz wechseln." }
+                - delay: 4
+            # 20.12.: Anweisung unmittelbar vor der Aufnahme, z. B. „Etwas leiser – jetzt!“
+            # ask_question statt start_conversation: nur Spracherkennung, KEIN Assistent antwortet (kein Geplauder)
+            # 20.12.: Hinweis ansagen, danach PIEP – erst nach dem Piep sprechen (der Ring leuchtet schon beim Ansagen)
+            - action: assist_satellite.announce
+              continue_on_error: true
+              target: { entity_id: "{{ sat }}" }
+              data: { preannounce: false, message: "{{ hinweis }}." }
+            - action: assist_satellite.ask_question
               continue_on_error: true
               target: { entity_id: "{{ sat }}" }
               data:
                 preannounce: false
-                start_message: "{{ 'Bitte Platz wechseln. ' if platz else '' }}{{ nr }}, {{ hinweis }}."
-            - wait_template: "{{ is_state(sat, 'idle') }}"
-              timeout: "00:00:20"
+                question_media_id: "http://192.168.11.18:8123/local/ludwig/piep.wav"
+              response_variable: antwort
+            - action: logbook.log
+              data: { name: "Startwort-Aufnahme", message: "{{ p }};{{ w }};{{ nr }};erkannt: {{ antwort.sentence if antwort is defined and antwort and antwort.sentence else '–' }}" }
+            - if: "{{ antwort is defined and antwort and ('stopp' in (antwort.sentence or '') | lower or 'stop ' in ((antwort.sentence or '') | lower ~ ' ')) }}"
+              then:
+                - action: input_boolean.turn_off
+                  target: { entity_id: input_boolean.aufnahme_laeuft }
             - delay: 1
       - action: select.select_option
         continue_on_error: true

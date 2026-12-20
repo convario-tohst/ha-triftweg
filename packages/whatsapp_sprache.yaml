@@ -1,0 +1,35 @@
+# WhatsApp-Sprachnachricht (20.12., Wunsch Tobias)
+# Text → Sprachausgabe (Nabu-Casa-TTS, Stimme Ludwig) → MP3 über die öffentliche Nabu-Adresse → TextMeBot schickt die Datei.
+# Aufruf: script.whatsapp_sprache  data: { text: "…", an: [malte] }   (an: tobias / yvonne / malte)
+
+script:
+  whatsapp_sprache:
+    alias: "WhatsApp-Sprachnachricht senden"
+    icon: mdi:account-voice
+    mode: queued
+    fields:
+      text: { name: Text, required: true, selector: { text: { multiline: true } } }
+      an:
+        name: Empfänger
+        required: true
+        selector: { select: { multiple: true, options: [tobias, yvonne, malte] } }
+      audio_url: { name: "Fertige MP3-Adresse (optional)", selector: { text: } }
+    variables:
+      key: !secret textmebot_apikey
+      nummern:
+        tobias: !secret whatsapp_nr_tobias
+        yvonne: !secret whatsapp_nr_yvonne
+        malte: !secret whatsapp_nr_malte
+      ziel: "{{ an if an is iterable and an is not string else [an] }}"
+    sequence:
+      - repeat:
+          for_each: "{{ ziel }}"
+          sequence:
+            - action: rest_command.whatsapp_an
+              continue_on_error: true
+              data:
+                empfaenger: "{{ nummern[repeat.item] }}"
+                key: "{{ key }}"
+                text: "🔊 Sprachnachricht"
+                bild: "{{ audio_url }}"
+            - delay: 6
