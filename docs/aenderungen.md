@@ -1,5 +1,9 @@
 # Home Assistant Triftweg – Änderungsprotokoll
 
+## 20.12.2026
+- Staubsauger: Roborock-Integration komplett entfernt (Wunsch Tobias; Büro- und Am-Markt-Sauger stehen nicht am Triftweg), packages/staubsauger.yaml geleert, Dashboard-Bereich Staubsauger entfernt, Verweise in anwesenheit.yaml und sprache_zustand.yaml bereinigt. Systemmeldungen „sauger*“ nur noch als Hinweis in HA
+- WhatsApp: Jede Nachricht der Familie an die Triftweg-Nummer beantwortet Ludwig (kein „Ludwig“ am Anfang mehr nötig); Befehle erledigt/kochen/hilfe/sirene/aus bleiben
+
 ## 19.12.2026
 - WhatsApp-Absender umgestellt: TextMeBot sendet jetzt von der eigenen Triftweg-Nummer (WhatsApp Business +49 441 24924213) statt von Tobias' Handy; Tobias' Nummer bei TextMeBot entfernt. Abo TextMeBot Monatsplan (unbegrenzte Empfänger) aktiv. Webhook unverändert; Antworten an die Triftweg-Nummer gehen an HA (jetzt auch von Tobias)
 - Alarmanlage (packages/alarmanlage.yaml): HA-Alarmzentrale „Alarmanlage“, scharf mit Urlaubsmodus oder per Kachel (Abwesend/Urlaub), unscharf bei Heimkehr (Handy), Urlaub aus, Kachel oder WhatsApp „aus“. Melder: KNX-Präsenzmelder innen + Ring-Innenkameras Vordereingang/Wohnzimmer/Schlafzimmer. 60 s Ausgangs-, 30 s Eintrittsverzögerung. Stiller Alarm: alle Lichter an, Giebel + Carport blinken 5 min (4-s-Takt), WhatsApp mit Kamerabildern an die Gruppe (3× alle 3 min). Sirene (Ring-Sirenen, Durchsage, Küchen-Stripe) nur nach Freigabe per WhatsApp „sirene“ oder Kachel. Dashboard: Kachel im Bereich Zuhause

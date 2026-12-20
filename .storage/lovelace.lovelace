@@ -1541,6 +1541,316 @@
           ]
         },
         {
+          "title": "Alarm",
+          "path": "alarm",
+          "icon": "mdi:shield-home",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Alarmanlage",
+                  "icon": "mdi:shield-home"
+                },
+                {
+                  "type": "tile",
+                  "entity": "alarm_control_panel.alarmanlage",
+                  "name": "Alarmanlage",
+                  "features": [
+                    {
+                      "type": "alarm-modes",
+                      "modes": [
+                        "armed_away",
+                        "armed_vacation",
+                        "disarmed"
+                      ]
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_text.alarm_ausloeser",
+                  "name": "Letzter Auslöser",
+                  "icon": "mdi:motion-sensor",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.alarm_sirene",
+                  "name": "Sirene auslösen",
+                  "icon": "mdi:alarm-light",
+                  "hide_state": true,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.alarm_sirene",
+                    "data": {
+                      "von": "Dashboard"
+                    },
+                    "confirmation": {
+                      "text": "Sirene und Durchsage jetzt auslösen?"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.alarm_beenden",
+                  "name": "Alarm aus",
+                  "icon": "mdi:shield-off",
+                  "hide_state": true,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.alarm_beenden",
+                    "data": {
+                      "von": "Dashboard"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "content": "**Sprechen:** Kamerabild antippen → im Livebild auf das Mikrofon tippen. Funktioniert in der App oder im Browser über die Nabu-Casa-Adresse (https)."
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 2,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Kameras innen (live)",
+                  "icon": "mdi:cctv"
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.vordereingang_live_ansicht",
+                  "camera_image": "camera.vordereingang_live_ansicht",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "name": "Vordereingang",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.wohnzimmer_live_ansicht",
+                  "camera_image": "camera.wohnzimmer_live_ansicht",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "name": "Carport innen",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.schlafzimmer_live_ansicht",
+                  "camera_image": "camera.schlafzimmer_live_ansicht",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "name": "Schlafzimmer",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 12
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Protokoll – was hat wann ausgelöst (72 h)",
+                  "icon": "mdi:format-list-bulleted"
+                },
+                {
+                  "type": "logbook",
+                  "target": {
+                    "entity_id": [
+                      "alarm_control_panel.alarmanlage",
+                      "input_text.alarm_ausloeser",
+                      "input_boolean.alarm_sirene_aktiv",
+                      "event.front_door_klingeln",
+                      "event.vordereingang_bewegung",
+                      "event.schlafzimmer_bewegung",
+                      "event.mobil_bewegung",
+                      "event.flur_bewegung",
+                      "event.carport_hinten_bewegung",
+                      "event.wohnzimmer_bewegung",
+                      "event.vorraum_bewegung",
+                      "event.mulltonne_bewegung",
+                      "event.einfahrt_bewegung",
+                      "event.front_door_bewegung",
+                      "binary_sensor.prasenzmelder_eg_flur_decke",
+                      "binary_sensor.prasenz_wohnzimmer",
+                      "binary_sensor.prasenz_hwr",
+                      "binary_sensor.prasenz_gastebad",
+                      "binary_sensor.prasenz_bad_yvonne",
+                      "binary_sensor.prasenz_flur_og",
+                      "binary_sensor.prasenzmelder_og_schlafzimmer_decke",
+                      "binary_sensor.prasenzmelder_og_malte_decke",
+                      "binary_sensor.prasenzmelder_og_lara_decke",
+                      "binary_sensor.prasenz_ankleide_tobias",
+                      "binary_sensor.prasenzmelder_sauna",
+                      "siren.vordereingang_sirene",
+                      "siren.schlafzimmer_sirene",
+                      "siren.mobil_sirene",
+                      "siren.flur_sirene_2",
+                      "siren.carport_hinten_sirene",
+                      "siren.wohnzimmer_sirene",
+                      "siren.vorraum_sirene",
+                      "siren.mulltonne_sirene",
+                      "siren.einfahrt_sirene",
+                      "siren.flur_sirene"
+                    ]
+                  },
+                  "hours_to_show": 72,
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Kameras außen (Standbild, antippen = live + sprechen)",
+                  "icon": "mdi:cctv"
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.front_door_live_ansicht",
+                  "camera_image": "camera.front_door_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Front Door",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.mobil_live_ansicht",
+                  "camera_image": "camera.mobil_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Wohnzimmer",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.flur_live_ansicht",
+                  "camera_image": "camera.flur_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Flur",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.carport_hinten_live_ansicht",
+                  "camera_image": "camera.carport_hinten_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Carport Hinten",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.vorraum_live_ansicht",
+                  "camera_image": "camera.vorraum_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Vorraum",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.mulltonne_live_ansicht",
+                  "camera_image": "camera.mulltonne_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Mülltonne",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.einfahrt_live_ansicht",
+                  "camera_image": "camera.einfahrt_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Einfahrt",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "title": "Haushalt",
           "path": "haushalt",
           "icon": "mdi:home-heart",
