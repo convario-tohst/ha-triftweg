@@ -1,0 +1,289 @@
+# Alfred-Admin (20.12.) – Tobias kann Alfred per WhatsApp wie einen Admin bedienen
+# Sicherheit: alle admin_*-Skripte laufen NUR, wenn input_boolean.alfred_admin_freigabe an ist.
+#   Die Freigabe schaltet ausschließlich whatsapp_empfang.yaml ein – für die Dauer einer Nachricht von Tobias.
+#   Sprache (Voice PE), Yvonne, Malte, Gruppen → keine Freigabe → Skripte verweigern.
+# Agent für Tobias per WhatsApp: conversation.alfred_admin (Sonnet, Assist-API + diese Skripte)
+
+input_boolean:
+  alfred_admin_freigabe:
+    name: "Alfred Admin-Freigabe (nur während Tobias-WhatsApp)"
+    icon: mdi:shield-key
+
+template:
+  # Pausierte Automationen (werden am Datum automatisch wieder eingeschaltet)
+  - triggers:
+      - trigger: event
+        event_type: admin_pausen_setzen
+    sensor:
+      - name: "Admin Pausen"
+        unique_id: alfred_admin_pausen
+        icon: mdi:pause-circle
+        state: "{{ (trigger.event.data.liste | default([])) | count }}"
+        attributes:
+          liste: "{{ trigger.event.data.liste | default([]) }}"
+  # Spiegel der Home-Assistant-Hinweise (persistent notifications), damit Alfred sie sehen kann
+  - triggers:
+      - trigger: persistent_notification
+        update_type: [added, updated, removed]
+    sensor:
+      - name: "Admin Hinweise"
+        unique_id: alfred_admin_hinweise
+        icon: mdi:bell-alert
+        state: >
+          {% set alt = (this.attributes.liste if this.attributes is defined and this.attributes.liste is defined else []) | rejectattr('id', 'eq', trigger.notification.notification_id) | list %}
+          {{ alt | count + (0 if trigger.update_type == 'removed' else 1) }}
+        attributes:
+          liste: >
+            {% set alt = (this.attributes.liste if this.attributes is defined and this.attributes.liste is defined else []) | rejectattr('id', 'eq', trigger.notification.notification_id) | list %}
+            {% if trigger.update_type == 'removed' %}{{ alt }}{% else %}{{ alt + [{'id': trigger.notification.notification_id, 'titel': (trigger.notification.title or '') | string, 'text': (trigger.notification.message or '') | string | truncate(300), 'zeit': now().strftime('%d.%m. %H:%M')}] }}{% endif %}
+
+automation:
+  - id: alfred_admin_pausen_ende
+    alias: "Alfred-Admin: pausierte Automationen wieder einschalten"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: homeassistant
+        event: start
+    variables:
+      liste: "{{ state_attr('sensor.admin_pausen', 'liste') or [] }}"
+      faellig: "{{ liste | selectattr('bis', 'le', now().isoformat()) | list }}"
+    conditions:
+      - "{{ faellig | count > 0 }}"
+    actions:
+      - action: automation.turn_on
+        continue_on_error: true
+        target:
+          entity_id: "{{ faellig | map(attribute='entity') | list }}"
+      - event: admin_pausen_setzen
+        event_data:
+          liste: "{{ liste | rejectattr('bis', 'le', now().isoformat()) | list }}"
+      - action: logbook.log
+        data: { name: "Alfred-Admin", message: "Wieder eingeschaltet: {{ faellig | map(attribute='name') | join(', ') }}" }
+
+  # Freigabe nie dauerhaft an lassen (Sicherheitsnetz)
+  - id: alfred_admin_freigabe_timeout
+    alias: "Alfred-Admin: Freigabe automatisch aus"
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.alfred_admin_freigabe
+        to: "on"
+        for: { minutes: 3 }
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.alfred_admin_freigabe }
+
+script:
+  admin_automationen_finden:
+    alias: "Admin: Automationen finden"
+    description: >-
+      Sucht Automationen im Haus nach Stichwort (Teil von Name oder ID, z. B. 'filter', 'vallox', 'alarm', 'müll').
+      Liefert ID, Name, ob an/aus, wann zuletzt ausgelöst und ob sie pausiert ist. Immer zuerst benutzen, bevor du eine Automation schaltest.
+    icon: mdi:magnify
+    fields:
+      suche:
+        description: "Stichwort, z. B. filter, lüftung, alarm. Leer = alle (max. 40)."
+        example: filter
+        selector: { text: }
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - variables:
+          pausen: "{{ state_attr('sensor.admin_pausen', 'liste') or [] }}"
+          s: "{{ (suche | default('') | string | lower | replace('ü', 'u') | replace('ö', 'o') | replace('ä', 'a')) }}"
+          erg:
+            treffer: >
+              {% set ns = namespace(l=[]) %}
+              {% for a in states.automation %}
+                {% set txt = (a.entity_id ~ ' ' ~ a.name) | lower | replace('ü', 'u') | replace('ö', 'o') | replace('ä', 'a') %}
+                {% if (s == '' or s in txt) and ns.l | count < 40 %}
+                  {% set p = pausen | selectattr('entity', 'eq', a.entity_id) | list | first | default(none) %}
+                  {% set ns.l = ns.l + [{'id': a.entity_id, 'name': a.name, 'zustand': a.state, 'zuletzt': (as_local(a.attributes.last_triggered).strftime('%d.%m. %H:%M') if a.attributes.last_triggered else 'nie'), 'pausiert_bis': (as_datetime(p.bis).strftime('%d.%m.%Y %H:%M') if p else '')}] %}
+                {% endif %}
+              {% endfor %}
+              {{ ns.l }}
+      - stop: "ok"
+        response_variable: erg
+
+  admin_automation_schalten:
+    alias: "Admin: Automation schalten / pausieren"
+    description: >-
+      Schaltet eine Automation an oder aus, pausiert sie bis zu einem Zeitpunkt (dann automatisch wieder an) oder löst sie einmal aus.
+      Vorher mit admin_automationen_finden die genaue ID holen. Sicherheitsrelevantes (Alarmanlage, Rauch, Wasser, Frost) nur nach ausdrücklicher Bestätigung.
+    icon: mdi:robot
+    fields:
+      automation:
+        description: "Genaue Entity-ID, z. B. automation.luftung_filterwechsel_hinweis (mehrere mit Komma)"
+        required: true
+        selector: { text: }
+      aktion:
+        description: "an, aus oder ausloesen"
+        required: true
+        selector: { select: { options: [an, aus, ausloesen] } }
+      bis:
+        description: "Nur bei aus: wann sie wieder an gehen soll, ISO-Format z. B. 2027-01-10T09:00:00. Leer = dauerhaft aus."
+        selector: { text: }
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - variables:
+          ids: "{{ (automation | string | replace(' ', '') | replace('[', '') | replace(']', '') | replace(\"'\", '')).split(',') | select('match', '^automation\\.') | select('has_value') | list }}"
+          unbekannt: "{{ (automation | string | replace(' ', '') | replace('[', '') | replace(']', '') | replace(\"'\", '')).split(',') | reject('in', ids) | list }}"
+          bis_dt: "{{ (as_datetime(bis) | as_local).isoformat() if bis is defined and bis and as_datetime(bis) is not none else '' }}"
+          pausen: "{{ state_attr('sensor.admin_pausen', 'liste') or [] }}"
+      - if: "{{ ids | count == 0 }}"
+        then:
+          - variables: { erg: { fehler: "Automation nicht gefunden: {{ automation }}. Erst admin_automationen_finden benutzen." } }
+          - stop: "nicht gefunden"
+            response_variable: erg
+      - choose:
+          - conditions: "{{ aktion == 'an' }}"
+            sequence:
+              - action: automation.turn_on
+                target: { entity_id: "{{ ids }}" }
+              - event: admin_pausen_setzen
+                event_data: { liste: "{{ pausen | rejectattr('entity', 'in', ids) | list }}" }
+          - conditions: "{{ aktion == 'aus' }}"
+            sequence:
+              - action: automation.turn_off
+                target: { entity_id: "{{ ids }}" }
+                data: { stop_actions: true }
+              - event: admin_pausen_setzen
+                event_data:
+                  liste: >
+                    {% set rest = pausen | rejectattr('entity', 'in', ids) | list %}
+                    {% if bis_dt %}{% set ns = namespace(l=rest) %}{% for i in ids %}{% set ns.l = ns.l + [{'entity': i, 'name': state_attr(i, 'friendly_name') or i, 'bis': bis_dt}] %}{% endfor %}{{ ns.l }}{% else %}{{ rest }}{% endif %}
+          - conditions: "{{ aktion == 'ausloesen' }}"
+            sequence:
+              - action: automation.trigger
+                target: { entity_id: "{{ ids }}" }
+                data: { skip_condition: false }
+      - action: logbook.log
+        data: { name: "Alfred-Admin", message: "{{ aktion }}: {{ ids | join(', ') }}{{ ' bis ' ~ bis_dt if aktion == 'aus' and bis_dt else '' }}" }
+      - variables:
+          erg:
+            ok: true
+            aktion: "{{ aktion }}"
+            automationen: "{{ ids | map('state_attr', 'friendly_name') | list }}"
+            wieder_an: "{{ as_datetime(bis_dt).strftime('%d.%m.%Y %H:%M') if aktion == 'aus' and bis_dt else ('dauerhaft aus' if aktion == 'aus' else '') }}"
+            nicht_gefunden: "{{ unbekannt }}"
+      - stop: "ok"
+        response_variable: erg
+
+  admin_hinweise:
+    alias: "Admin: Hinweise anzeigen/entfernen"
+    description: >-
+      Zeigt die Hinweise (Benachrichtigungen) in Home Assistant oder entfernt einen bzw. alle. Erst 'liste', dann 'entfernen' mit der ID.
+    icon: mdi:bell-cog
+    fields:
+      aktion:
+        description: "liste, entfernen oder alle_entfernen"
+        required: true
+        selector: { select: { options: [liste, entfernen, alle_entfernen] } }
+      id:
+        description: "Bei entfernen: ID des Hinweises aus der Liste"
+        selector: { text: }
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - variables:
+          liste: "{{ state_attr('sensor.admin_hinweise', 'liste') or [] }}"
+      - choose:
+          - conditions: "{{ aktion == 'entfernen' and id is defined and id }}"
+            sequence:
+              - action: persistent_notification.dismiss
+                data: { notification_id: "{{ id }}" }
+          - conditions: "{{ aktion == 'alle_entfernen' }}"
+            sequence:
+              - action: persistent_notification.dismiss_all
+      - variables:
+          erg:
+            hinweise: "{{ liste if aktion == 'liste' else [] }}"
+            erledigt: "{{ '' if aktion == 'liste' else ('entfernt: ' ~ (id if aktion == 'entfernen' else 'alle')) }}"
+      - stop: "ok"
+        response_variable: erg
+
+  admin_status:
+    alias: "Admin: Status von Geräten/Sensoren"
+    description: >-
+      Sucht Geräte, Sensoren, Skripte usw. nach Stichwort und liefert Zustand, seit wann, und Zusatzwerte.
+      Für Fragen wie 'Warum ging die Lüftung an?', 'Wann war zuletzt Bewegung im Flur?', 'Welche Fenster sind offen?'.
+    icon: mdi:information
+    fields:
+      suche:
+        description: "Stichwort in Entity-ID oder Name, z. B. vallox, flur, fenster"
+        required: true
+        selector: { text: }
+      bereich:
+        description: "Optional Domain, z. B. sensor, binary_sensor, light, switch, climate, script"
+        selector: { text: }
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - variables:
+          s: "{{ suche | string | lower | replace('ü', 'u') | replace('ö', 'o') | replace('ä', 'a') }}"
+          erg:
+            treffer: >
+              {% set ns = namespace(l=[]) %}
+              {% set quelle = states[bereich] if bereich is defined and bereich else states %}
+              {% for e in quelle %}
+                {% set txt = (e.entity_id ~ ' ' ~ e.name) | lower | replace('ü', 'u') | replace('ö', 'o') | replace('ä', 'a') %}
+                {% if s in txt and ns.l | count < 30 and not e.entity_id.startswith('update.') %}
+                  {% set ns.l = ns.l + [{'id': e.entity_id, 'name': e.name, 'zustand': e.state ~ (' ' ~ e.attributes.unit_of_measurement if e.attributes.unit_of_measurement is defined else ''), 'seit': as_local(e.last_changed).strftime('%d.%m. %H:%M'), 'zuletzt_ausgeloest': (as_local(e.attributes.last_triggered).strftime('%d.%m. %H:%M') if e.attributes.last_triggered is defined and e.attributes.last_triggered else '')}] %}
+                {% endif %}
+              {% endfor %}
+              {{ ns.l }}
+      - stop: "ok"
+        response_variable: erg
+
+  admin_system:
+    alias: "Admin: Systemüberblick / Backup"
+    description: >-
+      'ueberblick': verfügbare Updates, nicht erreichbare Geräte, pausierte Automationen, Hinweise, Speicher/CPU wenn vorhanden.
+      'backup': startet ein Home-Assistant-Backup und eine Git-Sicherung der Konfiguration.
+    icon: mdi:server
+    fields:
+      aktion:
+        description: "ueberblick oder backup"
+        required: true
+        selector: { select: { options: [ueberblick, backup] } }
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - if: "{{ aktion == 'backup' }}"
+        then:
+          - action: backup.create_automatic
+            continue_on_error: true
+          - action: shell_command.git_backup
+            continue_on_error: true
+            data: { nachricht: "Backup über Alfred (WhatsApp)" }
+      - variables:
+          erg:
+            backup: "{{ 'gestartet' if aktion == 'backup' else '' }}"
+            updates: "{{ states.update | selectattr('state', 'eq', 'on') | map(attribute='name') | list }}"
+            nicht_erreichbar_anzahl: "{{ states | selectattr('state', 'eq', 'unavailable') | list | count }}"
+            nicht_erreichbar_beispiele: "{{ (states | selectattr('state', 'eq', 'unavailable') | rejectattr('domain', 'in', ['button', 'scene', 'event', 'update']) | map(attribute='name') | list)[:25] }}"
+            pausiert: >
+              {% set ns = namespace(l=[]) %}{% for p in state_attr('sensor.admin_pausen', 'liste') or [] %}{% set ns.l = ns.l + [p.name ~ ' (wieder an ' ~ as_datetime(p.bis).strftime('%d.%m.%Y %H:%M') ~ ')'] %}{% endfor %}{{ ns.l }}
+            hinweise: "{{ (state_attr('sensor.admin_hinweise', 'liste') or []) | map(attribute='titel') | list }}"
+            cpu_temp: "{{ states('sensor.cpu_temperature') if states('sensor.cpu_temperature') not in ['unknown', 'unavailable'] else '' }}"
+      - stop: "ok"
+        response_variable: erg

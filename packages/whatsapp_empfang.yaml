@@ -283,13 +283,23 @@ automation:
                   kanal: "{{ 'gruppe' if gruppe else wer }}"
                   frage: "{{ (roh.get('message') or '') | string | regex_replace('^[^A-Za-zÄÖÜäöüß]*[Ll][Uu][Dd][Ww][Ii][Gg][^A-Za-zÄÖÜäöüß]*', '') | trim }}"
                   konv_id: "{{ states('input_text.wa_ludwig_konv_' ~ kanal) }}"
+              # 20.12.: Tobias per WhatsApp → Alfred-Admin (Sonnet + Admin-Werkzeuge), Freigabe nur für diese Nachricht
+              - variables:
+                  admin: "{{ wer == 'tobias' and not gruppe }}"
+              - if: "{{ admin }}"
+                then:
+                  - action: input_boolean.turn_on
+                    target: { entity_id: input_boolean.alfred_admin_freigabe }
               - action: conversation.process
+                continue_on_error: true
                 response_variable: antwort
                 data:
-                  agent_id: conversation.claude_conversation
+                  agent_id: "{{ 'conversation.alfred_admin' if admin else 'conversation.claude_conversation' }}"
                   language: de
                   text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}] {{ frage if frage else 'Hallo!' }}"
                   conversation_id: "{{ konv_id if konv_id not in ['', 'unknown', 'unavailable'] else 'wa_' ~ kanal ~ '_' ~ (now().timestamp() | int) }}"
+              - action: input_boolean.turn_off
+                target: { entity_id: input_boolean.alfred_admin_freigabe }
               - action: input_text.set_value
                 target: { entity_id: "input_text.wa_ludwig_konv_{{ kanal }}" }
                 data: { value: "{{ antwort.conversation_id | default('') }}" }

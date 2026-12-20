@@ -1,0 +1,22 @@
+# 20.12.: Vallox-Filtermeldungen pausiert bis 10.01.2027 09:00 (Tobias: „erst im Januar wieder“)
+# Pausiert: automation.luftung_filterwechsel_hinweis, automation.whatsapp_luftungsfilter_fallig_montags
+# Diese Automation schaltet beide am 10.01. wieder ein. Kann danach gelöscht werden.
+automation:
+  - id: vallox_filter_pause_ende
+    alias: "Lüftung: Filtermeldungen wieder einschalten (10.01.)"
+    triggers:
+      - trigger: template
+        value_template: "{{ now() >= as_datetime('2027-01-10T09:00:00+01:00') }}"
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - "{{ now() >= as_datetime('2027-01-10T09:00:00+01:00') }}"
+      - condition: state
+        entity_id: automation.luftung_filterwechsel_hinweis
+        state: "off"
+    actions:
+      - action: automation.turn_on
+        target:
+          entity_id:
+            - automation.luftung_filterwechsel_hinweis
+            - automation.whatsapp_luftungsfilter_fallig_montags
