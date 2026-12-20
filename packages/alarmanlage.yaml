@@ -11,6 +11,18 @@
 #          danach automatisch wieder scharf); Sabotage-/Ausfallmeldung (Ring-Kamera offline, Akku schwach).
 # 20.12. (v4): Privatsphäre – Innenkameras zeichnen nur auf, wenn die Anlage scharf ist
 #          (Ring-Bewegungserkennung Vordereingang/Wohnzimmer/Schlafzimmer an bei scharf, aus bei unscharf).
+# 20.12. (v5): Durchsage läuft in Schleife (alle 20 s, Wohnzimmer + Schlafzimmer + Voice PE), bis „aus“ oder Alarmzeit vorbei;
+#          Küchen-Stripe blinkt bei Sirene klar ROT/AUS (eigener Befehl, Kinder-wach-Alarm bleibt rot/weiß).
+
+rest_command:
+  # Küchen-Stripe: rot/aus blinken (deutlicher als rot/weiß)
+  wled_kueche_alarmanlage:
+    url: "http://192.168.11.162/json/state"
+    method: post
+    content_type: "application/json"
+    payload: >
+      {"on": true, "bri": 255, "transition": 0,
+       "seg": [{"id": 0, "fx": 1, "sx": 200, "ix": 128, "col": [[255, 0, 0], [0, 0, 0], [0, 0, 0]]}]}
 
 alarm_control_panel:
   - platform: manual
@@ -65,24 +77,47 @@ script:
           entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
                       siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
                       siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
-      - action: rest_command.wled_kueche_alarm
+      - action: rest_command.wled_kueche_alarmanlage
         continue_on_error: true
-      - action: media_player.volume_set
-        continue_on_error: true
-        target: { entity_id: media_player.wohnzimmer }
-        data: { volume_level: 0.8 }
-      - action: tts.speak
-        continue_on_error: true
-        target: { entity_id: tts.home_assistant_cloud }
-        data:
-          media_player_entity_id: media_player.wohnzimmer
-          message: "Achtung! Alarm! Sie werden gefilmt. Die Polizei ist verständigt. Verlassen Sie sofort das Haus!"
-          language: de-DE
+      # Durchsage in Schleife (eigenes Script, läuft parallel weiter)
+      - action: script.turn_on
+        target: { entity_id: script.alarm_durchsage_schleife }
       - action: script.whatsapp_senden
         data:
           text: "🚨 SIRENE ausgelöst{{ ' (Freigabe: ' ~ von ~ ')' if von is defined and von else '' }}. Beenden mit „aus“."
       - action: logbook.log
         data: { name: "Alarmanlage", message: "Sirene ausgelöst{{ ' – Freigabe ' ~ von if von is defined and von else '' }}" }
+
+  # 20.12.: Durchsage wiederholen, solange die Sirene läuft (max. 30 min)
+  alarm_durchsage_schleife:
+    alias: "Alarm: Durchsage in Schleife"
+    icon: mdi:bullhorn
+    mode: single
+    variables:
+      lautsprecher: [media_player.wohnzimmer, media_player.schlafzimmer, media_player.home_assistant_voice_0adb1a_media_player]
+    sequence:
+      - action: media_player.volume_set
+        continue_on_error: true
+        target: { entity_id: "{{ lautsprecher }}" }
+        data: { volume_level: 0.9 }
+      - repeat:
+          while:
+            - condition: state
+              entity_id: input_boolean.alarm_sirene_aktiv
+              state: "on"
+            - "{{ repeat.index <= 90 }}"
+          sequence:
+            - repeat:
+                for_each: "{{ lautsprecher }}"
+                sequence:
+                  - action: tts.speak
+                    continue_on_error: true
+                    target: { entity_id: tts.home_assistant_cloud }
+                    data:
+                      media_player_entity_id: "{{ repeat.item }}"
+                      message: "Achtung! Alarm! Sie werden gefilmt. Die Polizei ist verständigt. Verlassen Sie sofort das Haus!"
+                      language: de-DE
+            - delay: 20
 
   alarm_beenden:
     alias: "Alarm: beenden / unscharf"

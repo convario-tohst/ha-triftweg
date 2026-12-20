@@ -11,6 +11,11 @@ input_text:
   wa_ludwig_konv_yvonne: { name: "Ludwig WhatsApp-Gespräch Yvonne", max: 64 }
   wa_ludwig_konv_malte: { name: "Ludwig WhatsApp-Gespräch Malte", max: 64 }
   wa_ludwig_konv_gruppe: { name: "Ludwig WhatsApp-Gespräch Gruppe", max: 64 }
+  # 20.12.: Gruppe "Family" (erweiterte Familie: Susanne, Thea, Dieter, Paul …) – Alfred plaudert mit, ohne Hauszugriff
+  wa_family_gruppe: { name: "WhatsApp-Gruppe Family (ID)", max: 64 }
+  wa_alfred_konv_family: { name: "Alfred WhatsApp-Gespräch Family", max: 64 }
+  # Dialog: nach einer Antwort von Alfred redet er 5 min mit derselben Person weiter, auch ohne „Alfred“
+  wa_family_dialog: { name: "Alfred Family-Dialog (Name|Zeit)", max: 120 }
 
 automation:
   - id: whatsapp_antwort_empfangen
@@ -35,19 +40,65 @@ automation:
         {{ ns.w }}
       # 05.12.: Nachrichten aus der Gruppe "Familie Triftweg" (Include Groups an)
       gruppe: "{{ (von | string) == '120363429657322833' or '120363429657322833' in ((roh.get('to') or '') | string) }}"
+      # 20.12.: andere Gruppen (z. B. "Family") – Gruppen-ID aus from/to
+      # Achtung: lange Zahl wird sonst als Zahl gelesen → überall mit | string vergleichen
+      gid: "{{ ((roh.get('from') or '') | string ~ ' ' ~ (roh.get('to') or '') | string) | regex_findall('120363[0-9]{6,}') | reject('eq', '120363429657322833') | first | default('') }}"
+      key: !secret textmebot_apikey
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
       befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm', 'scharf', 'alarm an', 'alarm scharf', 'unscharf', 'alarm unscharf', 'status', 'alarm status', 'alarm', 'besuch', 'besuch h', 'besuch std', 'besuch stunden', 'besuch min']
     conditions:
       # nur Familie, nur Text
-      - "{{ (wer != '' or gruppe) and roh.get('type', 'text') == 'text' }}"
+      - "{{ (wer != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
     actions:
       - action: logbook.log
         data:
           name: "WhatsApp-Eingang"
           message: "Nachricht von {{ name or 'Gruppe' }}{{ ' (Gruppe)' if gruppe else '' }}{{ ' – erkannt: ' ~ wort if wort in befehle else '' }}"
       - choose:
+          # 20.12.: Gruppe "Family" – Alfred liest mit und antwortet wie ein Butler (bei Anrede, im Gespräch oder wenn passend), sonst schweigt er; KEIN Hauszugriff
+          - conditions: "{{ (gid | string) != '' and not gruppe }}"
+            sequence:
+              # Gruppe einmalig anlernen: erste Nachricht mit "Alfred" aus einer unbekannten Gruppe
+              - if: "{{ states('input_text.wa_family_gruppe') in ['', 'unknown', 'unavailable'] and 'alfred' in text }}"
+                then:
+                  - action: input_text.set_value
+                    target: { entity_id: input_text.wa_family_gruppe }
+                    data: { value: "{{ gid }}" }
+                  - action: persistent_notification.create
+                    data: { title: "WhatsApp", message: "Gruppe „Family“ angelernt (ID {{ gid }}). Alfred antwortet dort, wenn man ihn anspricht." }
+              - variables:
+                  absender: "{{ (roh.get('from_name') or 'jemand') | string }}"
+                  konv: "{{ states('input_text.wa_alfred_konv_family') }}"
+                  dlg: "{{ states('input_text.wa_family_dialog').split('|') }}"
+                  im_dialog: "{{ dlg | count == 2 and dlg[0] == absender and (now().timestamp() - (dlg[1] | float(0))) < 300 }}"
+                  angesprochen: "{{ 'alfred' in text }}"
+              - condition: template
+                value_template: "{{ (gid | string) == (states('input_text.wa_family_gruppe') | string) }}"
+              - action: conversation.process
+                response_variable: antwort
+                data:
+                  agent_id: conversation.alfred_familie
+                  language: de
+                  text: >-
+                    [WhatsApp-Gruppe Family, von {{ absender }}]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
+                  conversation_id: "{{ konv if konv not in ['', 'unknown', 'unavailable'] else 'wa_family_' ~ (now().timestamp() | int) }}"
+              - action: input_text.set_value
+                target: { entity_id: input_text.wa_alfred_konv_family }
+                data: { value: "{{ antwort.conversation_id | default('') }}" }
+              - variables:
+                  antworttext: "{{ antwort.response.speech.plain.speech | default('') | regex_replace('^\\s*\\[?Alfred\\]?:\\s*', '') | trim }}"
+              - condition: template
+                value_template: "{{ antworttext != '' and 'SCHWEIGEN' not in antworttext }}"
+              - action: input_text.set_value
+                target: { entity_id: input_text.wa_family_dialog }
+                data: { value: "{{ absender[:90] }}|{{ now().timestamp() | int }}" }
+              - action: rest_command.whatsapp_an
+                data:
+                  empfaenger: "{{ gid }}@g.us"
+                  key: "{{ key }}"
+                  text: "{{ antworttext }}"
           # Müll erledigt
           - conditions: "{{ wort in ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen'] }}"
             sequence:

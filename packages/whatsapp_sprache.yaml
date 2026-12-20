@@ -33,3 +33,21 @@ script:
                 text: "🔊 Sprachnachricht"
                 bild: "{{ audio_url }}"
             - delay: 6
+
+  # 20.12.: Text als Alfred in die Gruppe "Family" (erweiterte Familie) schicken – ohne "Home:"-Vorsatz
+  whatsapp_family_senden:
+    alias: "WhatsApp an Gruppe Family (als Alfred)"
+    icon: mdi:account-group
+    mode: queued
+    fields:
+      text: { name: Text, required: true, selector: { text: { multiline: true } } }
+    variables:
+      key: !secret textmebot_apikey
+    sequence:
+      - condition: template
+        value_template: "{{ states('input_text.wa_family_gruppe') not in ['', 'unknown', 'unavailable'] }}"
+      - action: rest_command.whatsapp_an
+        data:
+          empfaenger: "{{ states('input_text.wa_family_gruppe') }}@g.us"
+          key: "{{ key }}"
+          text: "{{ text }}"
