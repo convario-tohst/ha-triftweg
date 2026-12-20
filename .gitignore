@@ -40,3 +40,6 @@ protokoll/
 !.storage/core.category_registry
 !.storage/input_boolean
 !.storage/local_todo.*
+
+# Startwort-Aufnahmen (Sprachaufnahmen der Familie)
+aufnahmen_startwort/

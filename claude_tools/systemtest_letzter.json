@@ -1,31 +1,59 @@
 [
 {
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "binary_sensor.sauger_unterwegs",
+"s": "fehler",
+"i": "fehlt"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "„Anwesenheit: Rückkehr erkannt“: Entitäten vorhanden",
+"s": "fehler",
+"i": "binary_sensor.sauger_unterwegs, event.mobil_bewegung"
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Anwesenheit: 1 h keine Bewegung → Abwesend“: Entitäten vorhanden",
+"s": "fehler",
+"i": "binary_sensor.sauger_unterwegs"
+},
+{
 "p": 2,
 "k": "System",
-"t": "45 Vorlagen-Sensoren liefern Werte",
+"t": "19 wichtige Dienste vorhanden",
 "s": "fehler",
-"i": "['sensor.feuchte_eg', 'sensor.feuchte_innen', 'sensor.feuchte_og']"
+"i": "['script.sauger_raeume']"
+},
+{
+"p": 3,
+"k": "Komfort",
+"t": "vacuum.roborock_s7_triftweg",
+"s": "fehler",
+"i": "fehlt"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 867 h"
+"i": "letzte Auslösung vor 875 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 91 h"
+"i": "letzte Auslösung vor 99 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Wohnzimmer: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 400 h"
+"i": "letzte Auslösung vor 408 h"
 },
 {
 "p": 1,
@@ -36,10 +64,94 @@
 },
 {
 "p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Malte aktuell",
+"s": "warnung",
+"i": "46.16, 6 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Ankleide aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Bad Yvonne aktuell",
+"s": "warnung",
+"i": "2.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Flur EG aktuell",
+"s": "warnung",
+"i": "2.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Flur OG aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Gästebad Wand aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit HWR aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Lara aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Malte aktuell",
+"s": "warnung",
+"i": "5.0, 8 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
+"s": "warnung",
+"i": "2.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Schlafzimmer aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Werkstatt aktuell",
+"s": "warnung",
+"i": "0.0, 8 h alt"
+},
+{
+"p": 2,
 "k": "System",
 "t": "Keine neuen Fehler im HA-Log (2 h)",
 "s": "warnung",
-"i": "homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data | pymammotion.client: get_stream_subscription for 4FGU1eEjWwWSPRmGYw59kkGMQD returned no data (response=Response(code=505"
+"i": "homeassistant.components.roborock.coordinator: Error fetching roborock data: Failed to update data"
 },
 {
 "p": 3,
@@ -54,6 +166,13 @@
 "t": "Keine nicht erreichbaren Geräte für Sprache freigegeben",
 "s": "warnung",
 "i": "['binary_sensor.browser_mod_3e0dce36_bbb3f0cb', 'binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.browser_mod_eb83467f_09ef7959', 'binary_sensor.waschtrockner_door', 'light.browser_mod_3e0dce36_bbb3f0cb_scree"
+},
+{
+"p": 2,
+"k": "Anwesenheit",
+"t": "Handy Yvonne Ohst meldet sich",
+"s": "info",
+"i": "seit 3.8 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -164,13 +283,6 @@
 "p": 3,
 "k": "Ausgeschaltete Automationen",
 "t": "„Präsenz Schlafzimmer“ ist ausgeschaltet",
-"s": "info",
-"i": ""
-},
-{
-"p": 3,
-"k": "Ausgeschaltete Automationen",
-"t": "„Staubsauger Triftweg: saugen, wenn alle weg“ ist ausgeschaltet",
 "s": "info",
 "i": ""
 },
@@ -422,13 +534,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Flur OG hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder OG Lara Decke hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
@@ -458,6 +563,13 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Bad Yvonne meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Flur OG meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -590,13 +702,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Sauger unterwegs",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "„Ankleide Tobias: Licht nach Präsenz“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -612,13 +717,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Ankleide Tobias: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Anwesenheit: Rückkehr erkannt“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -932,13 +1030,6 @@
 },
 {
 "p": 2,
-"k": "Anwesenheit",
-"t": "Handy Yvonne Ohst meldet sich",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
 "k": "Automationen",
 "t": "„Alarm: Alarmzeit abgelaufen – wieder scharf“: Entitäten vorhanden",
 "s": "ok",
@@ -948,6 +1039,34 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alarm: Alarmzeit abgelaufen – wieder scharf“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: beim Scharfschalten Kameras prüfen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: beim Scharfschalten Kameras prüfen“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Besuchsmodus abgelaufen – wieder scharf“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Besuchsmodus abgelaufen – wieder scharf“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -982,6 +1101,20 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„Alarm: Kamera offline bei scharfer Anlage“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Kamera offline bei scharfer Anlage“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„Alarm: mit Urlaubsmodus scharf / unscharf“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -990,6 +1123,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alarm: mit Urlaubsmodus scharf / unscharf“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Ring-Akku schwach“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Ring-Akku schwach“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -1032,13 +1179,6 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alles an: einschalten / vorherigen Zustand wiederherstellen“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„Anwesenheit: 1 h keine Bewegung → Abwesend“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -2214,48 +2354,6 @@
 {
 "p": 2,
 "k": "Automationen",
-"t": "„Staubsauger: Fehler melden“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„Staubsauger: Fehler melden“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„Staubsauger Triftweg: bei Rückkehr zur Station“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„Staubsauger Triftweg: bei Rückkehr zur Station“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„Staubsauger: Wartung fällig (montags)“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„Staubsauger: Wartung fällig (montags)“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
 "t": "„System: Backup überfällig“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -2949,13 +3047,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Feuchte Malte aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Feuchte Sauna Aufenthaltsraum aktuell",
 "s": "ok",
 "i": ""
@@ -2977,13 +3068,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Ankleide aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Außen aktuell",
 "s": "ok",
 "i": ""
@@ -2991,77 +3075,7 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Bad Yvonne aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Flur EG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Flur OG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Gästebad Wand aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit HWR aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Lara aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Malte aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Schlafzimmer aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3334,7 +3348,28 @@
 {
 "p": 2,
 "k": "Skripte",
+"t": "Skript „Alarm: Besuchsmodus (pausieren)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alarm: scharf schalten (abwesend)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
 "t": "Skript „Alarm: Sirene auslösen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alarm: Status senden“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -3698,13 +3733,6 @@
 {
 "p": 2,
 "k": "Skripte",
-"t": "Skript „Staubsauger: bestimmte Räume saugen“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Skripte",
 "t": "Skript „System: Meldung an Tobias“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -3747,7 +3775,7 @@
 {
 "p": 2,
 "k": "System",
-"t": "19 wichtige Dienste vorhanden",
+"t": "44 Vorlagen-Sensoren liefern Werte",
 "s": "ok",
 "i": ""
 },
@@ -4167,13 +4195,6 @@
 {
 "p": 3,
 "k": "Integrationen",
-"t": "roborock: t.ohst@convario.de",
-"s": "ok",
-"i": ""
-},
-{
-"p": 3,
-"k": "Integrationen",
 "t": "unifi: Default",
 "s": "ok",
 "i": ""
@@ -4238,13 +4259,6 @@
 "p": 3,
 "k": "Komfort",
 "t": "Sprache Zustand",
-"s": "ok",
-"i": ""
-},
-{
-"p": 3,
-"k": "Komfort",
-"t": "Roborock S7 Triftweg",
 "s": "ok",
 "i": ""
 },

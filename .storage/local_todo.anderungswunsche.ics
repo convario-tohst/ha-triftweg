@@ -1184,6 +1184,26 @@ STATUS:NEEDS-ACTION
 SUMMARY:Erkennungswort 'Carbonlicht' wurde nicht verstanden – gemeint war 
  Carport Licht. Spracherkennung hat Nutzer nicht verstanden\, nervig.
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261220T085855Z
+UID:95edd5f4-fc53-11f1-8b6c-d83addc0128c
+CREATED:20261220T085855Z
+DTSTART;TZID=Europe/Berlin:20261220T095855
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Sprachbox Wohnzimmer (NABU) dauerhaft auf 90 Prozent 
+ Standardlautstärke einstellen
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261220T085920Z
+UID:a4cdecc6-fc53-11f1-8b6c-d83addc0128c
+CREATED:20261220T085920Z
+DTSTART;TZID=Europe/Berlin:20261220T095920
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Wenn die Sprachbox im Wohnzimmer spricht\, Musik im Wohnzimmer 
+ sanft (Fade) leiser regeln und danach wieder hochfahren
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

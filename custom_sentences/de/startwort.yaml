@@ -1,0 +1,22 @@
+# Startwort-Aufnahme (packages/startwort_aufnahme.yaml)
+language: de
+intents:
+  StartwortAufnahmeStart:
+    data:
+      - sentences:
+          - "(beginn|beginne|start|starte) [die] [aufnahme] [für|von] {person} [hey] {wort}"
+          - "aufnahme [für|von] {person} [hey] {wort}"
+  StartwortAufnahmeStopp:
+    data:
+      - sentences:
+          - "aufnahme (stopp|stop|beenden|ende|abbrechen)"
+          - "(stopp|stop|beende|ende) [die] aufnahme"
+  StartwortAufnahmeTake:
+    data:
+      - sentences:
+          - "(hey|he|hei|hi) (ludwig|alfred|alfried)"
+lists:
+  person:
+    values: [tobias, yvonne, malte, lara]
+  wort:
+    values: [ludwig, alfred]

@@ -1541,692 +1541,620 @@
           ]
         },
         {
-          "title": "Alarm",
-          "path": "alarm",
-          "icon": "mdi:shield-home",
           "type": "sections",
+          "path": "raeume",
+          "title": "Räume",
+          "icon": "mdi:floor-plan",
           "max_columns": 3,
+          "badges": [
+            {
+              "type": "entity",
+              "entity": "conversation.home_assistant",
+              "name": "Sprechen",
+              "icon": "mdi:microphone",
+              "show_name": true,
+              "show_state": false,
+              "show_icon": true,
+              "color": "blue",
+              "tap_action": {
+                "action": "assist",
+                "start_listening": true
+              }
+            },
+            {
+              "type": "entity",
+              "entity": "sensor.vallox_luftergeschwindigkeit",
+              "name": "Lüftung",
+              "icon": "mdi:fan",
+              "show_name": true,
+              "show_state": true,
+              "show_icon": true,
+              "color": "cyan"
+            },
+            {
+              "type": "entity",
+              "entity": "sensor.feuchte_eg",
+              "name": "Feuchte EG",
+              "icon": "mdi:water-percent",
+              "show_name": true,
+              "show_state": true,
+              "show_icon": true,
+              "color": "blue"
+            },
+            {
+              "type": "entity",
+              "entity": "sensor.feuchte_og",
+              "name": "Feuchte OG",
+              "icon": "mdi:water-percent",
+              "show_name": true,
+              "show_state": true,
+              "show_icon": true,
+              "color": "blue"
+            }
+          ],
           "sections": [
             {
               "type": "grid",
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "Alarmanlage",
-                  "icon": "mdi:shield-home"
+                  "heading": "Erdgeschoss",
+                  "icon": "mdi:home-floor-0",
+                  "badges": [
+                    {
+                      "type": "entity",
+                      "entity": "light.ankleide_yvonne_decke",
+                      "show_state": true,
+                      "state_content": "name",
+                      "name": "Alle aus",
+                      "icon": "mdi:lightbulb-group-off",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "light.turn_off",
+                        "target": {
+                          "entity_id": [
+                            "light.ankleide_yvonne_decke",
+                            "light.ankleide_yvonne_wand",
+                            "light.bad_yvonne",
+                            "light.dimmer_kuche_decke_2",
+                            "light.dimmer_wand_sofa",
+                            "light.dimmer_wohnzimmer_esstisch",
+                            "light.dimmer_yvonne_bad",
+                            "light.eg_gastebad_spiegel",
+                            "light.gastebad_decke",
+                            "light.licht_eg_flur_decke",
+                            "light.licht_malte",
+                            "light.licht_sauna_decke",
+                            "light.wled_2",
+                            "light.wled_kuche"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 },
                 {
-                  "type": "tile",
-                  "entity": "alarm_control_panel.alarmanlage",
-                  "name": "Alarmanlage",
-                  "features": [
-                    {
-                      "type": "alarm-modes",
-                      "modes": [
-                        "armed_away",
-                        "armed_vacation",
-                        "disarmed"
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Wohnen & Küche",
+                  "secondary": "{% set l = [\"light.dimmer_kuche_decke_2\", \"light.dimmer_wand_sofa\", \"light.dimmer_wohnzimmer_esstisch\", \"light.wled_kuche\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_wohnzimmer') %}{% set f = states('sensor.feuchte_wohnzimmer') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:sofa",
+                  "icon_color": "{{ 'amber' if [\"light.dimmer_kuche_decke_2\", \"light.dimmer_wand_sofa\", \"light.dimmer_wohnzimmer_esstisch\", \"light.wled_kuche\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-wohnen"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.dimmer_kuche_decke_2",
+                        "light.dimmer_wand_sofa",
+                        "light.dimmer_wohnzimmer_esstisch",
+                        "light.wled_kuche"
                       ]
                     }
-                  ],
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": 2
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_text.alarm_ausloeser",
-                  "name": "Letzter Auslöser",
-                  "icon": "mdi:motion-sensor",
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": 1
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.alarm_sirene",
-                  "name": "Sirene auslösen",
-                  "icon": "mdi:alarm-light",
-                  "hide_state": true,
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.alarm_sirene",
-                    "data": {
-                      "von": "Dashboard"
-                    },
-                    "confirmation": {
-                      "text": "Sirene und Durchsage jetzt auslösen?"
-                    }
                   },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenz_wohnbereich', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Flur EG",
+                  "secondary": "{% set l = [\"light.licht_eg_flur_decke\", \"light.wled_2\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_flur_eg') %}{% set f = states('sensor.feuchte_flur_eg') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:door-open",
+                  "icon_color": "{{ 'amber' if [\"light.licht_eg_flur_decke\", \"light.wled_2\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
                   "grid_options": {
                     "columns": 6,
                     "rows": 1
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.alarm_beenden",
-                  "name": "Alarm aus",
-                  "icon": "mdi:shield-off",
-                  "hide_state": true,
+                  },
                   "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-flur-eg"
+                  },
+                  "hold_action": {
                     "action": "perform-action",
-                    "perform_action": "script.alarm_beenden",
-                    "data": {
-                      "von": "Dashboard"
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.licht_eg_flur_decke",
+                        "light.wled_2"
+                      ]
                     }
                   },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_eg_flur_decke', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Bad Yvonne",
+                  "secondary": "{% set l = [\"light.bad_yvonne\", \"light.dimmer_yvonne_bad\", \"light.licht_malte\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_bad_yvonne') %}{% set f = states('sensor.feuchte_bad_yvonne') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:shower-head",
+                  "icon_color": "{{ 'amber' if [\"light.bad_yvonne\", \"light.dimmer_yvonne_bad\", \"light.licht_malte\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
                   "grid_options": {
                     "columns": 6,
                     "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-bad-yvonne"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.bad_yvonne",
+                        "light.dimmer_yvonne_bad",
+                        "light.licht_malte"
+                      ]
+                    }
                   }
                 },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Gästebad",
+                  "secondary": "{% set l = [\"light.eg_gastebad_spiegel\", \"light.gastebad_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_gastebad') %}{% set f = states('sensor.feuchte_gastebad') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:toilet",
+                  "icon_color": "{{ 'amber' if [\"light.eg_gastebad_spiegel\", \"light.gastebad_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-gaestebad"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.eg_gastebad_spiegel",
+                        "light.gastebad_decke"
+                      ]
+                    }
+                  },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenz_gastebad', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Ankleide Yvonne",
+                  "secondary": "{% set l = [\"light.ankleide_yvonne_decke\", \"light.ankleide_yvonne_wand\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_ankleide') %}{% set f = states('sensor.feuchte_ankleide') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:hanger",
+                  "icon_color": "{{ 'amber' if [\"light.ankleide_yvonne_decke\", \"light.ankleide_yvonne_wand\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-ankleide-yvonne"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.ankleide_yvonne_decke",
+                        "light.ankleide_yvonne_wand"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "HWR",
+                  "secondary": "{% set l = [\"light.licht_sauna_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_hwr') %}{% set f = states('sensor.feuchte_hwr') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:washing-machine",
+                  "icon_color": "{{ 'amber' if [\"light.licht_sauna_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-hwr"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.licht_sauna_decke"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Obergeschoss",
+                  "icon": "mdi:home-floor-1",
+                  "badges": [
+                    {
+                      "type": "entity",
+                      "entity": "light.dimmer_ankleidezimmer_tobi",
+                      "show_state": true,
+                      "state_content": "name",
+                      "name": "Alle aus",
+                      "icon": "mdi:lightbulb-group-off",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "light.turn_off",
+                        "target": {
+                          "entity_id": [
+                            "light.dimmer_ankleidezimmer_tobi",
+                            "light.dimmer_flur_og",
+                            "light.licht_lara_decke",
+                            "light.licht_malte_decke",
+                            "light.licht_malte_stripe_2",
+                            "light.licht_schlafzimmer",
+                            "light.nachtlicht_flur_malte",
+                            "light.og_bad_tobias_decke",
+                            "light.schlafzimmer_decke",
+                            "light.wled"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Flur OG",
+                  "secondary": "{% set l = [\"light.dimmer_flur_og\", \"light.nachtlicht_flur_malte\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_og') %}{% set f = states('sensor.feuchte_flur_og') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:stairs",
+                  "icon_color": "{{ 'amber' if [\"light.dimmer_flur_og\", \"light.nachtlicht_flur_malte\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-flur-og"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.dimmer_flur_og",
+                        "light.nachtlicht_flur_malte"
+                      ]
+                    }
+                  },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenz_flur_og', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Schlafzimmer",
+                  "secondary": "{% set l = [\"light.licht_schlafzimmer\", \"light.schlafzimmer_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_schlafzimmer') %}{% set f = states('sensor.feuchte_schlafzimmer') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:bed-king",
+                  "icon_color": "{{ 'amber' if [\"light.licht_schlafzimmer\", \"light.schlafzimmer_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-schlafzimmer"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.licht_schlafzimmer",
+                        "light.schlafzimmer_decke"
+                      ]
+                    }
+                  },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_og_schlafzimmer_decke', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Malte",
+                  "secondary": "{% set l = [\"light.licht_malte_decke\", \"light.licht_malte_stripe_2\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_malte') %}{% set f = states('sensor.feuchte_malte') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:account-child",
+                  "icon_color": "{{ 'amber' if [\"light.licht_malte_decke\", \"light.licht_malte_stripe_2\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-malte"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.licht_malte_decke",
+                        "light.licht_malte_stripe_2"
+                      ]
+                    }
+                  },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_og_malte_decke', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Lara",
+                  "secondary": "{% set l = [\"light.licht_lara_decke\", \"light.wled\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_lara') %}{% set f = states('sensor.feuchte_lara') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:account-child-outline",
+                  "icon_color": "{{ 'amber' if [\"light.licht_lara_decke\", \"light.wled\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-lara"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.licht_lara_decke",
+                        "light.wled"
+                      ]
+                    }
+                  },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_og_lara_decke', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Bad OG",
+                  "secondary": "{% set l = [\"light.og_bad_tobias_decke\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:shower",
+                  "icon_color": "{{ 'amber' if [\"light.og_bad_tobias_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-bad-og"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.og_bad_tobias_decke"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Ankleide Tobias",
+                  "secondary": "{% set l = [\"light.dimmer_ankleidezimmer_tobi\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:hanger",
+                  "icon_color": "{{ 'amber' if [\"light.dimmer_ankleidezimmer_tobi\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-ankleide-tobias"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.dimmer_ankleidezimmer_tobi"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Außen & Nebengebäude",
+                  "icon": "mdi:tree",
+                  "badges": [
+                    {
+                      "type": "entity",
+                      "entity": "light.aussenbeleuchtung_garten",
+                      "show_state": true,
+                      "state_content": "name",
+                      "name": "Alle aus",
+                      "icon": "mdi:lightbulb-group-off",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "light.turn_off",
+                        "target": {
+                          "entity_id": [
+                            "light.aussenbeleuchtung_garten",
+                            "light.dimmer_aussenbeleuchtung_giebel",
+                            "light.dimmer_aussenbeleuchtung_sauna",
+                            "light.einfahrt_licht",
+                            "light.licht_decke",
+                            "light.licht_sauna_wand",
+                            "light.sauna_decke",
+                            "light.werkstatt"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Garten & Einfahrt",
+                  "secondary": "{% set l = [\"light.aussenbeleuchtung_garten\", \"light.dimmer_aussenbeleuchtung_giebel\", \"light.dimmer_aussenbeleuchtung_sauna\", \"light.einfahrt_licht\", \"light.licht_decke\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:outdoor-lamp",
+                  "icon_color": "{{ 'amber' if [\"light.aussenbeleuchtung_garten\", \"light.dimmer_aussenbeleuchtung_giebel\", \"light.dimmer_aussenbeleuchtung_sauna\", \"light.einfahrt_licht\", \"light.licht_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-aussen"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.aussenbeleuchtung_garten",
+                        "light.dimmer_aussenbeleuchtung_giebel",
+                        "light.dimmer_aussenbeleuchtung_sauna",
+                        "light.einfahrt_licht",
+                        "light.licht_decke"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Sauna",
+                  "secondary": "{% set l = [\"light.licht_sauna_wand\", \"light.sauna_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_sauna_aufenthaltsraum') %}{% set f = states('sensor.feuchte_sauna_aufenthaltsraum') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:hot-tub",
+                  "icon_color": "{{ 'amber' if [\"light.licht_sauna_wand\", \"light.sauna_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-sauna"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.licht_sauna_wand",
+                        "light.sauna_decke"
+                      ]
+                    }
+                  },
+                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_sauna', 'on') else '' }}",
+                  "badge_color": "green"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Werkstatt",
+                  "secondary": "{% set l = [\"light.werkstatt\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
+                  "icon": "mdi:tools",
+                  "icon_color": "{{ 'amber' if [\"light.werkstatt\"] | select('is_state', 'on') | list | count else 'grey' }}",
+                  "fill_container": true,
+                  "multiline_secondary": false,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/raum-werkstatt"
+                  },
+                  "hold_action": {
+                    "action": "perform-action",
+                    "perform_action": "light.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.werkstatt"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Kameras",
+                  "secondary": "Ring & Einfahrt",
+                  "icon": "mdi:cctv",
+                  "icon_color": "blue",
+                  "fill_container": true,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "tap_action": {
+                    "action": "navigate",
+                    "navigation_path": "/lovelace/kamera"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
                 {
                   "type": "markdown",
-                  "content": "**Sprechen:** Kamerabild antippen → im Livebild auf das Mikrofon tippen. Funktioniert in der App oder im Browser über die Nabu-Casa-Adresse (https)."
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "column_span": 2,
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Kameras innen (live)",
-                  "icon": "mdi:cctv"
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.vordereingang_live_ansicht",
-                  "camera_image": "camera.vordereingang_live_ansicht",
-                  "camera_view": "live",
-                  "show_state": false,
-                  "name": "Vordereingang",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.wohnzimmer_live_ansicht",
-                  "camera_image": "camera.wohnzimmer_live_ansicht",
-                  "camera_view": "live",
-                  "show_state": false,
-                  "name": "Wohnzimmer",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.schlafzimmer_live_ansicht",
-                  "camera_image": "camera.schlafzimmer_live_ansicht",
-                  "camera_view": "live",
-                  "show_state": false,
-                  "name": "Schlafzimmer",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 12
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "column_span": 3,
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Protokoll – was hat wann ausgelöst (72 h)",
-                  "icon": "mdi:format-list-bulleted"
-                },
-                {
-                  "type": "logbook",
-                  "target": {
-                    "entity_id": [
-                      "alarm_control_panel.alarmanlage",
-                      "input_text.alarm_ausloeser",
-                      "input_boolean.alarm_sirene_aktiv",
-                      "event.front_door_klingeln",
-                      "event.vordereingang_bewegung",
-                      "event.schlafzimmer_bewegung",
-                      "event.wohnzimmer_bewegung",
-                      "event.flur_bewegung",
-                      "event.carport_hinten_bewegung",
-                      "event.wohnzimmer_bewegung",
-                      "event.vorraum_bewegung",
-                      "event.mulltonne_bewegung",
-                      "event.einfahrt_bewegung",
-                      "event.front_door_bewegung",
-                      "binary_sensor.prasenzmelder_eg_flur_decke",
-                      "binary_sensor.prasenz_wohnzimmer",
-                      "binary_sensor.prasenz_hwr",
-                      "binary_sensor.prasenz_gastebad",
-                      "binary_sensor.prasenz_bad_yvonne",
-                      "binary_sensor.prasenz_flur_og",
-                      "binary_sensor.prasenzmelder_og_schlafzimmer_decke",
-                      "binary_sensor.prasenzmelder_og_malte_decke",
-                      "binary_sensor.prasenzmelder_og_lara_decke",
-                      "binary_sensor.prasenz_ankleide_tobias",
-                      "binary_sensor.prasenzmelder_sauna",
-                      "siren.vordereingang_sirene",
-                      "siren.schlafzimmer_sirene",
-                      "siren.wohnzimmer_sirene",
-                      "siren.flur_sirene_2",
-                      "siren.carport_hinten_sirene",
-                      "siren.wohnzimmer_sirene",
-                      "siren.vorraum_sirene",
-                      "siren.mulltonne_sirene",
-                      "siren.einfahrt_sirene",
-                      "siren.flur_sirene"
-                    ]
-                  },
-                  "hours_to_show": 72,
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "column_span": 3,
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Kameras außen (Standbild, antippen = live + sprechen)",
-                  "icon": "mdi:cctv"
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.front_door_live_ansicht",
-                  "camera_image": "camera.front_door_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Front Door",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.carport_innen_live_ansicht",
-                  "camera_image": "camera.carport_innen_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Carport innen",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.flur_live_ansicht",
-                  "camera_image": "camera.flur_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Flur",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.carport_hinten_live_ansicht",
-                  "camera_image": "camera.carport_hinten_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Carport Hinten",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.vorraum_live_ansicht",
-                  "camera_image": "camera.vorraum_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Vorraum",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.mulltonne_live_ansicht",
-                  "camera_image": "camera.mulltonne_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Mülltonne",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "picture-entity",
-                  "entity": "camera.einfahrt_live_ansicht",
-                  "camera_image": "camera.einfahrt_live_ansicht",
-                  "camera_view": "auto",
-                  "show_state": false,
-                  "name": "Einfahrt",
-                  "tap_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Haushalt",
-          "path": "haushalt",
-          "icon": "mdi:home-heart",
-          "type": "sections",
-          "max_columns": 3,
-          "sections": [
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Listen",
-                  "icon": "mdi:format-list-checks"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Haus & Garten",
-                  "secondary": "{{ states('todo.haus_garten') }} offen",
-                  "icon": "mdi:hammer-wrench",
-                  "icon_color": "orange",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_haus', 'on') else 'mdi:chevron-down' }}",
-                  "badge_color": "grey",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_haus"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.dash_haus",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "todo-list",
-                    "entity": "todo.haus_garten",
-                    "hide_completed": true
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Einkaufsliste",
-                  "secondary": "{{ states('todo.einkaufsliste') }} offen",
-                  "icon": "mdi:cart",
-                  "icon_color": "green",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_einkauf', 'on') else 'mdi:chevron-down' }}",
-                  "badge_color": "grey",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_einkauf"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.dash_einkauf",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "vertical-stack",
-                    "cards": [
-                      {
-                        "type": "todo-list",
-                        "entity": "todo.einkaufsliste",
-                        "hide_completed": true
-                      },
-                      {
-                        "type": "todo-list",
-                        "entity": "todo.einkauf_vorschlage",
-                        "title": "Vorschläge – abhaken zum Hinzufügen",
-                        "hide_completed": true,
-                        "hide_create": true
-                      }
-                    ]
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Abfallkalender",
-                  "secondary": "{{ states('sensor.mull_nachste_abholung') }}",
-                  "icon": "mdi:calendar",
-                  "icon_color": "blue",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_kalender', 'on') else 'mdi:chevron-down' }}",
-                  "badge_color": "grey",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_kalender"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.dash_kalender",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "calendar",
-                    "entities": [
-                      "calendar.abfallkalender"
-                    ],
-                    "initial_view": "listWeek"
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Archiv",
-                  "secondary": "{{ states('todo.archiv_aufgaben') }} gelöschte Aufgaben – abhaken = wiederherstellen",
-                  "icon": "mdi:archive-arrow-up",
-                  "icon_color": "grey",
-                  "badge_color": "grey",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_archiv', 'on') else 'mdi:chevron-down' }}",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_archiv"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.dash_archiv",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "todo-list",
-                    "entity": "todo.archiv_aufgaben",
-                    "hide_create": true
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Änderungswünsche für Claude",
-                  "secondary": "{{ states('todo.anderungswunsche') }} offen – per Sprache: „Änderungswunsch: …“",
-                  "icon": "mdi:robot-happy-outline",
-                  "icon_color": "deep-purple",
-                  "badge_color": "grey",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_wuensche', 'on') else 'mdi:chevron-down' }}",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_wuensche"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.dash_wuensche",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "todo-list",
-                    "entity": "todo.anderungswunsche"
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Einfahrt",
-                  "icon": "mdi:cctv"
-                },
-                {
-                  "type": "tile",
-                  "entity": "light.einfahrt_licht",
-                  "name": "Licht Einfahrt",
-                  "features": [
-                    {
-                      "type": "toggle"
-                    }
-                  ],
-                  "features_position": "inline",
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Kamera",
-                  "secondary": "Einfahrt",
-                  "icon": "mdi:cctv",
-                  "icon_color": "red",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_einfahrt', 'on') else 'mdi:chevron-down' }}",
-                  "badge_color": "grey",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_einfahrt"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.dash_einfahrt",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "picture-entity",
-                    "entity": "camera.einfahrt",
-                    "show_name": false,
-                    "show_state": false,
-                    "camera_view": "auto",
-                    "fit_mode": "cover"
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Lüftung & Raumklima",
-                  "icon": "mdi:fan"
-                },
-                {
-                  "type": "tile",
-                  "entity": "fan.vallox",
-                  "name": "Lüftung",
-                  "vertical": false,
-                  "features_position": "inline",
-                  "features": [
-                    {
-                      "type": "fan-preset-modes",
-                      "style": "dropdown",
-                      "preset_modes": [
-                        "Home",
-                        "Away",
-                        "Boost",
-                        "Fireplace"
-                      ]
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "humidifier.entfeuchter_og",
-                      "state_not": "unavailable"
-                    }
-                  ],
-                  "card": {
-                    "type": "tile",
-                    "entity": "humidifier.entfeuchter_og",
-                    "name": "Entfeuchter OG",
-                    "color": "blue",
-                    "features": [
-                      {
-                        "type": "target-humidity"
-                      }
-                    ],
-                    "features_position": "inline"
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.schlafmodus_og",
-                  "name": "Schlafmodus OG",
-                  "icon": "mdi:sleep",
-                  "color": "indigo",
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_select.entfeuchter_nachtmodus",
-                  "name": "Entfeuchter nachts",
-                  "color": "indigo",
-                  "grid_options": {
-                    "columns": 6
-                  },
-                  "features": [
-                    {
-                      "type": "select-options"
-                    }
-                  ],
-                  "features_position": "inline"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Lüftung Details",
-                  "secondary": "{{ states('sensor.vallox_aktuelles_profil') }} · {{ states('sensor.vallox_luftergeschwindigkeit') }} % · {{ states('sensor.luftung_feuchte_modus') }} · EG {{ states('sensor.feuchte_eg') }} % · OG {{ states('sensor.feuchte_og') }} %",
-                  "icon": "mdi:fan",
-                  "icon_color": "cyan",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_lueftung', 'on') else 'mdi:chevron-down' }}",
-                  "badge_color": "grey",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_lueftung"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
+                  "text_only": true,
+                  "content": "Tippen = Raum öffnen · lange drücken = alle Lichter im Raum aus · 👤 = jemand im Raum"
                 }
               ]
             }
@@ -3710,609 +3638,216 @@
           ]
         },
         {
+          "title": "Haushalt",
+          "path": "haushalt",
+          "icon": "mdi:home-heart",
           "type": "sections",
-          "path": "raeume",
-          "title": "Räume",
-          "icon": "mdi:floor-plan",
           "max_columns": 3,
-          "badges": [
-            {
-              "type": "entity",
-              "entity": "conversation.home_assistant",
-              "name": "Sprechen",
-              "icon": "mdi:microphone",
-              "show_name": true,
-              "show_state": false,
-              "show_icon": true,
-              "color": "blue",
-              "tap_action": {
-                "action": "assist",
-                "start_listening": true
-              }
-            },
-            {
-              "type": "entity",
-              "entity": "sensor.vallox_luftergeschwindigkeit",
-              "name": "Lüftung",
-              "icon": "mdi:fan",
-              "show_name": true,
-              "show_state": true,
-              "show_icon": true,
-              "color": "cyan"
-            },
-            {
-              "type": "entity",
-              "entity": "sensor.feuchte_eg",
-              "name": "Feuchte EG",
-              "icon": "mdi:water-percent",
-              "show_name": true,
-              "show_state": true,
-              "show_icon": true,
-              "color": "blue"
-            },
-            {
-              "type": "entity",
-              "entity": "sensor.feuchte_og",
-              "name": "Feuchte OG",
-              "icon": "mdi:water-percent",
-              "show_name": true,
-              "show_state": true,
-              "show_icon": true,
-              "color": "blue"
-            }
-          ],
           "sections": [
             {
               "type": "grid",
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "Erdgeschoss",
-                  "icon": "mdi:home-floor-0",
-                  "badges": [
+                  "heading": "Listen",
+                  "icon": "mdi:format-list-checks"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Haus & Garten",
+                  "secondary": "{{ states('todo.haus_garten') }} offen",
+                  "icon": "mdi:hammer-wrench",
+                  "icon_color": "orange",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_haus', 'on') else 'mdi:chevron-down' }}",
+                  "badge_color": "grey",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_haus"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
                     {
-                      "type": "entity",
-                      "entity": "light.ankleide_yvonne_decke",
-                      "show_state": true,
-                      "state_content": "name",
-                      "name": "Alle aus",
-                      "icon": "mdi:lightbulb-group-off",
-                      "tap_action": {
-                        "action": "perform-action",
-                        "perform_action": "light.turn_off",
-                        "target": {
-                          "entity_id": [
-                            "light.ankleide_yvonne_decke",
-                            "light.ankleide_yvonne_wand",
-                            "light.bad_yvonne",
-                            "light.dimmer_kuche_decke_2",
-                            "light.dimmer_wand_sofa",
-                            "light.dimmer_wohnzimmer_esstisch",
-                            "light.dimmer_yvonne_bad",
-                            "light.eg_gastebad_spiegel",
-                            "light.gastebad_decke",
-                            "light.licht_eg_flur_decke",
-                            "light.licht_malte",
-                            "light.licht_sauna_decke",
-                            "light.wled_2",
-                            "light.wled_kuche"
-                          ]
-                        }
-                      }
+                      "condition": "state",
+                      "entity": "input_boolean.dash_haus",
+                      "state": "on"
                     }
-                  ]
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Wohnen & Küche",
-                  "secondary": "{% set l = [\"light.dimmer_kuche_decke_2\", \"light.dimmer_wand_sofa\", \"light.dimmer_wohnzimmer_esstisch\", \"light.wled_kuche\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_wohnzimmer') %}{% set f = states('sensor.feuchte_wohnzimmer') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:sofa",
-                  "icon_color": "{{ 'amber' if [\"light.dimmer_kuche_decke_2\", \"light.dimmer_wand_sofa\", \"light.dimmer_wohnzimmer_esstisch\", \"light.wled_kuche\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
+                  ],
+                  "card": {
+                    "type": "todo-list",
+                    "entity": "todo.haus_garten",
+                    "hide_completed": true
+                  },
                   "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-wohnen"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.dimmer_kuche_decke_2",
-                        "light.dimmer_wand_sofa",
-                        "light.dimmer_wohnzimmer_esstisch",
-                        "light.wled_kuche"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenz_wohnbereich', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Flur EG",
-                  "secondary": "{% set l = [\"light.licht_eg_flur_decke\", \"light.wled_2\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_flur_eg') %}{% set f = states('sensor.feuchte_flur_eg') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:door-open",
-                  "icon_color": "{{ 'amber' if [\"light.licht_eg_flur_decke\", \"light.wled_2\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-flur-eg"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.licht_eg_flur_decke",
-                        "light.wled_2"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_eg_flur_decke', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Bad Yvonne",
-                  "secondary": "{% set l = [\"light.bad_yvonne\", \"light.dimmer_yvonne_bad\", \"light.licht_malte\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_bad_yvonne') %}{% set f = states('sensor.feuchte_bad_yvonne') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:shower-head",
-                  "icon_color": "{{ 'amber' if [\"light.bad_yvonne\", \"light.dimmer_yvonne_bad\", \"light.licht_malte\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-bad-yvonne"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.bad_yvonne",
-                        "light.dimmer_yvonne_bad",
-                        "light.licht_malte"
-                      ]
-                    }
+                    "columns": "full"
                   }
                 },
                 {
                   "type": "custom:mushroom-template-card",
-                  "primary": "Gästebad",
-                  "secondary": "{% set l = [\"light.eg_gastebad_spiegel\", \"light.gastebad_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_gastebad') %}{% set f = states('sensor.feuchte_gastebad') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:toilet",
-                  "icon_color": "{{ 'amber' if [\"light.eg_gastebad_spiegel\", \"light.gastebad_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
+                  "primary": "Einkaufsliste",
+                  "secondary": "{{ states('todo.einkaufsliste') }} offen",
+                  "icon": "mdi:cart",
+                  "icon_color": "green",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_einkauf', 'on') else 'mdi:chevron-down' }}",
+                  "badge_color": "grey",
                   "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-gaestebad"
-                  },
-                  "hold_action": {
                     "action": "perform-action",
-                    "perform_action": "light.turn_off",
+                    "perform_action": "input_boolean.toggle",
                     "target": {
-                      "entity_id": [
-                        "light.eg_gastebad_spiegel",
-                        "light.gastebad_decke"
-                      ]
+                      "entity_id": "input_boolean.dash_einkauf"
                     }
                   },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenz_gastebad', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Ankleide Yvonne",
-                  "secondary": "{% set l = [\"light.ankleide_yvonne_decke\", \"light.ankleide_yvonne_wand\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_ankleide') %}{% set f = states('sensor.feuchte_ankleide') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:hanger",
-                  "icon_color": "{{ 'amber' if [\"light.ankleide_yvonne_decke\", \"light.ankleide_yvonne_wand\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
                   "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-ankleide-yvonne"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.ankleide_yvonne_decke",
-                        "light.ankleide_yvonne_wand"
-                      ]
-                    }
+                    "columns": "full"
                   }
                 },
                 {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "HWR",
-                  "secondary": "{% set l = [\"light.licht_sauna_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_hwr') %}{% set f = states('sensor.feuchte_hwr') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:washing-machine",
-                  "icon_color": "{{ 'amber' if [\"light.licht_sauna_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-hwr"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.licht_sauna_decke"
-                      ]
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Obergeschoss",
-                  "icon": "mdi:home-floor-1",
-                  "badges": [
+                  "type": "conditional",
+                  "conditions": [
                     {
-                      "type": "entity",
-                      "entity": "light.dimmer_ankleidezimmer_tobi",
-                      "show_state": true,
-                      "state_content": "name",
-                      "name": "Alle aus",
-                      "icon": "mdi:lightbulb-group-off",
-                      "tap_action": {
-                        "action": "perform-action",
-                        "perform_action": "light.turn_off",
-                        "target": {
-                          "entity_id": [
-                            "light.dimmer_ankleidezimmer_tobi",
-                            "light.dimmer_flur_og",
-                            "light.licht_lara_decke",
-                            "light.licht_malte_decke",
-                            "light.licht_malte_stripe_2",
-                            "light.licht_schlafzimmer",
-                            "light.nachtlicht_flur_malte",
-                            "light.og_bad_tobias_decke",
-                            "light.schlafzimmer_decke",
-                            "light.wled"
-                          ]
-                        }
+                      "condition": "state",
+                      "entity": "input_boolean.dash_einkauf",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "vertical-stack",
+                    "cards": [
+                      {
+                        "type": "todo-list",
+                        "entity": "todo.einkaufsliste",
+                        "hide_completed": true
+                      },
+                      {
+                        "type": "todo-list",
+                        "entity": "todo.einkauf_vorschlage",
+                        "title": "Vorschläge – abhaken zum Hinzufügen",
+                        "hide_completed": true,
+                        "hide_create": true
                       }
-                    }
-                  ]
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Flur OG",
-                  "secondary": "{% set l = [\"light.dimmer_flur_og\", \"light.nachtlicht_flur_malte\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_og') %}{% set f = states('sensor.feuchte_flur_og') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:stairs",
-                  "icon_color": "{{ 'amber' if [\"light.dimmer_flur_og\", \"light.nachtlicht_flur_malte\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
+                    ]
+                  },
                   "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-flur-og"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.dimmer_flur_og",
-                        "light.nachtlicht_flur_malte"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenz_flur_og', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Schlafzimmer",
-                  "secondary": "{% set l = [\"light.licht_schlafzimmer\", \"light.schlafzimmer_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_schlafzimmer') %}{% set f = states('sensor.feuchte_schlafzimmer') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:bed-king",
-                  "icon_color": "{{ 'amber' if [\"light.licht_schlafzimmer\", \"light.schlafzimmer_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-schlafzimmer"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.licht_schlafzimmer",
-                        "light.schlafzimmer_decke"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_og_schlafzimmer_decke', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Malte",
-                  "secondary": "{% set l = [\"light.licht_malte_decke\", \"light.licht_malte_stripe_2\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_malte') %}{% set f = states('sensor.feuchte_malte') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:account-child",
-                  "icon_color": "{{ 'amber' if [\"light.licht_malte_decke\", \"light.licht_malte_stripe_2\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-malte"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.licht_malte_decke",
-                        "light.licht_malte_stripe_2"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_og_malte_decke', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Lara",
-                  "secondary": "{% set l = [\"light.licht_lara_decke\", \"light.wled\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_lara') %}{% set f = states('sensor.feuchte_lara') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:account-child-outline",
-                  "icon_color": "{{ 'amber' if [\"light.licht_lara_decke\", \"light.wled\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-lara"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.licht_lara_decke",
-                        "light.wled"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_og_lara_decke', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Bad OG",
-                  "secondary": "{% set l = [\"light.og_bad_tobias_decke\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:shower",
-                  "icon_color": "{{ 'amber' if [\"light.og_bad_tobias_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-bad-og"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.og_bad_tobias_decke"
-                      ]
-                    }
+                    "columns": "full"
                   }
                 },
                 {
                   "type": "custom:mushroom-template-card",
-                  "primary": "Ankleide Tobias",
-                  "secondary": "{% set l = [\"light.dimmer_ankleidezimmer_tobi\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:hanger",
-                  "icon_color": "{{ 'amber' if [\"light.dimmer_ankleidezimmer_tobi\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-ankleide-tobias"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.dimmer_ankleidezimmer_tobi"
-                      ]
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Außen & Nebengebäude",
-                  "icon": "mdi:tree",
-                  "badges": [
-                    {
-                      "type": "entity",
-                      "entity": "light.aussenbeleuchtung_garten",
-                      "show_state": true,
-                      "state_content": "name",
-                      "name": "Alle aus",
-                      "icon": "mdi:lightbulb-group-off",
-                      "tap_action": {
-                        "action": "perform-action",
-                        "perform_action": "light.turn_off",
-                        "target": {
-                          "entity_id": [
-                            "light.aussenbeleuchtung_garten",
-                            "light.dimmer_aussenbeleuchtung_giebel",
-                            "light.dimmer_aussenbeleuchtung_sauna",
-                            "light.einfahrt_licht",
-                            "light.licht_decke",
-                            "light.licht_sauna_wand",
-                            "light.sauna_decke",
-                            "light.werkstatt"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Garten & Einfahrt",
-                  "secondary": "{% set l = [\"light.aussenbeleuchtung_garten\", \"light.dimmer_aussenbeleuchtung_giebel\", \"light.dimmer_aussenbeleuchtung_sauna\", \"light.einfahrt_licht\", \"light.licht_decke\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:outdoor-lamp",
-                  "icon_color": "{{ 'amber' if [\"light.aussenbeleuchtung_garten\", \"light.dimmer_aussenbeleuchtung_giebel\", \"light.dimmer_aussenbeleuchtung_sauna\", \"light.einfahrt_licht\", \"light.licht_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-aussen"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.aussenbeleuchtung_garten",
-                        "light.dimmer_aussenbeleuchtung_giebel",
-                        "light.dimmer_aussenbeleuchtung_sauna",
-                        "light.einfahrt_licht",
-                        "light.licht_decke"
-                      ]
-                    }
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Sauna",
-                  "secondary": "{% set l = [\"light.licht_sauna_wand\", \"light.sauna_decke\"] | select('is_state', 'on') | list | count %}{% set t = states('sensor.temperatur_sauna_aufenthaltsraum') %}{% set f = states('sensor.feuchte_sauna_aufenthaltsraum') %}{{ (t | float | round(1) | string ~ ' °C · ') if is_number(t) }}{{ (f | float | round(0) | int | string ~ ' % · ') if is_number(f) }}{# Licht #}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:hot-tub",
-                  "icon_color": "{{ 'amber' if [\"light.licht_sauna_wand\", \"light.sauna_decke\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-sauna"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.licht_sauna_wand",
-                        "light.sauna_decke"
-                      ]
-                    }
-                  },
-                  "badge_icon": "{{ 'mdi:account' if is_state('binary_sensor.prasenzmelder_sauna', 'on') else '' }}",
-                  "badge_color": "green"
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Werkstatt",
-                  "secondary": "{% set l = [\"light.werkstatt\"] | select('is_state', 'on') | list | count %}{% set t = none %}{{ (t | float | round(1) | string ~ ' °C') if t not in [none, 'unknown', 'unavailable'] else '' }}{{ ' · ' if t not in [none, 'unknown', 'unavailable'] else '' }}{{ l ~ (' Licht an' if l == 1 else ' Lichter an') if l else 'alles aus' }}",
-                  "icon": "mdi:tools",
-                  "icon_color": "{{ 'amber' if [\"light.werkstatt\"] | select('is_state', 'on') | list | count else 'grey' }}",
-                  "fill_container": true,
-                  "multiline_secondary": false,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/raum-werkstatt"
-                  },
-                  "hold_action": {
-                    "action": "perform-action",
-                    "perform_action": "light.turn_off",
-                    "target": {
-                      "entity_id": [
-                        "light.werkstatt"
-                      ]
-                    }
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Kameras",
-                  "secondary": "Ring & Einfahrt",
-                  "icon": "mdi:cctv",
+                  "primary": "Abfallkalender",
+                  "secondary": "{{ states('sensor.mull_nachste_abholung') }}",
+                  "icon": "mdi:calendar",
                   "icon_color": "blue",
-                  "fill_container": true,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_kalender', 'on') else 'mdi:chevron-down' }}",
+                  "badge_color": "grey",
                   "tap_action": {
-                    "action": "navigate",
-                    "navigation_path": "/lovelace/kamera"
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_kalender"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_kalender",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "calendar",
+                    "entities": [
+                      "calendar.abfallkalender"
+                    ],
+                    "initial_view": "listWeek"
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Archiv",
+                  "secondary": "{{ states('todo.archiv_aufgaben') }} gelöschte Aufgaben – abhaken = wiederherstellen",
+                  "icon": "mdi:archive-arrow-up",
+                  "icon_color": "grey",
+                  "badge_color": "grey",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_archiv', 'on') else 'mdi:chevron-down' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_archiv"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_archiv",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "todo-list",
+                    "entity": "todo.archiv_aufgaben",
+                    "hide_create": true
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Änderungswünsche für Claude",
+                  "secondary": "{{ states('todo.anderungswunsche') }} offen – per Sprache: „Änderungswunsch: …“",
+                  "icon": "mdi:robot-happy-outline",
+                  "icon_color": "deep-purple",
+                  "badge_color": "grey",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_wuensche', 'on') else 'mdi:chevron-down' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_wuensche"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_wuensche",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "todo-list",
+                    "entity": "todo.anderungswunsche"
+                  },
+                  "grid_options": {
+                    "columns": "full"
                   }
                 }
               ]
@@ -4320,10 +3855,539 @@
             {
               "type": "grid",
               "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Einfahrt",
+                  "icon": "mdi:cctv"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.einfahrt_licht",
+                  "name": "Licht Einfahrt",
+                  "features": [
+                    {
+                      "type": "toggle"
+                    }
+                  ],
+                  "features_position": "inline",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Kamera",
+                  "secondary": "Einfahrt",
+                  "icon": "mdi:cctv",
+                  "icon_color": "red",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_einfahrt', 'on') else 'mdi:chevron-down' }}",
+                  "badge_color": "grey",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_einfahrt"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_einfahrt",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "picture-entity",
+                    "entity": "camera.einfahrt",
+                    "show_name": false,
+                    "show_state": false,
+                    "camera_view": "auto",
+                    "fit_mode": "cover"
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Lüftung & Raumklima",
+                  "icon": "mdi:fan"
+                },
+                {
+                  "type": "tile",
+                  "entity": "fan.vallox",
+                  "name": "Lüftung",
+                  "vertical": false,
+                  "features_position": "inline",
+                  "features": [
+                    {
+                      "type": "fan-preset-modes",
+                      "style": "dropdown",
+                      "preset_modes": [
+                        "Home",
+                        "Away",
+                        "Boost",
+                        "Fireplace"
+                      ]
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "humidifier.entfeuchter_og",
+                      "state_not": "unavailable"
+                    }
+                  ],
+                  "card": {
+                    "type": "tile",
+                    "entity": "humidifier.entfeuchter_og",
+                    "name": "Entfeuchter OG",
+                    "color": "blue",
+                    "features": [
+                      {
+                        "type": "target-humidity"
+                      }
+                    ],
+                    "features_position": "inline"
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.schlafmodus_og",
+                  "name": "Schlafmodus OG",
+                  "icon": "mdi:sleep",
+                  "color": "indigo",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.entfeuchter_nachtmodus",
+                  "name": "Entfeuchter nachts",
+                  "color": "indigo",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "features": [
+                    {
+                      "type": "select-options"
+                    }
+                  ],
+                  "features_position": "inline"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Lüftung Details",
+                  "secondary": "{{ states('sensor.vallox_aktuelles_profil') }} · {{ states('sensor.vallox_luftergeschwindigkeit') }} % · {{ states('sensor.luftung_feuchte_modus') }} · EG {{ states('sensor.feuchte_eg') }} % · OG {{ states('sensor.feuchte_og') }} %",
+                  "icon": "mdi:fan",
+                  "icon_color": "cyan",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_lueftung', 'on') else 'mdi:chevron-down' }}",
+                  "badge_color": "grey",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_lueftung"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Startwort-Aufnahme",
+                  "icon": "mdi:record-rec"
+                },
                 {
                   "type": "markdown",
-                  "text_only": true,
-                  "content": "Tippen = Raum öffnen · lange drücken = alle Lichter im Raum aus · 👤 = jemand im Raum"
+                  "content": "Person und Startwort wählen, **Start** drücken. Der Voice PE sagt Nummer und Hinweis, danach einmal *Hey Ludwig* bzw. *Hey Alfred* sagen. Per Sprache: „Beginn Yvonne Alfred“, „Aufnahme stopp“."
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.aufnahme_person",
+                  "features": [
+                    {
+                      "type": "select-options"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.aufnahme_wort",
+                  "features": [
+                    {
+                      "type": "select-options"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.aufnahme_anzahl"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.aufnahme_laeuft",
+                  "name": "Läuft"
+                },
+                {
+                  "type": "button",
+                  "entity": "script.startwort_aufnahme",
+                  "name": "Start",
+                  "icon": "mdi:record-rec",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.turn_on",
+                    "target": {
+                      "entity_id": "script.startwort_aufnahme"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "entity": "script.startwort_aufnahme_stopp",
+                  "name": "Stopp",
+                  "icon": "mdi:stop-circle",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.startwort_aufnahme_stopp"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Alarm",
+          "path": "alarm",
+          "icon": "mdi:shield-home",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Alarmanlage",
+                  "icon": "mdi:shield-home"
+                },
+                {
+                  "type": "tile",
+                  "entity": "alarm_control_panel.alarmanlage",
+                  "name": "Alarmanlage",
+                  "features": [
+                    {
+                      "type": "alarm-modes",
+                      "modes": [
+                        "armed_away",
+                        "armed_vacation",
+                        "disarmed"
+                      ]
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_text.alarm_ausloeser",
+                  "name": "Letzter Auslöser",
+                  "icon": "mdi:motion-sensor",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.alarm_sirene",
+                  "name": "Sirene auslösen",
+                  "icon": "mdi:alarm-light",
+                  "hide_state": true,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.alarm_sirene",
+                    "data": {
+                      "von": "Dashboard"
+                    },
+                    "confirmation": {
+                      "text": "Sirene und Durchsage jetzt auslösen?"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.alarm_beenden",
+                  "name": "Alarm aus",
+                  "icon": "mdi:shield-off",
+                  "hide_state": true,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.alarm_beenden",
+                    "data": {
+                      "von": "Dashboard"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "content": "**Sprechen:** Kamerabild antippen → im Livebild auf das Mikrofon tippen. Funktioniert in der App oder im Browser über die Nabu-Casa-Adresse (https)."
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 2,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Kameras innen (live)",
+                  "icon": "mdi:cctv"
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.vordereingang_live_ansicht",
+                  "camera_image": "camera.vordereingang_live_ansicht",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "name": "Vordereingang",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.wohnzimmer_live_ansicht",
+                  "camera_image": "camera.wohnzimmer_live_ansicht",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "name": "Wohnzimmer",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 12
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.schlafzimmer_live_ansicht",
+                  "camera_image": "camera.schlafzimmer_live_ansicht",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "name": "Schlafzimmer",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 12
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Protokoll – was hat wann ausgelöst (72 h)",
+                  "icon": "mdi:format-list-bulleted"
+                },
+                {
+                  "type": "logbook",
+                  "target": {
+                    "entity_id": [
+                      "alarm_control_panel.alarmanlage",
+                      "input_text.alarm_ausloeser",
+                      "input_boolean.alarm_sirene_aktiv",
+                      "event.front_door_klingeln",
+                      "event.vordereingang_bewegung",
+                      "event.schlafzimmer_bewegung",
+                      "event.wohnzimmer_bewegung",
+                      "event.flur_bewegung",
+                      "event.carport_hinten_bewegung",
+                      "event.wohnzimmer_bewegung",
+                      "event.vorraum_bewegung",
+                      "event.mulltonne_bewegung",
+                      "event.einfahrt_bewegung",
+                      "event.front_door_bewegung",
+                      "binary_sensor.prasenzmelder_eg_flur_decke",
+                      "binary_sensor.prasenz_wohnzimmer",
+                      "binary_sensor.prasenz_hwr",
+                      "binary_sensor.prasenz_gastebad",
+                      "binary_sensor.prasenz_bad_yvonne",
+                      "binary_sensor.prasenz_flur_og",
+                      "binary_sensor.prasenzmelder_og_schlafzimmer_decke",
+                      "binary_sensor.prasenzmelder_og_malte_decke",
+                      "binary_sensor.prasenzmelder_og_lara_decke",
+                      "binary_sensor.prasenz_ankleide_tobias",
+                      "binary_sensor.prasenzmelder_sauna",
+                      "siren.vordereingang_sirene",
+                      "siren.schlafzimmer_sirene",
+                      "siren.wohnzimmer_sirene",
+                      "siren.flur_sirene_2",
+                      "siren.carport_hinten_sirene",
+                      "siren.wohnzimmer_sirene",
+                      "siren.vorraum_sirene",
+                      "siren.mulltonne_sirene",
+                      "siren.einfahrt_sirene",
+                      "siren.flur_sirene"
+                    ]
+                  },
+                  "hours_to_show": 72,
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 3,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Kameras außen (Standbild, antippen = live + sprechen)",
+                  "icon": "mdi:cctv"
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.front_door_live_ansicht",
+                  "camera_image": "camera.front_door_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Front Door",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.carport_innen_live_ansicht",
+                  "camera_image": "camera.carport_innen_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Carport innen",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.flur_live_ansicht",
+                  "camera_image": "camera.flur_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Flur",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.carport_hinten_live_ansicht",
+                  "camera_image": "camera.carport_hinten_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Carport Hinten",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.vorraum_live_ansicht",
+                  "camera_image": "camera.vorraum_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Vorraum",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.mulltonne_live_ansicht",
+                  "camera_image": "camera.mulltonne_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Mülltonne",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.einfahrt_live_ansicht",
+                  "camera_image": "camera.einfahrt_live_ansicht",
+                  "camera_view": "auto",
+                  "show_state": false,
+                  "name": "Einfahrt",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
                 }
               ]
             }

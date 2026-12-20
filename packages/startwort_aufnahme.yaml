@@ -1,0 +1,142 @@
+# Startwort-Aufnahmen über den Voice PE (20.12., Wunsch Tobias)
+# Zweck: echte Aufnahmen von "Hey Ludwig" / "Hey Alfred" über das Mikrofon des Voice PE (so wie er euch später hört),
+#        als Trainingsdaten für eigene Startwörter (microWakeWord, Training auf Google Colab).
+# Ablauf: Script startet, Voice PE sagt Nummer + Hinweis (z. B. "3 – etwas leiser"), hört zu, sagt "Gut", nächste Nummer.
+#         Alle 5 Aufnahmen: "Platz wechseln". Stoppen: Knopf, "Aufnahme stopp" sagen, oder Script stoppen.
+# Starten per Sprache: "Beginn Yvonne Alfred" / "Starte Aufnahme Malte Ludwig".
+# Audio: HA speichert jede Spracheingabe als WAV unter /config/aufnahmen_startwort/ (debug_recording_dir, nicht im Git).
+#        Zuordnung Person/Wort/Nummer über das Logbuch („Startwort-Aufnahme“).
+# Während der Aufnahme nutzt der Voice PE die Pipeline „Aufnahme“ (lokal, ohne Ludwig), danach wieder die vorherige.
+
+assist_pipeline:
+  debug_recording_dir: /config/aufnahmen_startwort
+
+input_boolean:
+  aufnahme_laeuft:
+    name: "Startwort-Aufnahme läuft"
+    icon: mdi:record-rec
+
+input_select:
+  aufnahme_person:
+    name: "Aufnahme: Person"
+    options: [Tobias, Yvonne, Malte, Lara]
+    icon: mdi:account-voice
+  aufnahme_wort:
+    name: "Aufnahme: Startwort"
+    options: [Ludwig, Alfred]
+    icon: mdi:microphone-message
+
+input_number:
+  aufnahme_anzahl:
+    name: "Aufnahme: Anzahl"
+    min: 5
+    max: 40
+    step: 5
+    initial: 25
+    mode: box
+    icon: mdi:counter
+
+input_text:
+  aufnahme_pipeline_vorher:
+    name: "Aufnahme: Pipeline vorher"
+    max: 64
+
+script:
+  startwort_aufnahme:
+    alias: "Startwort-Aufnahme starten"
+    icon: mdi:record-rec
+    mode: single
+    fields:
+      person: { name: Person, selector: { select: { options: [Tobias, Yvonne, Malte, Lara] } } }
+      wort: { name: Startwort, selector: { select: { options: [Ludwig, Alfred] } } }
+      anzahl: { name: Anzahl, default: 25, selector: { number: { min: 5, max: 40, step: 5 } } }
+    variables:
+      p: "{{ person if person is defined and person else states('input_select.aufnahme_person') }}"
+      w: "{{ wort if wort is defined and wort else states('input_select.aufnahme_wort') }}"
+      n: "{{ (anzahl if anzahl is defined and anzahl else states('input_number.aufnahme_anzahl')) | int(25) }}"
+      sat: assist_satellite.home_assistant_voice_0adb1a_assist_satellit
+      pipe: select.home_assistant_voice_0adb1a_assistent
+      hinweise: ["normal", "etwas leiser", "lauter", "schnell", "langsam", "wie nebenbei", "freundlich", "etwas genervt",
+                 "normal", "leise", "ganz normal", "deutlich", "laut", "nuschelnd", "fragend"]
+    sequence:
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.aufnahme_laeuft }
+      - action: input_text.set_value
+        target: { entity_id: input_text.aufnahme_pipeline_vorher }
+        data: { value: "{{ states(pipe) }}" }
+      - action: select.select_option
+        target: { entity_id: "{{ pipe }}" }
+        data: { option: "Aufnahme" }
+      - action: logbook.log
+        data: { name: "Startwort-Aufnahme", message: "Start {{ p }} – Hey {{ w }} ({{ n }}×)" }
+      - action: assist_satellite.announce
+        target: { entity_id: "{{ sat }}" }
+        data:
+          preannounce: false
+          message: >-
+            Aufnahme für {{ p }}: Hey {{ w }}, {{ n }} Mal. Ich sage jedes Mal eine Nummer und einen Hinweis.
+            Danach einmal Hey {{ w }} sagen. Stoppen mit: Aufnahme stopp.
+      - repeat:
+          count: "{{ n }}"
+          sequence:
+            - condition: state
+              entity_id: input_boolean.aufnahme_laeuft
+              state: "on"
+            - variables:
+                nr: "{{ repeat.index }}"
+                hinweis: "{{ hinweise[(repeat.index - 1) % (hinweise | count)] }}"
+                platz: "{{ repeat.index > 1 and (repeat.index - 1) % 5 == 0 }}"
+            - action: logbook.log
+              data: { name: "Startwort-Aufnahme", message: "{{ p }};{{ w }};{{ nr }};{{ hinweis }}" }
+            - action: assist_satellite.start_conversation
+              continue_on_error: true
+              target: { entity_id: "{{ sat }}" }
+              data:
+                preannounce: false
+                start_message: "{{ 'Bitte Platz wechseln. ' if platz else '' }}{{ nr }}, {{ hinweis }}."
+            - wait_template: "{{ is_state(sat, 'idle') }}"
+              timeout: "00:00:20"
+            - delay: 1
+      - action: select.select_option
+        continue_on_error: true
+        target: { entity_id: "{{ pipe }}" }
+        data:
+          option: "{{ states('input_text.aufnahme_pipeline_vorher') if states('input_text.aufnahme_pipeline_vorher') not in ['', 'unknown', 'Aufnahme'] else 'preferred' }}"
+      - action: assist_satellite.announce
+        continue_on_error: true
+        target: { entity_id: "{{ sat }}" }
+        data:
+          preannounce: false
+          message: "{{ 'Fertig' if is_state('input_boolean.aufnahme_laeuft', 'on') else 'Aufnahme gestoppt' }}. Danke, {{ p }}!"
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.aufnahme_laeuft }
+      - action: logbook.log
+        data: { name: "Startwort-Aufnahme", message: "Ende {{ p }} – Hey {{ w }}" }
+
+  startwort_aufnahme_stopp:
+    alias: "Startwort-Aufnahme stoppen"
+    icon: mdi:stop-circle
+    sequence:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.aufnahme_laeuft }
+
+intent_script:
+  StartwortAufnahmeStart:
+    action:
+      - action: script.turn_on
+        target: { entity_id: script.startwort_aufnahme }
+        data:
+          variables:
+            person: "{{ person | capitalize }}"
+            wort: "{{ wort | capitalize }}"
+    speech:
+      text: "Alles klar."
+  StartwortAufnahmeStopp:
+    action:
+      - action: input_boolean.turn_off
+        target: { entity_id: input_boolean.aufnahme_laeuft }
+    speech:
+      text: "Aufnahme wird gestoppt."
+  StartwortAufnahmeTake:
+    speech:
+      text: "Gut."
