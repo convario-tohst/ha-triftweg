@@ -15,6 +15,19 @@
 #          (Küchen-Stripe wieder rot/weiß wie Kinder-wach-Alarm – Wunsch Tobias).
 # 20.12. (v6): Gartenstrahler blinken mit; Erinnerung alle 2 min bis jemand reagiert („gesehen“/„sirene“/„aus“);
 #          Notfallkontakte (/config/notfallkontakte.yaml, nicht im Git) nach 5 min ohne Reaktion + Entwarnung danach.
+# 20.12. (v7): ANRUF über CallMeBot (Telegram, liest den Alarm vor) – sofort bei Alarm und nach 3 min erneut, solange
+#          niemand reagiert hat. Telegram-Empfänger in /config/notfallkontakte_telegram.yaml (nicht im Git).
+# 20.12. (v9): Präsenzmelder Sauna (außen) löst den Alarm nicht mehr aus (Paketboten).
+# 20.12. (v8): Kritische Push-Mitteilung über die HA-App (klingelt auch bei stummem Handy: Android über den
+#          Wecker-Kanal „alarm_stream“, iPhone als „kritischer Hinweis“) – bei Alarm und mit jeder Erinnerung.
+
+rest_command:
+  # 20.12.: Telegram-Sprachanruf über CallMeBot (Empfänger muss den Bot einmal freigegeben haben)
+  alarm_anruf:
+    url: >-
+      http://api.callmebot.com/start.php?user={{ empfaenger }}&text={{ text | urlencode }}&lang=de-DE-Standard-B&rpt=3
+    method: get
+    timeout: 60
 
 alarm_control_panel:
   - platform: manual
@@ -140,6 +153,64 @@ script:
             - delay: 6
       - action: logbook.log
         data: { name: "Alarmanlage", message: "Notfallkontakte benachrichtigt: {{ (kontakte | selectattr('nummer') | map(attribute='name') | list) | join(', ') or 'keine Nummern hinterlegt' }}" }
+
+  # 20.12.: Telegram-Anruf an die Familie (CallMeBot liest den Text vor)
+  alarm_anrufen:
+    alias: "Alarm: Anruf über Telegram"
+    icon: mdi:phone-alert
+    mode: queued
+    variables:
+      empfaenger: !include ../notfallkontakte_telegram.yaml
+    sequence:
+      - repeat:
+          for_each: "{{ empfaenger }}"
+          sequence:
+            - action: rest_command.alarm_anruf
+              continue_on_error: true
+              data:
+                empfaenger: "{{ repeat.item }}"
+                text: >-
+                  Achtung, Alarm am Triftweg! Ausgelöst durch {{ states('input_text.alarm_ausloeser') }}.
+                  Bitte in Whatsapp antworten: gesehen, Sirene oder aus.
+            - delay: 5
+
+  # 20.12.: Kritische Push-Mitteilung (klingelt auch im Lautlos-Modus)
+  alarm_push_kritisch:
+    alias: "Alarm: kritische Push-Mitteilung"
+    icon: mdi:cellphone-sound
+    mode: queued
+    fields:
+      text: { name: Text, required: true, selector: { text: } }
+    sequence:
+      - action: notify.mobile_app_t_ohst_2026_android
+        continue_on_error: true
+        data:
+          title: "🚨 ALARM Triftweg"
+          message: "{{ text }}"
+          data:
+            ttl: 0
+            priority: high
+            channel: alarm_stream
+            importance: high
+            tag: alarm_triftweg
+            actions:
+              - { action: ALARM_GESEHEN, title: "Gesehen" }
+              - { action: ALARM_SIRENE, title: "Sirene" }
+              - { action: ALARM_AUS, title: "Fehlalarm / aus" }
+      - action: notify.mobile_app_yvonneiphone2026
+        continue_on_error: true
+        data:
+          title: "🚨 ALARM Triftweg"
+          message: "{{ text }}"
+          data:
+            tag: alarm_triftweg
+            push:
+              sound: { name: default, critical: 1, volume: 1.0 }
+              interruption-level: critical
+            actions:
+              - { action: ALARM_GESEHEN, title: "Gesehen" }
+              - { action: ALARM_SIRENE, title: "Sirene" }
+              - { action: ALARM_AUS, title: "Fehlalarm / aus" }
 
   alarm_beenden:
     alias: "Alarm: beenden / unscharf"
@@ -348,7 +419,7 @@ automation:
           - binary_sensor.prasenzmelder_og_malte_decke
           - binary_sensor.prasenzmelder_og_lara_decke
           - binary_sensor.prasenz_ankleide_tobias
-          - binary_sensor.prasenzmelder_sauna
+          # binary_sensor.prasenzmelder_sauna – 20.12. entfernt: Sauna außen, dort legt die Post Pakete ab
         from: "off"
         to: "on"
       - trigger: state
@@ -406,6 +477,16 @@ automation:
             Licht ist an, Bilder folgen.
             Antworte „sirene“ für Sirene + Durchsage oder „aus“ bei Fehlalarm.
       - parallel:
+          # 20.12.: kritische Push sofort
+          - action: script.alarm_push_kritisch
+            data: { text: "Alarm: {{ states('input_text.alarm_ausloeser') }}. Gesehen, Sirene oder Fehlalarm?" }
+          # 20.12.: Anruf (Telegram) sofort und nach 3 min erneut, solange niemand reagiert hat
+          - sequence:
+              - action: script.alarm_anrufen
+              - delay: "00:03:00"
+              - condition: template
+                value_template: "{{ is_state('alarm_control_panel.alarmanlage', 'triggered') and is_state('input_boolean.alarm_quittiert', 'off') and is_state('input_boolean.alarm_sirene_aktiv', 'off') }}"
+              - action: script.alarm_anrufen
           # 20.12.: Erinnerung alle 2 min, bis jemand reagiert (max. 30 min)
           - repeat:
               count: 15
@@ -416,6 +497,8 @@ automation:
                 - action: script.whatsapp_senden
                   data:
                     text: "🚨 ALARM läuft weiter ({{ states('input_text.alarm_ausloeser') }})! Antworte „gesehen“, „sirene“ oder „aus“."
+                - action: script.alarm_push_kritisch
+                  data: { text: "Alarm läuft weiter: {{ states('input_text.alarm_ausloeser') }}" }
           # 20.12.: Notfallkontakte, wenn nach 5 min niemand reagiert hat
           - sequence:
               - delay: "00:05:00"
@@ -620,3 +703,37 @@ automation:
         data:
           name: "Alarmanlage"
           message: "Innenkameras: Aufzeichnung {{ 'an (scharf)' if scharf else 'aus (unscharf)' }}"
+
+  # 20.12.: Knöpfe der Push-Mitteilung
+  - id: alarm_push_knoepfe
+    alias: "Alarm: Knöpfe in der Push-Mitteilung"
+    mode: queued
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: { action: ALARM_GESEHEN }
+        id: gesehen
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: { action: ALARM_SIRENE }
+        id: sirene
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: { action: ALARM_AUS }
+        id: aus
+    actions:
+      - choose:
+          - conditions: "{{ trigger.id == 'gesehen' }}"
+            sequence:
+              - action: input_boolean.turn_on
+                target: { entity_id: input_boolean.alarm_quittiert }
+              - action: script.whatsapp_senden
+                data: { text: "👀 Alarm wurde in der App als gesehen markiert – keine Erinnerungen mehr." }
+          - conditions: "{{ trigger.id == 'sirene' and states('alarm_control_panel.alarmanlage') in ['triggered', 'pending'] }}"
+            sequence:
+              - action: script.alarm_sirene
+                data: { von: "App" }
+          - conditions: "{{ trigger.id == 'aus' }}"
+            sequence:
+              - action: script.alarm_beenden
+                data: { von: "App" }

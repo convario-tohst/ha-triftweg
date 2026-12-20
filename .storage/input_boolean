@@ -7,6 +7,21 @@
       {
         "id": "alarm_schalter",
         "name": "Alarm Schalter"
+      },
+      {
+        "id": "startseite_musik_aufgeklappt",
+        "name": "Startseite: Musik aufgeklappt",
+        "icon": "mdi:music"
+      },
+      {
+        "id": "startseite_zuhause_aufgeklappt",
+        "name": "Startseite: Zuhause aufgeklappt",
+        "icon": "mdi:home"
+      },
+      {
+        "id": "startseite_wetter_aufgeklappt",
+        "name": "Startseite: Wetter aufgeklappt",
+        "icon": "mdi:weather-partly-cloudy"
       }
     ]
   }

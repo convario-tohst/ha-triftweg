@@ -143,196 +143,197 @@
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "Schnell",
-                  "icon": "mdi:flash"
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.ich_gehe_ins_bett",
-                  "name": "Ich gehe ins Bett",
-                  "icon": "mdi:bed",
-                  "hide_state": true,
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.ich_gehe_ins_bett"
-                  },
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.alles_aus",
-                  "name": "Alles aus",
-                  "icon": "mdi:power",
-                  "hide_state": true,
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.alles_aus"
-                  },
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.haus_verlassen",
-                  "name": "Haus verlassen",
-                  "color": "red",
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "icon": "mdi:exit-run",
-                  "hide_state": true,
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.haus_verlassen",
-                    "confirmation": {
-                      "text": "Alle Lichter aus, Lüftung auf Abwesend, Musik/TV und Saunaofen aus?"
-                    }
-                  },
-                  "icon_tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.haus_verlassen",
-                    "confirmation": {
-                      "text": "Alle Lichter aus, Lüftung auf Abwesend, Musik/TV und Saunaofen aus?"
-                    }
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.wohnzimmer_melder_gesperrt",
-                  "name": "Melder Wohnz. sperren",
-                  "icon": "mdi:motion-sensor-off",
-                  "color": "red",
-                  "tap_action": {
-                    "action": "toggle"
-                  },
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "input_boolean.nachtlicht_heute_aus",
-                  "name": "Nachtlicht oben heute aus",
-                  "icon": "mdi:weather-night-partly-cloudy",
-                  "color": "indigo",
-                  "tap_action": {
-                    "action": "toggle"
-                  },
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "conditions": [
+                  "heading": "Musik",
+                  "icon": "mdi:music",
+                  "badges": [
                     {
-                      "condition": "state",
-                      "entity": "input_boolean.muell_alarm_aktiv",
-                      "state": "on"
-                    }
-                  ],
-                  "card": {
-                    "type": "custom:mushroom-template-card",
-                    "primary": "🗑️ {{ states('input_text.muell_alarm_tonne') }} – Tonne rausgestellt?",
-                    "secondary": "Tippen = erledigt (Stripe hört auf zu blinken)",
-                    "icon": "mdi:trash-can-outline",
-                    "icon_color": "red",
-                    "fill_container": true,
-                    "tap_action": {
-                      "action": "perform-action",
-                      "perform_action": "input_boolean.turn_on",
-                      "target": {
-                        "entity_id": "input_boolean.muell_erledigt"
+                      "type": "entity",
+                      "entity": "media_player.ma_wohnzimmer",
+                      "name": "Alle Listen",
+                      "icon": "mdi:playlist-music",
+                      "show_state": false,
+                      "show_name": true,
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.startseite_musik_aufgeklappt"
+                        }
+                      }
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "media_player.ma_wohnzimmer",
+                      "show_state": true,
+                      "show_icon": true,
+                      "show_name": false,
+                      "icon": "mdi:speaker",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.startseite_musik_aufgeklappt"
+                        }
                       }
                     }
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "conditions": [
-                    {
-                      "condition": "state",
-                      "entity": "binary_sensor.vallox_filter_fallig",
-                      "state": "on"
-                    }
                   ],
-                  "card": {
-                    "type": "tile",
-                    "entity": "sensor.vallox_filter_resttage",
-                    "name": "Vallox-Filter wechseln (Tage)",
-                    "icon": "mdi:air-filter",
-                    "color": "red",
-                    "grid_options": {
-                      "columns": "full"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "conditional",
-                  "grid_options": {
-                    "columns": 12
-                  },
-                  "conditions": [
-                    {
-                      "condition": "or",
-                      "conditions": [
-                        {
-                          "condition": "state",
-                          "entity": "binary_sensor.frost_heute_oder_morgen",
-                          "state": "on"
-                        },
-                        {
-                          "condition": "state",
-                          "entity": "binary_sensor.schnee_heute_oder_morgen",
-                          "state": "on"
-                        }
-                      ]
-                    }
-                  ],
-                  "card": {
-                    "type": "tile",
-                    "entity": "input_boolean.frost_stripe_aus",
-                    "name": "Frost-Leuchten Küche ausschalten",
-                    "icon": "mdi:snowflake-off",
-                    "color": "blue",
-                    "tap_action": {
-                      "action": "toggle"
-                    }
-                  }
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "entity": "timer.lueftung_kochen",
-                  "primary": "Kochen – Lüftung 100 %",
-                  "secondary": "{% if is_state('timer.lueftung_kochen','active') %}läuft bis {{ as_timestamp(state_attr('timer.lueftung_kochen','finishes_at')) | timestamp_custom('%H:%M') }} · tippen = aus{% else %}tippen = {{ states('input_number.lueftung_kochen_dauer') | int }} min Boost · halten = Dauer{% endif %}",
-                  "icon": "mdi:pot-steam",
-                  "icon_color": "{{ 'red' if is_state('timer.lueftung_kochen','active') else 'grey' }}",
                   "tap_action": {
                     "action": "perform-action",
-                    "perform_action": "script.lueftung_kochen_umschalten"
-                  },
-                  "hold_action": {
-                    "action": "more-info",
-                    "entity": "input_number.lueftung_kochen_dauer"
-                  },
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.startseite_musik_aufgeklappt"
+                    }
                   }
+                },
+                {
+                  "type": "markdown",
+                  "text_only": true,
+                  "content": "{% set t = states('input_text.musik_letzter_vorschlag') %}{% if t not in ['unknown', 'unavailable', ''] %}🎧 **{{ t }}**{% endif %}",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "heading",
+                  "heading": "Wohnzimmer & Küche",
+                  "icon": "mdi:sofa",
+                  "heading_style": "subtitle",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_musik_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-media-player-card",
+                  "entity": "media_player.ma_wohnzimmer",
+                  "name": "Wohnzimmer & Küche",
+                  "icon": "mdi:speaker",
+                  "use_media_info": true,
+                  "show_volume_level": true,
+                  "volume_controls": [
+                    "volume_buttons",
+                    "volume_set",
+                    "volume_mute"
+                  ],
+                  "media_controls": [
+                    "play_pause_stop",
+                    "previous",
+                    "next"
+                  ],
+                  "collapsible_controls": false,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_musik_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-media-player-card",
+                  "entity": "media_player.wohnzimmer",
+                  "name": "Wohnzimmer & Küche (direkt am Lautsprecher)",
+                  "icon": "mdi:speaker",
+                  "use_media_info": true,
+                  "show_volume_level": true,
+                  "volume_controls": [
+                    "volume_buttons",
+                    "volume_set",
+                    "volume_mute"
+                  ],
+                  "media_controls": [
+                    "play_pause_stop",
+                    "previous",
+                    "next"
+                  ],
+                  "collapsible_controls": false,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_musik_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "heading": "Schlafzimmer",
+                  "icon": "mdi:bed-king",
+                  "heading_style": "subtitle",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_musik_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-media-player-card",
+                  "entity": "media_player.ma_schlafzimmer",
+                  "name": "Schlafzimmer",
+                  "icon": "mdi:speaker",
+                  "use_media_info": true,
+                  "show_volume_level": true,
+                  "volume_controls": [
+                    "volume_buttons",
+                    "volume_set",
+                    "volume_mute"
+                  ],
+                  "media_controls": [
+                    "play_pause_stop",
+                    "previous",
+                    "next"
+                  ],
+                  "collapsible_controls": false,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_musik_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-media-player-card",
+                  "entity": "media_player.schlafzimmer",
+                  "name": "Schlafzimmer (direkt am Lautsprecher)",
+                  "icon": "mdi:speaker",
+                  "use_media_info": true,
+                  "show_volume_level": true,
+                  "volume_controls": [
+                    "volume_buttons",
+                    "volume_set",
+                    "volume_mute"
+                  ],
+                  "media_controls": [
+                    "play_pause_stop",
+                    "previous",
+                    "next"
+                  ],
+                  "collapsible_controls": false,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_musik_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 }
               ]
             },
@@ -444,19 +445,6 @@
                   ]
                 },
                 {
-                  "type": "heading",
-                  "heading": "Außen",
-                  "heading_style": "subtitle",
-                  "icon": "mdi:tree",
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.klima_details",
-                      "state": "on"
-                    }
-                  ]
-                },
-                {
                   "type": "tile",
                   "entity": "sensor.temperatur_aussen",
                   "name": "Temperatur",
@@ -467,76 +455,6 @@
                     "columns": 3,
                     "rows": 2
                   },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.klima_details",
-                      "state": "on"
-                    }
-                  ]
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.luftfeuchtigkeit_aussen",
-                  "name": "Feuchte",
-                  "icon": "mdi:water-percent",
-                  "color": "light-blue",
-                  "vertical": true,
-                  "grid_options": {
-                    "columns": 3,
-                    "rows": 2
-                  },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.klima_details",
-                      "state": "on"
-                    }
-                  ]
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.taupunkt_aussen",
-                  "name": "Taupunkt",
-                  "icon": "mdi:water-thermometer",
-                  "color": "cyan",
-                  "vertical": true,
-                  "grid_options": {
-                    "columns": 3,
-                    "rows": 2
-                  },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.klima_details",
-                      "state": "on"
-                    }
-                  ]
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.tiefstwert_aussen_48_h",
-                  "name": "Tiefst 48 h",
-                  "icon": "mdi:snowflake-thermometer",
-                  "color": "indigo",
-                  "vertical": true,
-                  "grid_options": {
-                    "columns": 3,
-                    "rows": 2
-                  },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.klima_details",
-                      "state": "on"
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Innen",
-                  "heading_style": "subtitle",
-                  "icon": "mdi:home",
                   "visibility": [
                     {
                       "condition": "state",
@@ -585,25 +503,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "sensor.taupunkt_innen",
-                  "name": "Taupunkt",
-                  "icon": "mdi:water-thermometer-outline",
-                  "color": "cyan",
-                  "vertical": true,
-                  "grid_options": {
-                    "columns": 3,
-                    "rows": 2
-                  },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "input_boolean.klima_details",
-                      "state": "on"
-                    }
-                  ]
-                },
-                {
-                  "type": "tile",
                   "entity": "sensor.vallox_luftergeschwindigkeit",
                   "name": "Lüftung",
                   "icon": "mdi:fan",
@@ -623,25 +522,6 @@
                       "state": "on"
                     }
                   ]
-                },
-                {
-                  "type": "custom:mushroom-template-card",
-                  "primary": "Heizung",
-                  "secondary": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{% set u = m | unique | list %}{{ (n.get(u[0], u[0]) if u | count == 1 else (m | map('replace','comfort','Komfort') | map('replace','standby','Standby') | map('replace','economy','Nacht') | map('replace','building_protection','Frostschutz') | list | unique | join(' / '))) ~ ' · ' if m }}Ø {{ (z | map('state_attr','current_temperature') | select('number') | list | average(0)) | round(1) }} °C · {{ z | select('is_state_attr','hvac_action','heating') | list | count }} heizen",
-                  "icon": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'mdi:radiator' if m | select('eq','comfort') | list | count == m | count else 'mdi:radiator-low' }}",
-                  "icon_color": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'deep-orange' if m | select('eq','comfort') | list | count == m | count else ('blue' if 'comfort' not in m else 'amber') }}",
-                  "badge_color": "grey",
-                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_heizung', 'on') else 'mdi:chevron-down' }}",
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "input_boolean.toggle",
-                    "target": {
-                      "entity_id": "input_boolean.dash_heizung"
-                    }
-                  },
-                  "grid_options": {
-                    "columns": "full"
-                  }
                 },
                 {
                   "type": "conditional",
@@ -987,237 +867,31 @@
               "cards": [
                 {
                   "type": "heading",
-                  "heading": "Musik",
-                  "icon": "mdi:music",
+                  "heading": "Zuhause",
+                  "icon": "mdi:home-heart",
+                  "heading_style": "title",
                   "badges": [
                     {
                       "type": "entity",
-                      "entity": "media_player.ma_wohnzimmer",
-                      "name": "Alle Listen",
-                      "icon": "mdi:playlist-music",
-                      "show_state": false,
-                      "show_name": true,
+                      "entity": "alarm_control_panel.alarmanlage",
+                      "show_state": true,
+                      "show_icon": true,
                       "tap_action": {
-                        "action": "navigate",
-                        "navigation_path": "/lovelace/musik"
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.startseite_zuhause_aufgeklappt"
+                        }
                       }
                     }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Wohnzimmer & Küche",
-                  "icon": "mdi:sofa",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:mushroom-media-player-card",
-                  "entity": "media_player.ma_wohnzimmer",
-                  "name": "Wohnzimmer & Küche",
-                  "icon": "mdi:speaker",
-                  "use_media_info": true,
-                  "show_volume_level": true,
-                  "volume_controls": [
-                    "volume_buttons",
-                    "volume_set",
-                    "volume_mute"
                   ],
-                  "media_controls": [
-                    "play_pause_stop",
-                    "previous",
-                    "next"
-                  ],
-                  "collapsible_controls": false,
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "visibility": [
-                    {
-                      "condition": "or",
-                      "conditions": [
-                        {
-                          "condition": "state",
-                          "entity": "media_player.ma_wohnzimmer",
-                          "state": "playing"
-                        },
-                        {
-                          "condition": "state",
-                          "entity": "media_player.wohnzimmer",
-                          "state_not": "playing"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "custom:mushroom-media-player-card",
-                  "entity": "media_player.wohnzimmer",
-                  "name": "Wohnzimmer & Küche (direkt am Lautsprecher)",
-                  "icon": "mdi:speaker",
-                  "use_media_info": true,
-                  "show_volume_level": true,
-                  "volume_controls": [
-                    "volume_buttons",
-                    "volume_set",
-                    "volume_mute"
-                  ],
-                  "media_controls": [
-                    "play_pause_stop",
-                    "previous",
-                    "next"
-                  ],
-                  "collapsible_controls": false,
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "media_player.wohnzimmer",
-                      "state": "playing"
-                    },
-                    {
-                      "condition": "state",
-                      "entity": "media_player.ma_wohnzimmer",
-                      "state_not": "playing"
-                    }
-                  ]
-                },
-                {
-                  "type": "heading",
-                  "heading": "Schlafzimmer",
-                  "icon": "mdi:bed-king",
-                  "heading_style": "subtitle"
-                },
-                {
-                  "type": "custom:mushroom-media-player-card",
-                  "entity": "media_player.ma_schlafzimmer",
-                  "name": "Schlafzimmer",
-                  "icon": "mdi:speaker",
-                  "use_media_info": true,
-                  "show_volume_level": true,
-                  "volume_controls": [
-                    "volume_buttons",
-                    "volume_set",
-                    "volume_mute"
-                  ],
-                  "media_controls": [
-                    "play_pause_stop",
-                    "previous",
-                    "next"
-                  ],
-                  "collapsible_controls": false,
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "visibility": [
-                    {
-                      "condition": "or",
-                      "conditions": [
-                        {
-                          "condition": "state",
-                          "entity": "media_player.ma_schlafzimmer",
-                          "state": "playing"
-                        },
-                        {
-                          "condition": "state",
-                          "entity": "media_player.schlafzimmer",
-                          "state_not": "playing"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "custom:mushroom-media-player-card",
-                  "entity": "media_player.schlafzimmer",
-                  "name": "Schlafzimmer (direkt am Lautsprecher)",
-                  "icon": "mdi:speaker",
-                  "use_media_info": true,
-                  "show_volume_level": true,
-                  "volume_controls": [
-                    "volume_buttons",
-                    "volume_set",
-                    "volume_mute"
-                  ],
-                  "media_controls": [
-                    "play_pause_stop",
-                    "previous",
-                    "next"
-                  ],
-                  "collapsible_controls": false,
-                  "grid_options": {
-                    "columns": "full"
-                  },
-                  "visibility": [
-                    {
-                      "condition": "state",
-                      "entity": "media_player.schlafzimmer",
-                      "state": "playing"
-                    },
-                    {
-                      "condition": "state",
-                      "entity": "media_player.ma_schlafzimmer",
-                      "state_not": "playing"
-                    }
-                  ]
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.musik_ueberrasch_mich",
-                  "name": "Überrasch mich",
-                  "icon": "mdi:dice-5",
-                  "color": "deep-orange",
-                  "hide_state": true,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
                   "tap_action": {
                     "action": "perform-action",
-                    "perform_action": "script.musik_ueberrasch_mich"
-                  },
-                  "icon_tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.musik_ueberrasch_mich"
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.musik_aus",
-                  "name": "Musik aus",
-                  "icon": "mdi:music-off",
-                  "color": "grey",
-                  "hide_state": true,
-                  "grid_options": {
-                    "columns": 6,
-                    "rows": 1
-                  },
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.musik_aus",
-                    "data": {
-                      "raum": "Beide"
-                    }
-                  },
-                  "icon_tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.musik_aus",
-                    "data": {
-                      "raum": "Beide"
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.startseite_zuhause_aufgeklappt"
                     }
                   }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "Zuhause",
-                  "icon": "mdi:home-heart",
-                  "heading_style": "title"
                 },
                 {
                   "type": "tile",
@@ -1267,7 +941,14 @@
                       "columns": 12,
                       "rows": 1
                     }
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1283,7 +964,14 @@
                   "features_position": "inline",
                   "grid_options": {
                     "columns": "full"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "conditional",
@@ -1309,7 +997,14 @@
                       }
                     ],
                     "features_position": "inline"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1325,7 +1020,14 @@
                   },
                   "icon_tap_action": {
                     "action": "toggle"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1344,7 +1046,14 @@
                   "icon_tap_action": {
                     "action": "perform-action",
                     "perform_action": "script.alle_lichter_aus"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1360,7 +1069,14 @@
                   },
                   "icon_tap_action": {
                     "action": "toggle"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1376,7 +1092,14 @@
                   },
                   "icon_tap_action": {
                     "action": "toggle"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1392,7 +1115,14 @@
                       "type": "toggle"
                     }
                   ],
-                  "features_position": "inline"
+                  "features_position": "inline",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_zuhause_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 }
               ]
             },
@@ -1402,7 +1132,29 @@
                 {
                   "type": "heading",
                   "heading": "Wetter",
-                  "icon": "mdi:weather-partly-cloudy"
+                  "icon": "mdi:weather-partly-cloudy",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.startseite_wetter_aufgeklappt"
+                    }
+                  },
+                  "badges": [
+                    {
+                      "type": "entity",
+                      "entity": "weather.forecast_home",
+                      "show_state": true,
+                      "show_icon": true,
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.startseite_wetter_aufgeklappt"
+                        }
+                      }
+                    }
+                  ]
                 },
                 {
                   "type": "tile",
@@ -1410,7 +1162,14 @@
                   "name": "Oldenburg",
                   "grid_options": {
                     "columns": "full"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_wetter_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -1429,7 +1188,14 @@
                   },
                   "grid_options": {
                     "columns": "full"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_wetter_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "conditional",
@@ -1447,7 +1213,14 @@
                   },
                   "grid_options": {
                     "columns": "full"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_wetter_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "custom:mushroom-template-card",
@@ -1466,7 +1239,14 @@
                   },
                   "grid_options": {
                     "columns": "full"
-                  }
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_wetter_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 },
                 {
                   "type": "conditional",
@@ -1493,48 +1273,14 @@
                   },
                   "grid_options": {
                     "columns": "full"
-                  }
-                }
-              ]
-            },
-            {
-              "type": "grid",
-              "cards": [
-                {
-                  "type": "heading",
-                  "heading": "WhatsApp",
-                  "icon": "mdi:whatsapp"
-                },
-                {
-                  "type": "entities",
-                  "entities": [
-                    {
-                      "entity": "input_text.whatsapp_nachricht",
-                      "name": "Nachricht"
-                    },
-                    {
-                      "entity": "input_select.whatsapp_empfaenger",
-                      "name": "An"
-                    }
-                  ],
-                  "grid_options": {
-                    "columns": 12
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "script.whatsapp_dashboard_senden",
-                  "name": "Senden",
-                  "icon": "mdi:send",
-                  "hide_state": true,
-                  "tap_action": {
-                    "action": "perform-action",
-                    "perform_action": "script.whatsapp_dashboard_senden"
                   },
-                  "grid_options": {
-                    "columns": 12,
-                    "rows": 1
-                  }
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.startseite_wetter_aufgeklappt",
+                      "state": "on"
+                    }
+                  ]
                 }
               ]
             }
@@ -4077,6 +3823,753 @@
                   "tap_action": {
                     "action": "perform-action",
                     "perform_action": "script.startwort_aufnahme_stopp"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Klima",
+                  "heading_style": "title",
+                  "icon": "mdi:home-thermometer",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.klima_details"
+                    }
+                  },
+                  "badges": [
+                    {
+                      "type": "entity",
+                      "entity": "sensor.temperatur_aussen",
+                      "show_state": true,
+                      "show_icon": true,
+                      "icon": "mdi:tree",
+                      "color": "deep-orange",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.klima_details"
+                        }
+                      }
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "sensor.feuchte_innen",
+                      "show_state": true,
+                      "show_icon": true,
+                      "icon": "mdi:home-percent",
+                      "color": "blue",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.klima_details"
+                        }
+                      }
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "binary_sensor.frostwarnung",
+                      "show_state": true,
+                      "show_icon": true,
+                      "color": "light-blue",
+                      "state_content": "name",
+                      "visibility": [
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.frostwarnung",
+                          "state": "on"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "input_boolean.klima_details",
+                      "show_state": false,
+                      "show_icon": true,
+                      "icon": "mdi:chevron-down",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.klima_details"
+                        }
+                      },
+                      "visibility": [
+                        {
+                          "condition": "state",
+                          "entity": "input_boolean.klima_details",
+                          "state": "off"
+                        }
+                      ],
+                      "color": "amber"
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "input_boolean.klima_details",
+                      "show_state": false,
+                      "show_icon": true,
+                      "icon": "mdi:chevron-up",
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "input_boolean.toggle",
+                        "target": {
+                          "entity_id": "input_boolean.klima_details"
+                        }
+                      },
+                      "visibility": [
+                        {
+                          "condition": "state",
+                          "entity": "input_boolean.klima_details",
+                          "state": "on"
+                        }
+                      ],
+                      "color": "amber"
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "heading": "Außen",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:tree",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.temperatur_aussen",
+                  "name": "Temperatur",
+                  "icon": "mdi:thermometer",
+                  "color": "deep-orange",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.luftfeuchtigkeit_aussen",
+                  "name": "Feuchte",
+                  "icon": "mdi:water-percent",
+                  "color": "light-blue",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.taupunkt_aussen",
+                  "name": "Taupunkt",
+                  "icon": "mdi:water-thermometer",
+                  "color": "cyan",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.tiefstwert_aussen_48_h",
+                  "name": "Tiefst 48 h",
+                  "icon": "mdi:snowflake-thermometer",
+                  "color": "indigo",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "heading": "Innen",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:home",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.feuchte_eg",
+                  "name": "Feuchte EG",
+                  "icon": "mdi:home-floor-g",
+                  "color": "blue",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.feuchte_og",
+                  "name": "Feuchte OG",
+                  "icon": "mdi:home-floor-1",
+                  "color": "blue",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.taupunkt_innen",
+                  "name": "Taupunkt",
+                  "icon": "mdi:water-thermometer-outline",
+                  "color": "cyan",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.vallox_luftergeschwindigkeit",
+                  "name": "Lüftung",
+                  "icon": "mdi:fan",
+                  "color": "teal",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.klima_details",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Heizung",
+                  "secondary": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{% set u = m | unique | list %}{{ (n.get(u[0], u[0]) if u | count == 1 else (m | map('replace','comfort','Komfort') | map('replace','standby','Standby') | map('replace','economy','Nacht') | map('replace','building_protection','Frostschutz') | list | unique | join(' / '))) ~ ' · ' if m }}Ø {{ (z | map('state_attr','current_temperature') | select('number') | list | average(0)) | round(1) }} °C · {{ z | select('is_state_attr','hvac_action','heating') | list | count }} heizen",
+                  "icon": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'mdi:radiator' if m | select('eq','comfort') | list | count == m | count else 'mdi:radiator-low' }}",
+                  "icon_color": "{% set z = ['climate.heizung_wohnzimmer','climate.heizung_bad_og','climate.heizung_malte','climate.heizung_schlafzimmer','climate.heizung_lara','climate.heizung_flur_og','climate.heizung_bad_yvonne_2','climate.heizung_flur_eg','climate.heizung_ankleide','climate.heizung_hwr','climate.heizung_sauna'] %}{% set n = {'comfort':'Komfort','standby':'Standby','economy':'Nacht','building_protection':'Frostschutz'} %}{% set m = z | map('state_attr','preset_mode') | select('string') | list %}{{ 'deep-orange' if m | select('eq','comfort') | list | count == m | count else ('blue' if 'comfort' not in m else 'amber') }}",
+                  "badge_color": "grey",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_heizung', 'on') else 'mdi:chevron-down' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_heizung"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_heizung",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "vertical-stack",
+                    "cards": [
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_wohnzimmer",
+                        "name": "Wohnen / Küche",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_schlafzimmer",
+                        "name": "Schlafzimmer",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_malte",
+                        "name": "Malte",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_lara",
+                        "name": "Lara",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_flur_og",
+                        "name": "Flur OG",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_bad_og",
+                        "name": "Bad OG",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_bad_yvonne_2",
+                        "name": "Bad Yvonne",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_flur_eg",
+                        "name": "Flur EG",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_ankleide",
+                        "name": "Ankleide",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_hwr",
+                        "name": "HWR",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      },
+                      {
+                        "type": "tile",
+                        "entity": "climate.heizung_sauna",
+                        "name": "Sauna",
+                        "color": "deep-orange",
+                        "grid_options": {
+                          "columns": "full"
+                        },
+                        "features": [
+                          {
+                            "type": "target-temperature"
+                          },
+                          {
+                            "type": "climate-preset-modes",
+                            "style": "icons",
+                            "preset_modes": [
+                              "comfort",
+                              "standby",
+                              "economy",
+                              "building_protection"
+                            ]
+                          }
+                        ],
+                        "features_position": "inline",
+                        "state_content": [
+                          "preset_mode",
+                          "current_temperature"
+                        ]
+                      }
+                    ]
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Wetter",
+                  "icon": "mdi:weather-partly-cloudy"
+                },
+                {
+                  "type": "tile",
+                  "entity": "weather.forecast_home",
+                  "name": "Oldenburg",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Windy",
+                  "secondary": "Wind, Regen, Radar",
+                  "icon": "mdi:weather-windy",
+                  "icon_color": "light-blue",
+                  "badge_color": "grey",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_wetter_karte', 'on') else 'mdi:chevron-down' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_wetter_karte"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_wetter_karte",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "iframe",
+                    "aspect_ratio": "110%",
+                    "url": "https://embed.windy.com/embed2.html?lat=53.2&lon=8.2&detailLat=53.2&detailLon=8.2&zoom=8&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=true&type=map&location=coordinates&detail=true&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1"
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "primary": "Ballonwetter",
+                  "secondary": "{{ states('sensor.ballon_morgenfahrt')[:1] }} morgens · {{ states('sensor.ballon_abendfahrt')[:1] }} abends",
+                  "icon": "mdi:airballoon",
+                  "icon_color": "deep-orange",
+                  "badge_color": "grey",
+                  "badge_icon": "{{ 'mdi:chevron-up' if is_state('input_boolean.dash_ballon', 'on') else 'mdi:chevron-down' }}",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.toggle",
+                    "target": {
+                      "entity_id": "input_boolean.dash_ballon"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "conditional",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_boolean.dash_ballon",
+                      "state": "on"
+                    }
+                  ],
+                  "card": {
+                    "type": "vertical-stack",
+                    "cards": [
+                      {
+                        "type": "markdown",
+                        "content": "**Morgenfahrt:** {{ states('sensor.ballon_morgenfahrt') }}  \n<small>{{ state_attr('sensor.ballon_morgenfahrt', 'details') }}</small>\n\n**Abendfahrt:** {{ states('sensor.ballon_abendfahrt') }}  \n<small>{{ state_attr('sensor.ballon_abendfahrt', 'details') }}</small>\n\n**METAR EDDW:** `{{ states('sensor.metar_bremen') }}`\n\n**TAF EDDW:** `{{ state_attr('sensor.taf_bremen', 'rawTAF') }}`\n\n<small>Ampel: Boden ≤ 8 kt, Böen ≤ 12 kt, 750 m ≤ 20 kt, Regen ≤ 20 %, Sicht ≥ 5 km, CAPE < 100. Ersetzt kein offizielles Briefing (DWD pc_met).</small>"
+                      },
+                      {
+                        "type": "iframe",
+                        "aspect_ratio": "110%",
+                        "url": "https://embed.windy.com/embed2.html?lat=53.2&lon=8.2&detailLat=53.2&detailLon=8.2&zoom=8&level=925h&overlay=wind&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=true&type=map&location=coordinates&detail=true&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1"
+                      }
+                    ]
+                  },
+                  "grid_options": {
+                    "columns": "full"
                   }
                 }
               ]
