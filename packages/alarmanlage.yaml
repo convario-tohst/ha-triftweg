@@ -7,6 +7,8 @@
 #         SIRENE nur nach Freigabe: WhatsApp „sirene“ (oder Kachel) → Ring-Sirenen + Durchsage + Küchen-Stripe.
 # Blinken: Giebel ist ein Dimmer (verschleißfrei); Carport hängt an einem Relais → langsam (4-s-Takt) und max. 5 min,
 #          danach Dauerlicht. Das sind ~75 Schaltspiele pro Alarm – für ein Relais (typ. >100.000) unkritisch.
+# 20.12. (v3): WhatsApp „scharf“ / „unscharf“ / „status“ / „besuch [Stunden]“; Besuchsmodus (pausiert die Anlage,
+#          danach automatisch wieder scharf); Sabotage-/Ausfallmeldung (Ring-Kamera offline, Akku schwach).
 
 alarm_control_panel:
   - platform: manual
@@ -28,6 +30,17 @@ input_text:
     name: "Alarm: Auslöser"
     icon: mdi:motion-sensor
     max: 120
+
+  alarm_modus_vorher:
+    name: "Alarm: Modus vor Besuch"
+    max: 32
+
+timer:
+  alarm_besuch:
+    name: "Alarm: Besuchsmodus"
+    icon: mdi:account-clock
+    duration: "01:00:00"
+    restore: true
 
 input_boolean:
   alarm_sirene_aktiv:
@@ -86,6 +99,9 @@ script:
                       siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.alarm_sirene_aktiv }
+      - action: timer.cancel
+        continue_on_error: true
+        target: { entity_id: timer.alarm_besuch }
       - action: media_player.media_stop
         continue_on_error: true
         target: { entity_id: media_player.wohnzimmer }
@@ -96,6 +112,121 @@ script:
       - action: script.whatsapp_senden
         data:
           text: "✅ Alarmanlage unscharf{{ ' (' ~ von ~ ')' if von is defined and von else '' }}."
+
+  # 20.12.: scharf schalten (WhatsApp „scharf“ oder Dashboard)
+  alarm_scharf:
+    alias: "Alarm: scharf schalten (abwesend)"
+    icon: mdi:shield-lock
+    mode: single
+    fields:
+      von: { name: Von, selector: { text: } }
+    sequence:
+      - action: timer.cancel
+        continue_on_error: true
+        target: { entity_id: timer.alarm_besuch }
+      - action: alarm_control_panel.alarm_arm_away
+        target: { entity_id: alarm_control_panel.alarmanlage }
+      - variables:
+          daheim: >-
+            {{ expand('person.tobias_ohst', 'person.yvonne_ohst', 'person.malte_ohst')
+               | selectattr('state', 'eq', 'home') | map(attribute='name') | list }}
+      - action: script.whatsapp_senden
+        data:
+          text: >-
+            🛡️ Alarmanlage wird scharf{{ ' (' ~ von ~ ')' if von is defined and von else '' }} – 60 s zum Verlassen.
+            {%- if daheim | count > 0 %} ⚠️ Laut Handy noch zu Hause: {{ daheim | join(', ') }} – Bewegung im Haus löst Alarm aus.{% endif %}
+
+  # 20.12.: Besuchsmodus – Anlage pausieren (Blumen gießen, Hühner füttern), danach automatisch wieder scharf
+  alarm_besuch:
+    alias: "Alarm: Besuchsmodus (pausieren)"
+    icon: mdi:account-clock
+    mode: single
+    fields:
+      von: { name: Von, selector: { text: } }
+      minuten: { name: Dauer (Minuten), default: 60, selector: { number: { min: 15, max: 720, step: 15 } } }
+    sequence:
+      - variables:
+          dauer: "{{ (minuten | int(60)) if minuten is defined else 60 }}"
+          modus: "{{ states('alarm_control_panel.alarmanlage') }}"
+      - if: "{{ modus == 'disarmed' and not is_state('timer.alarm_besuch', 'active') }}"
+        then:
+          - action: script.whatsapp_senden
+            data: { text: "ℹ️ Alarmanlage ist schon unscharf – Besuchsmodus nicht nötig." }
+          - stop: "schon unscharf"
+      - if: "{{ modus != 'disarmed' }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: input_text.alarm_modus_vorher }
+            data: { value: "{{ 'armed_away' if modus in ['pending', 'triggered', 'arming'] else modus }}" }
+          - action: alarm_control_panel.alarm_disarm
+            target: { entity_id: alarm_control_panel.alarmanlage }
+          - action: siren.turn_off
+            continue_on_error: true
+            target:
+              entity_id: [siren.vordereingang_sirene, siren.wohnzimmer_sirene, siren.schlafzimmer_sirene,
+                          siren.carport_hinten_sirene, siren.einfahrt_sirene, siren.mulltonne_sirene,
+                          siren.vorraum_sirene, siren.flur_sirene_2, siren.carport_innen_sirene]
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.alarm_sirene_aktiv }
+      - action: timer.start
+        target: { entity_id: timer.alarm_besuch }
+        data: { duration: "{{ '%02d:%02d:00' | format(dauer // 60, dauer % 60) }}" }
+      - action: script.whatsapp_senden
+        data:
+          text: >-
+            🔓 Besuchsmodus{{ ' (' ~ von ~ ')' if von is defined and von else '' }}: Alarm pausiert für
+            {{ (dauer // 60) ~ ' h' if dauer % 60 == 0 else dauer ~ ' min' }}, um
+            {{ (now() + timedelta(minutes=dauer)).strftime('%H:%M') }} wird die Anlage wieder scharf.
+            Früher fertig? „scharf“ schreiben.
+      - action: logbook.log
+        data: { name: "Alarmanlage", message: "Besuchsmodus {{ dauer }} min{{ ' – ' ~ von if von is defined and von else '' }}" }
+
+  # 20.12.: Status per WhatsApp (Zustand, letzter Auslöser, Kameras, Bilder)
+  alarm_status:
+    alias: "Alarm: Status senden"
+    icon: mdi:shield-search
+    mode: queued
+    fields:
+      an:
+        name: Empfänger (leer = alle)
+        selector: { select: { multiple: true, options: [tobias, yvonne, malte] } }
+    sequence:
+      - variables:
+          ziel: "{{ an if an is defined and an else ['tobias', 'yvonne', 'malte'] }}"
+          zustand: >-
+            {{ {'disarmed': 'unscharf', 'armed_away': 'scharf (abwesend)', 'armed_vacation': 'scharf (Urlaub)',
+                'armed_night': 'scharf (Nacht)', 'armed_home': 'scharf (zu Hause)', 'arming': 'wird scharf',
+                'pending': 'Eintrittsverzögerung läuft', 'triggered': 'ALARM ausgelöst'}
+               .get(states('alarm_control_panel.alarmanlage'), states('alarm_control_panel.alarmanlage')) }}
+          offline: >-
+            {{ ['camera.vordereingang_live_ansicht', 'camera.wohnzimmer_live_ansicht', 'camera.schlafzimmer_live_ansicht',
+                'camera.einfahrt_live_ansicht', 'camera.carport_hinten_live_ansicht', 'camera.carport_innen_live_ansicht',
+                'camera.mulltonne_live_ansicht', 'camera.vorraum_live_ansicht', 'camera.flur_live_ansicht']
+               | select('is_state', 'unavailable') | map('state_attr', 'friendly_name') | list }}
+          daheim: >-
+            {{ expand('person.tobias_ohst', 'person.yvonne_ohst', 'person.malte_ohst')
+               | selectattr('state', 'eq', 'home') | map(attribute='name') | list }}
+      - action: script.whatsapp_senden
+        data:
+          an: "{{ ziel }}"
+          text: >-
+            🛡️ Alarmanlage: {{ zustand }}{% if is_state('timer.alarm_besuch', 'active') %}
+            (Besuchsmodus bis {{ as_datetime(state_attr('timer.alarm_besuch', 'finishes_at')) | as_local | as_timestamp | timestamp_custom('%H:%M') }}){% endif %}.
+            Letzter Auslöser: {{ states('input_text.alarm_ausloeser') if states('input_text.alarm_ausloeser') not in ['', 'unknown'] else 'keiner' }}.
+            Zu Hause: {{ daheim | join(', ') if daheim else 'niemand' }}.
+            Kameras: {{ 'alle online' if not offline else 'OFFLINE: ' ~ offline | join(', ') }}. Bilder folgen.
+      - repeat:
+          for_each:
+            - { kamera: camera.vordereingang_live_ansicht, name: "Vordereingang" }
+            - { kamera: camera.wohnzimmer_live_ansicht, name: "Wohnzimmer" }
+            - { kamera: camera.schlafzimmer_live_ansicht, name: "Schlafzimmer" }
+          sequence:
+            - action: script.whatsapp_bild_senden
+              continue_on_error: true
+              data:
+                an: "{{ ziel }}"
+                kamera: "{{ repeat.item.kamera }}"
+                text: "📷 {{ repeat.item.name }} {{ now().strftime('%H:%M') }}"
 
 automation:
   # Scharf/unscharf mit dem Urlaubsmodus
@@ -114,7 +245,7 @@ automation:
           - action: script.whatsapp_senden
             data: { an: [tobias], text: "🛡️ Alarmanlage wird scharf (Urlaub) – 60 s zum Verlassen." }
         else:
-          - if: "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') }}"
+          - if: "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') or is_state('timer.alarm_besuch', 'active') }}"
             then:
               - action: script.alarm_beenden
                 data: { von: "Urlaub beendet" }
@@ -128,7 +259,7 @@ automation:
         entity_id: [person.tobias_ohst, person.yvonne_ohst, person.malte_ohst]
         to: "home"
     conditions:
-      - "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') }}"
+      - "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') or is_state('timer.alarm_besuch', 'active') }}"
     actions:
       - action: script.alarm_beenden
         data: { von: "{{ trigger.to_state.name }} ist zu Hause" }
@@ -269,3 +400,98 @@ automation:
         target: { entity_id: input_boolean.alarm_sirene_aktiv }
       - action: script.whatsapp_senden
         data: { text: "ℹ️ Alarm nach 30 min beendet, Anlage ist wieder scharf. Licht bleibt an." }
+
+  # 20.12.: Besuchsmodus abgelaufen → wieder scharf (wie vorher)
+  - id: alarm_besuch_ende
+    alias: "Alarm: Besuchsmodus abgelaufen – wieder scharf"
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data: { entity_id: timer.alarm_besuch }
+    conditions:
+      - "{{ is_state('alarm_control_panel.alarmanlage', 'disarmed') }}"
+    actions:
+      - variables:
+          vorher: "{{ states('input_text.alarm_modus_vorher') }}"
+      - if: "{{ vorher == 'armed_vacation' or is_state('input_boolean.urlaub', 'on') }}"
+        then:
+          - action: alarm_control_panel.alarm_arm_vacation
+            target: { entity_id: alarm_control_panel.alarmanlage }
+        else:
+          - action: alarm_control_panel.alarm_arm_away
+            target: { entity_id: alarm_control_panel.alarmanlage }
+      - action: script.whatsapp_senden
+        data: { text: "🛡️ Besuchsmodus vorbei – Alarmanlage wird in 60 s wieder scharf. Noch jemand da? „besuch“ schreiben." }
+
+  # 20.12.: Sabotage / Ausfall – Ring-Kamera offline bei scharfer Anlage
+  - id: alarm_kamera_offline
+    alias: "Alarm: Kamera offline bei scharfer Anlage"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - camera.vordereingang_live_ansicht
+          - camera.wohnzimmer_live_ansicht
+          - camera.schlafzimmer_live_ansicht
+          - camera.einfahrt_live_ansicht
+          - camera.carport_hinten_live_ansicht
+          - camera.carport_innen_live_ansicht
+          - camera.mulltonne_live_ansicht
+          - camera.vorraum_live_ansicht
+          - camera.flur_live_ansicht
+        to: "unavailable"
+        for: "00:05:00"
+    conditions:
+      - "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') }}"
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: "⚠️ Kamera {{ trigger.from_state.name | replace(' Live-Ansicht', '') }} ist seit 5 min offline (Anlage scharf). Strom, WLAN oder Sabotage?"
+      - action: logbook.log
+        data: { name: "Alarmanlage", message: "Kamera offline: {{ trigger.from_state.name }}" }
+
+  # 20.12.: Ring-Akku schwach (jederzeit, damit vor dem Urlaub geladen wird)
+  - id: alarm_ring_akku_schwach
+    alias: "Alarm: Ring-Akku schwach"
+    mode: queued
+    triggers:
+      - trigger: numeric_state
+        entity_id:
+          - sensor.vordereingang_batterie
+          - sensor.wohnzimmer_batterie
+          - sensor.schlafzimmer_batterie
+          - sensor.einfahrt_batterie
+          - sensor.carport_hinten_batterie
+          - sensor.carport_innen_batterie
+          - sensor.mulltonne_batterie
+          - sensor.vorraum_batterie
+          - sensor.flur_batterie
+          - sensor.front_door_batterie
+        below: 20
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: "🔋 Ring {{ trigger.to_state.name | replace(' Batterie', '') }}: Akku bei {{ trigger.to_state.state }} % – bitte laden."
+
+  # 20.12.: Beim Scharfschalten offline-Kameras melden
+  - id: alarm_scharf_check
+    alias: "Alarm: beim Scharfschalten Kameras prüfen"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmanlage
+        to: ["armed_away", "armed_vacation"]
+        from: "arming"
+    variables:
+      offline: >-
+        {{ ['camera.vordereingang_live_ansicht', 'camera.wohnzimmer_live_ansicht', 'camera.schlafzimmer_live_ansicht',
+            'camera.einfahrt_live_ansicht', 'camera.carport_hinten_live_ansicht', 'camera.carport_innen_live_ansicht',
+            'camera.mulltonne_live_ansicht', 'camera.vorraum_live_ansicht', 'camera.flur_live_ansicht']
+           | select('is_state', 'unavailable') | map('state_attr', 'friendly_name') | list }}
+    actions:
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: >-
+            🛡️ Alarmanlage ist scharf.{{ ' Kameras alle online.' if not offline else ' ⚠️ OFFLINE: ' ~ offline | join(', ') }}
