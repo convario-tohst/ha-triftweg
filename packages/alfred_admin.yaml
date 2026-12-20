@@ -287,3 +287,27 @@ script:
             cpu_temp: "{{ states('sensor.cpu_temperature') if states('sensor.cpu_temperature') not in ['unknown', 'unavailable'] else '' }}"
       - stop: "ok"
         response_variable: erg
+
+  admin_familie:
+    alias: "Admin: Familie & Reisebegleitung"
+    description: >-
+      Zeigt, was Alfred mit der erweiterten Familie (Thea, Dieter, Susanne, Paul) per WhatsApp geschrieben hat
+      (jeweils letzte Nachricht von/an) und den Stand der Zugreise-Begleitung (Verbindung, Verspätungen, wer informiert wird).
+      Für Fragen wie 'Hast du mit Thea Kontakt gehabt?' oder 'Wie läuft Mamas Zugfahrt?'.
+    icon: mdi:account-group
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - variables:
+          d: "{{ state_attr('sensor.reise', 'daten') or {} }}"
+          erg:
+            nachrichten: >
+              {% set ns = namespace(l=[]) %}{% for k, v in (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).items() %}{% set ns.l = ns.l + [{'wer': ('von ' ~ k.split('_von_')[1] | capitalize ~ ' an Alfred') if '_von_' in k else 'Alfred an …' ~ k[-4:], 'zeit': v.zeit, 'text': v.text}] %}{% endfor %}{{ ns.l }}
+            reise_status: "{{ states('sensor.reise') }}"
+            reise: >
+              {% if d %}{{ d.namen }} nach {{ d.ziel_ort }} am {{ d.datum }}; Gastgeber-Info an {{ d.ziel_name or 'niemand' }} ({{ 'schon gesendet' if d.ziel_informiert else '30 min vor Ankunft' }}); Fahrten: {% for l in d.legs %}{{ as_datetime(l.ab).strftime('%H:%M') }}{{ '+' ~ l.vab if l.vab | int(0) > 0 else '' }} {{ l.von }} → {{ as_datetime(l.an).strftime('%H:%M') }}{{ '+' ~ l.van if l.van | int(0) > 0 else '' }} {{ l.nach }} ({{ l.zug }}); {% endfor %}{% else %}keine{% endif %}
+      - stop: "ok"
+        response_variable: erg

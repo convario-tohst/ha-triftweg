@@ -57,6 +57,8 @@ script:
       datum: { name: "Datum (JJJJ-MM-TT)", selector: { text: } }
       zeit: { name: "Abfahrt (HH:MM)", required: true, selector: { text: } }
       zuege: { name: "Zugnummern (optional)", selector: { text: } }
+      ankunft: { name: "Ankunftszeit am Ziel HH:MM (optional)", selector: { text: } }
+      via: { name: "Umstiegsbahnhöfe, kommagetrennt (optional)", selector: { text: } }
       reisende: { name: "Nummern der Reisenden", selector: { object: } }
       namen: { name: "Namen (z. B. Thea und Dieter)", selector: { text: } }
       ziel_name: { name: "Abholer/Gastgeber", selector: { text: } }
@@ -88,16 +90,24 @@ script:
         data:
           url: "https://api.transitous.org/api/v5/plan?numItineraries=5&fromPlace={{ a | urlencode }}&toPlace={{ b | urlencode }}&time={{ (as_datetime(zeitpunkt) - timedelta(minutes=2)).isoformat() | urlencode }}"
       - variables:
+          # Auswahl: Zugnummern (+10), Umstiegsbahnhöfe (+5), passende Ankunftszeit (+30); bei Gleichstand früheste Ankunft
           wahl: >
             {% set its = (p.content.itineraries if p.content is mapping else []) | default([]) %}
-            {% set ns = namespace(best=-1, score=-1) %}
+            {% set vias = (via if via is defined and via else '') | string | lower | replace('ü','u') | replace('ö','o') | replace('ä','a') | regex_findall('[a-zß]{4,}') %}
+            {% set ank = (ankunft if ankunft is defined and ankunft else '') | string | regex_replace('[^0-9:]', '') %}
+            {% set ank = ('0' ~ ank if ank | length == 4 else ank) %}
+            {% set ns = namespace(best=-1, score=-1, ende='9999') %}
             {% for it in its %}
-              {% set ts = namespace(s=0) %}
+              {% set ts = namespace(s=0, orte='') %}
               {% for x in it.legs if x.mode != 'WALK' %}
                 {% set n = (x.tripShortName or '') | regex_findall('[0-9]+') | last | default('0') | int(0) %}
-                {% if n > 0 and n in (zug_nrn | map('int') | list) %}{% set ts.s = ts.s + 1 %}{% endif %}
+                {% if n > 0 and n in (zug_nrn | map('int') | list) %}{% set ts.s = ts.s + 10 %}{% endif %}
+                {% set ts.orte = ts.orte ~ ' ' ~ (x.to.name | lower | replace('ü','u') | replace('ö','o') | replace('ä','a')) %}
               {% endfor %}
-              {% if ts.s > ns.score %}{% set ns.best = loop.index0 %}{% set ns.score = ts.s %}{% endif %}
+              {% for v in vias if v in ts.orte %}{% set ts.s = ts.s + 5 %}{% endfor %}
+              {% set ende = (as_datetime(it.endTime) | as_local).strftime('%H:%M') %}
+              {% if ank and ende == ank %}{% set ts.s = ts.s + 30 %}{% endif %}
+              {% if ts.s > ns.score or (ts.s == ns.score and ende < ns.ende) %}{% set ns.best = loop.index0 %}{% set ns.score = ts.s %}{% set ns.ende = ende %}{% endif %}
             {% endfor %}
             {{ ns.best }}
       - if: "{{ wahl | int < 0 }}"

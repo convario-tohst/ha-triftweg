@@ -125,7 +125,7 @@ automation:
                   text: >-
                     [WhatsApp direkt an dich von {{ person }}. Antworte immer, persönlich und kurz.
                     Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}{% if letzte %} Deine letzte Nachricht an {{ person }} ({{ letzte.zeit }}) war: „{{ letzte.text }}“ – die aktuelle Nachricht ist vermutlich die Antwort darauf.{% endif %}
-                    Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|HH:MM|Zugnummern oder leer. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
+                    Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                     Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
                     Wird die Reise abgesagt oder soll die Begleitung enden: Zeile REISE_STOPP.
                     Diese Zeilen sieht niemand, sie werden automatisch entfernt.]
@@ -182,6 +182,8 @@ automation:
                       datum: "{{ rt[3] | default('') | trim }}"
                       zeit: "{{ rt[4] | default('') | trim }}"
                       zuege: "{{ rt[5] | default('') | trim }}"
+                      ankunft: "{{ rt[6] | default('') | trim }}"
+                      via: "{{ rt[7] | default('') | trim }}"
                       reisende: "{{ mitreisende }}"
                       namen: "{{ 'Thea und Dieter' if dieter_nr and verwandt in ['thea', 'dieter'] else person }}"
                       ziel_name: "{{ gast | capitalize }}"
@@ -200,6 +202,8 @@ automation:
                   title: "💬 {{ person }} ↔ Alfred"
                   message: "{{ person }}: {{ (roh.get('message') or '') | string | truncate(300) }}\n\nAlfred: {{ antworttext | truncate(400) }}{{ '\n\n' ~ plan_text if plan_text else '' }}"
                   data: { tag: "familie_{{ now().timestamp() | int }}" }
+              - event: alfred_gesendet
+                event_data: { nr: "{{ von }}_von_{{ verwandt }}", text: "{{ (roh.get('message') or '') | string }}" }
               - event: alfred_gesendet
                 event_data: { nr: "{{ von }}", text: "{{ (antworttext ~ ('\n' ~ plan_text if plan_text else '')) }}" }
               - action: rest_command.whatsapp_an
