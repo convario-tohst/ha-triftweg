@@ -369,3 +369,27 @@ script:
       - variables: { erg: { ok: true, gesendet_an: "{{ an }}" } }
       - stop: "ok"
         response_variable: erg
+
+  # 21.12.: Tobias wird IMMER informiert, wenn Alfred für jemanden etwas nicht kann oder ein Fehler auftritt
+  alfred_problem_melden:
+    alias: "Alfred: Problem an Tobias melden"
+    mode: queued
+    fields:
+      wer: { name: Wer, selector: { text: } }
+      nachricht: { name: Nachricht, selector: { text: } }
+      problem: { name: Problem, selector: { text: } }
+    sequence:
+      - action: notify.mobile_app_t_ohst_2026_android
+        continue_on_error: true
+        data:
+          title: "⚠️ Alfred: Problem bei {{ wer }}"
+          message: "{{ problem }}\n\nNachricht: „{{ nachricht | truncate(250) }}“"
+          data: { tag: "alfred_problem_{{ now().timestamp() | int }}" }
+      - action: todo.add_item
+        continue_on_error: true
+        target: { entity_id: todo.anderungswunsche }
+        data:
+          item: "Alfred: {{ problem | truncate(120) }}"
+          description: "{{ now().strftime('%d.%m. %H:%M') }} – {{ wer }}: „{{ nachricht | truncate(400) }}“"
+      - action: logbook.log
+        data: { name: "Alfred-Problem", message: "{{ wer }}: {{ problem }}" }

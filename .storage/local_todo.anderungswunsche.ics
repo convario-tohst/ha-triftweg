@@ -1204,6 +1204,16 @@ STATUS:NEEDS-ACTION
 SUMMARY:Wenn die Sprachbox im Wohnzimmer spricht\, Musik im Wohnzimmer 
  sanft (Fade) leiser regeln und danach wieder hochfahren
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261221T143244Z
+UID:62aec4ca-fd4b-11f1-af2f-d83addc0128c
+CREATED:20261221T143244Z
+DESCRIPTION:21.12. 15:32 – Test (Claude): „Testnachricht“
+DTSTART;TZID=Europe/Berlin:20261221T153244
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Test der Problem-Meldung – bitte ignorieren
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
