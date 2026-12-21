@@ -32,15 +32,15 @@ PFLICHT = {  # Entität: (Priorität, Kategorie)
     "media_player.ma_wohnzimmer": (3, "Komfort"), "media_player.ma_schlafzimmer": (3, "Komfort"),
     "assist_satellite.home_assistant_voice_0adb1a_assist_satellit": (3, "Komfort"),
     "conversation.claude_conversation": (3, "Komfort"), "sensor.sprache_zustand": (3, "Komfort"),
-    "vacuum.roborock_s7_triftweg": (3, "Komfort"), "todo.musik_lieblingslieder": (3, "Komfort"),
+    "todo.musik_lieblingslieder": (3, "Komfort"),
     "input_text.musik_quelle_wohnzimmer": (3, "Komfort"), "sensor.vallox_filter_resttage": (2, "Heizung & Klima"),
-    "input_boolean.flur_og_sicherheitsnetz": (1, "Präsenz & Licht"), "binary_sensor.sauger_unterwegs": (1, "Präsenz & Licht"), "sensor.musik_quelle_text": (3, "Komfort"), "sensor.netz_download": (3, "Komfort"),
+    "input_boolean.flur_og_sicherheitsnetz": (1, "Präsenz & Licht"), "sensor.musik_quelle_text": (3, "Komfort"), "sensor.netz_download": (3, "Komfort"),
     "todo.musik_blacklist": (3, "Komfort"), "sensor.musik_blacklist": (3, "Komfort"), "input_text.musik_verlauf": (3, "Komfort"),
     "input_datetime.kinder_wach_ab": (2, "Sicherheit"),
 }
-DIENSTE = ["rest_command.wled_aussensauna_alarm", "rest_command.wled_kueche_blinken", "script.sauger_raeume",
+DIENSTE = ["rest_command.wled_aussensauna_alarm", "rest_command.wled_kueche_blinken", 
            "script.musik_wunsch_abspielen", "script.lautstaerke_faden", "script.musik_aktuell_speichern", "script.musik_gefaellt_mir", "script.musik_lieblingslieder_spielen", "script.musik_sperren", "script.musik_entsperren", "script.musik_naechster_titel", "script.liste_anlegen", "script.ich_gehe_ins_bett", "script.alles_aus", "script.system_melden",
-           "shell_command.praesenz_log", "shell_command.oxxify", "roborock.get_maps", "vallox.set_profile"]
+           "shell_command.praesenz_log", "shell_command.oxxify", "vallox.set_profile"]
 INTEG_PRIO = {"knx": 1, "vallox": 2, "midea_auto_cloud": 2, "template": 2, "mobile_app": 2, "backup": 2}
 # Satzerkennung (nur Testmodus, nichts wird ausgeführt): Satz -> erwartete Absicht
 SATZTESTS = [("Mach das Gartenlicht an", "LichtSchnell"), ("Mach das Carport Licht an", "LichtSchnell"),
@@ -403,9 +403,9 @@ async def main():
         pruef(3, "Sprache", "Voice PE: Sprechpausen-Erkennung geduldig (relaxed)",
               S.get("select.home_assistant_voice_0adb1a_sprechpausen_erkennung", {}).get("state") == "relaxed",
               S.get("select.home_assistant_voice_0adb1a_sprechpausen_erkennung", {}).get("state"))
-        # Ludwig seit 27.10. aus (Fehlauslösungen, Neutraining offen) – es muss nur irgendein Weckwort aktiv sein
-        pruef(3, "Sprache", "Voice PE: Weckwort aktiv (Ludwig oder Okay Nabu)",
-              S.get("select.home_assistant_voice_0adb1a_aktivierungswort", {}).get("state") in ("Ludwig", "Okay Nabu"),
+        # 21.12.: Weckwörter jetzt „Hey Alfred“ (eigenes Modell) und „Okay Nabu“
+        pruef(3, "Sprache", "Voice PE: Weckwort aktiv (Hey Alfred oder Okay Nabu)",
+              S.get("select.home_assistant_voice_0adb1a_aktivierungswort", {}).get("state") in ("Hey Alfred", "Okay Nabu", "Ludwig"),
               S.get("select.home_assistant_voice_0adb1a_aktivierungswort", {}).get("state"))
         # Musik-Blacklist (27.10.): Prüf-Makro erkennt alle Einträge, sperrt aber nichts Fremdes
         try:
@@ -451,7 +451,7 @@ async def main():
                   "| shuffle" in mk and "musik_verlauf" in mk and "GESPERRT" in mk and "gesperrt(" in mk, "Baustein fehlt in musik_ki.yaml")
         except Exception as e:
             erg(3, "Komfort", "musik_ki.yaml lesbar", "fehler", e)
-        pruef(3, "Sprache", "Ludwig-Modell vorhanden", os.path.exists("/config/www/ludwig/ludwig.tflite") and os.path.exists("/config/www/ludwig/ludwig.json"), "Datei fehlt")
+        pruef(3, "Sprache", "Hey-Alfred-Modell vorhanden", os.path.exists("/config/www/ludwig/hey_alfred.tflite") and os.path.exists("/config/www/ludwig/hey_alfred.json"), "Datei fehlt")
         pruef(3, "Sprache", "Effekt-Skript für Sprache freigegeben", ex.get("script.licht_effekt", {}).get("conversation"), "nicht freigegeben")
 
         # ---------- Sprache (optional, nur Fragen) ----------

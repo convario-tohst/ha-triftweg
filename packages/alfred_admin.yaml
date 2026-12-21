@@ -284,7 +284,6 @@ script:
             pausiert: >
               {% set ns = namespace(l=[]) %}{% for p in state_attr('sensor.admin_pausen', 'liste') or [] %}{% set ns.l = ns.l + [p.name ~ ' (wieder an ' ~ as_datetime(p.bis).strftime('%d.%m.%Y %H:%M') ~ ')'] %}{% endfor %}{{ ns.l }}
             hinweise: "{{ (state_attr('sensor.admin_hinweise', 'liste') or []) | map(attribute='titel') | list }}"
-            cpu_temp: "{{ states('sensor.cpu_temperature') if states('sensor.cpu_temperature') not in ['unknown', 'unavailable'] else '' }}"
       - stop: "ok"
         response_variable: erg
 
