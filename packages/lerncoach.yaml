@@ -1,0 +1,33 @@
+# Lerncoach (lerncoach.eu) → WhatsApp über Alfred (21.12.2026)
+# Der Lerncoach-Server ruft diesen Webhook auf (über Nabu Casa):
+#   POST https://<nabu-casa-adresse>/api/webhook/<lerncoach_webhook_id>
+#   JSON: {"text": "…", "an": ["tobias", "yvonne"]}  oder  {"text": "…", "an": ["malte"]}
+# Die Webhook-ID steht nur in secrets.yaml (lerncoach_webhook_id) und in Plesk (LC_HA_WEBHOOK, ganze URL).
+# VOR dem Neustart von HA muss lerncoach_webhook_id in secrets.yaml stehen, sonst lädt die Konfiguration nicht.
+# Schutz: nur die Empfänger tobias, yvonne, malte (nie alle drei → keine Gruppe), Text höchstens 500 Zeichen.
+# Abstand zwischen den Nachrichten regelt script.whatsapp_senden (6 s).
+
+automation:
+  - id: lerncoach_whatsapp
+    alias: "Lerncoach: WhatsApp senden"
+    description: "Ferienplan-Nachrichten vom Lerncoach an Tobias, Yvonne oder Malte"
+    mode: queued
+    max: 10
+    trigger:
+      - platform: webhook
+        webhook_id: !secret lerncoach_webhook_id
+        allowed_methods: [POST]
+        local_only: false
+    condition:
+      - condition: template
+        value_template: >-
+          {% set j = trigger.json if trigger.json is defined else {} %}
+          {% set an = j.an if j.an is defined and j.an is list else [] %}
+          {{ j.text is defined and j.text is string and 0 < (j.text | length) <= 500
+             and 0 < (an | count) < 3
+             and (an | reject('in', ['tobias', 'yvonne', 'malte']) | list | count) == 0 }}
+    action:
+      - action: script.whatsapp_senden
+        data:
+          text: "{{ trigger.json.text }}"
+          an: "{{ trigger.json.an }}"

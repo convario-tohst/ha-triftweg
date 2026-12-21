@@ -48,7 +48,7 @@ automation:
       verwandte_datei: !include ../familie_nummern.yaml
       verwandt: >
         {% set ns = namespace(w='') %}
-        {% set alle = dict(verwandte_datei, dieter=states('input_text.wa_nummer_dieter'), paul=states('input_text.wa_nummer_paul')) %}
+        {% set dn = states('input_text.wa_nummer_dieter') %}{% set pn = states('input_text.wa_nummer_paul') %}{% set alle = dict(verwandte_datei, dieter=(dn if dn | length > 9 else verwandte_datei.get('dieter', '')), paul=(pn if pn | length > 9 else verwandte_datei.get('paul', ''))) %}
         {% for k, v in alle.items() if (v | string | regex_replace('[^0-9]', '')) == (von | string) and (von | string) | length > 6 %}{% set ns.w = k %}{% endfor %}
         {{ ns.w if not wer else '' }}
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"

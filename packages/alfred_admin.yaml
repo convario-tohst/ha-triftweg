@@ -310,3 +310,62 @@ script:
               {% if d %}{{ d.namen }} nach {{ d.ziel_ort }} am {{ d.datum }}; Gastgeber-Info an {{ d.ziel_name or 'niemand' }} ({{ 'schon gesendet' if d.ziel_informiert else '30 min vor Ankunft' }}); Fahrten: {% for l in d.legs %}{{ as_datetime(l.ab).strftime('%H:%M') }}{{ '+' ~ l.vab if l.vab | int(0) > 0 else '' }} {{ l.von }} → {{ as_datetime(l.an).strftime('%H:%M') }}{{ '+' ~ l.van if l.van | int(0) > 0 else '' }} {{ l.nach }} ({{ l.zug }}); {% endfor %}{% else %}keine{% endif %}
       - stop: "ok"
         response_variable: erg
+
+  # 21.12.: Alfred-Admin darf in Tobias' Auftrag direkt an Familie schreiben
+  admin_whatsapp_senden:
+    alias: "Admin: WhatsApp an Familie senden"
+    description: >-
+      Schickt eine WhatsApp als Alfred an thea, dieter, susanne, paul, yvonne, malte oder die Gruppe family.
+      Nur benutzen, wenn Tobias es ausdrücklich will (z. B. „schreib Thea …“, „sag in der Familiengruppe …“).
+      Text in Alfreds eigener Stimme formulieren, nicht als Weiterleitung von Tobias.
+    icon: mdi:whatsapp
+    fields:
+      an:
+        description: "thea, dieter, susanne, paul, yvonne, malte oder family"
+        required: true
+        selector: { select: { options: [thea, dieter, susanne, paul, yvonne, malte, family] } }
+      text:
+        description: "Nachrichtentext"
+        required: true
+        selector: { text: { multiline: true } }
+    variables:
+      key: !secret textmebot_apikey
+      verwandte: !include ../familie_nummern.yaml
+    sequence:
+      - if: "{{ not is_state('input_boolean.alfred_admin_freigabe', 'on') }}"
+        then:
+          - variables: { erg: { fehler: "Nicht freigegeben: Admin-Funktionen gehen nur, wenn Tobias Alfred per WhatsApp schreibt (nicht per Sprache)." } }
+          - stop: "keine Freigabe"
+            response_variable: erg
+      - variables:
+          ziel: "{{ an | lower | trim }}"
+          nummer: >
+            {% if ziel in ['dieter', 'paul'] %}{{ states('input_text.wa_nummer_' ~ ziel) if states('input_text.wa_nummer_' ~ ziel) | length > 9 else verwandte.get(ziel, '') }}
+            {% else %}{{ verwandte.get(ziel, '') }}{% endif %}
+      - choose:
+          - conditions: "{{ ziel == 'family' }}"
+            sequence:
+              - action: script.whatsapp_family_senden
+                data: { text: "{{ text }}" }
+          - conditions: "{{ ziel in ['yvonne', 'malte'] }}"
+            sequence:
+              - action: script.whatsapp_senden
+                data: { an: ["{{ ziel }}"], text: "{{ text }}" }
+          - conditions: "{{ nummer | trim != '' }}"
+            sequence:
+              - action: rest_command.whatsapp_an
+                data:
+                  empfaenger: "+{{ nummer | regex_replace('[^0-9]', '') }}"
+                  key: "{{ key }}"
+                  text: "{{ text }}"
+              - event: alfred_gesendet
+                event_data: { nr: "{{ nummer | regex_replace('[^0-9]', '') }}", text: "{{ text }}" }
+        default:
+          - variables: { erg: { fehler: "Für {{ an }} ist keine Nummer hinterlegt (Dieter/Paul: Nummer fehlt noch)." } }
+          - stop: "keine Nummer"
+            response_variable: erg
+      - action: logbook.log
+        data: { name: "Alfred-Admin", message: "WhatsApp an {{ an }}: {{ text | truncate(120) }}" }
+      - variables: { erg: { ok: true, gesendet_an: "{{ an }}" } }
+      - stop: "ok"
+        response_variable: erg
