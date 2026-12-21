@@ -1,6 +1,7 @@
 # Ballonwetter: Open-Meteo (Wind Boden/Höhe, Böen, Regen, Sicht, Labilität) + METAR/TAF Bremen (EDDW)
 # Ampel je Fahrtfenster: Morgenfahrt (Sonnenaufgang -30 min bis +3 h), Abendfahrt (Sonnenuntergang -3 h bis SU)
-# Grenzwerte (anpassbar): Boden <= 8 kt, Böen <= 12 kt, 925 hPa (~750 m) <= 20 kt, Regen <= 20 %, Sicht >= 5 km, CAPE < 100
+# Grenzwerte (anpassbar): Boden <= 8 kt, Böen <= 12 kt, 925 hPa (~750 m) <= 20 kt, Regen <= 20 %, Sicht >= 5 km, CAPE < 100,
+#   tiefe Bewölkung < input_number.ballon_wolken_tief_max (Hochnebel, 21.12.), Nebel/Dunst/tiefe Wolkenuntergrenze in METAR/TAF Bremen
 
 rest:
   - resource: >-
@@ -42,6 +43,13 @@ template:
             {% set out = namespace(list=[]) %}
             {% if h and d %}
               {% set n = now().replace(tzinfo=None) %}
+              {# 21.12.: Flugwetter Bremen – Nebel (FG), Dunst (BR) oder Wolkenuntergrenze < 500 ft #}
+              {% set metar = states('sensor.metar_bremen') | string %}
+              {% set taf = (state_attr('sensor.taf_bremen', 'rawTAF') or '') | string %}
+              {% set nebel_re = '(^|\\s)[-+]?(MI|BC|PR|FZ)?FG(\\s|$)' %}
+              {% set dunst_re = '(^|\\s)[-+]?BR(\\s|$)' %}
+              {% set decke_re = '(BKN|OVC|VV)00[0-4]' %}
+              {% set wolk_max = states('input_number.ballon_wolken_tief_max') | float(90) %}
               {# Morgenfahrt: heute, falls noch nicht vorbei, sonst morgen #}
               {% set sr0 = as_datetime(d.sunrise[0]) %}
               {% set sr = sr0 if n < sr0 + timedelta(hours=2) else as_datetime(d.sunrise[1]) %}
@@ -49,7 +57,7 @@ template:
               {% set ss = ss0 if n < ss0 else as_datetime(d.sunset[1]) %}
               {% for name, s, e in [('morgen', sr - timedelta(minutes=30), sr + timedelta(hours=3)),
                                     ('abend', ss - timedelta(hours=3), ss)] %}
-                {% set ns = namespace(w=0, g=0, a=0, b=0, p=0, v=99999, c=0, dir=0, adir=0) %}
+                {% set ns = namespace(w=0, g=0, a=0, b=0, p=0, v=99999, c=0, l=0, dir=0, adir=0) %}
                 {% for t in h.time %}
                   {% set dt = as_datetime(t) %}
                   {% if s <= dt <= e %}
@@ -61,17 +69,22 @@ template:
                     {% set ns.p = [ns.p, h.precipitation_probability[i] or 0] | max %}
                     {% set ns.v = [ns.v, h.visibility[i] or 99999] | min %}
                     {% set ns.c = [ns.c, h.cape[i] or 0] | max %}
+                    {% set ns.l = [ns.l, h.cloud_cover_low[i] or 0] | max %}
                     {% set ns.dir = h.wind_direction_10m[i] %}
                     {% set ns.adir = h.wind_direction_925hPa[i] %}
                   {% endif %}
                 {% endfor %}
-                {% set gruen = ns.w <= 8 and ns.g <= 12 and ns.a <= 20 and ns.p <= 20 and ns.v >= 5000 and ns.c < 100 %}
-                {% set gelb = ns.w <= 10 and ns.g <= 15 and ns.a <= 25 and ns.p <= 40 and ns.v >= 3000 and ns.c < 300 %}
-                {% set gr = (['Bodenwind ' ~ (ns.w|round(0)|int) ~ ' kt'] if ns.w > 8 else []) + (['Böen ' ~ (ns.g|round(0)|int) ~ ' kt'] if ns.g > 12 else []) + (['Höhenwind ' ~ (ns.a|round(0)|int) ~ ' kt'] if ns.a > 20 else []) + (['Regenrisiko ' ~ ns.p ~ ' %'] if ns.p > 20 else []) + (['Sicht nur ' ~ ((ns.v/1000)|round(1)) ~ ' km'] if ns.v < 5000 else []) + (['Gewitter/Thermik (CAPE ' ~ (ns.c|round(0)|int) ~ ')'] if ns.c >= 100 else []) %}
+                {% set bald = (s - n).total_seconds() < 10800 %}
+                {% set m_nebel = bald and (metar is search(nebel_re) or metar is search(decke_re)) %}
+                {% set m_dunst = bald and metar is search(dunst_re) %}
+                {% set t_nebel = (s - n).total_seconds() < 86400 and (taf is search(nebel_re) or taf is search(decke_re)) %}
+                {% set gruen = ns.w <= 8 and ns.g <= 12 and ns.a <= 20 and ns.p <= 20 and ns.v >= 5000 and ns.c < 100 and ns.l < wolk_max and not m_nebel and not m_dunst and not t_nebel %}
+                {% set gelb = ns.w <= 10 and ns.g <= 15 and ns.a <= 25 and ns.p <= 40 and ns.v >= 3000 and ns.c < 300 and ns.l < 100 and not m_nebel %}
+                {% set gr = (['Bodenwind ' ~ (ns.w|round(0)|int) ~ ' kt'] if ns.w > 8 else []) + (['Böen ' ~ (ns.g|round(0)|int) ~ ' kt'] if ns.g > 12 else []) + (['Höhenwind ' ~ (ns.a|round(0)|int) ~ ' kt'] if ns.a > 20 else []) + (['Regenrisiko ' ~ ns.p ~ ' %'] if ns.p > 20 else []) + (['Sicht nur ' ~ ((ns.v/1000)|round(1)) ~ ' km'] if ns.v < 5000 else []) + (['Gewitter/Thermik (CAPE ' ~ (ns.c|round(0)|int) ~ ')'] if ns.c >= 100 else []) + (['Hochnebel/tiefe Wolken ' ~ (ns.l|round(0)|int) ~ ' %'] if ns.l >= wolk_max else []) + (['Nebel/tiefe Wolken laut METAR Bremen'] if m_nebel else []) + (['Dunst laut METAR Bremen'] if m_dunst and not m_nebel else []) + (['Nebel/tiefe Wolken im TAF Bremen angekündigt'] if t_nebel else []) %}
                 {% set out.list = out.list + [{'name': name, 'start': ['Mo','Di','Mi','Do','Fr','Sa','So'][s.weekday()] ~ ' ' ~ s.strftime('%H:%M'), 'ende': e.strftime('%H:%M'),
                     'ampel': 'grün' if gruen else ('gelb' if gelb else 'rot'), 'grund': gr | join(', '),
                     'boden': ns.w | round(0), 'boeen': ns.g | round(0), 'hoehe750': ns.a | round(0), 'hoehe1500': ns.b | round(0),
-                    'richtung': ns.dir, 'richtung750': ns.adir, 'regen': ns.p, 'sicht_km': (ns.v / 1000) | round(1), 'cape': ns.c | round(0)}] %}
+                    'richtung': ns.dir, 'richtung750': ns.adir, 'regen': ns.p, 'sicht_km': (ns.v / 1000) | round(1), 'cape': ns.c | round(0), 'wolken_tief': ns.l | round(0)}] %}
               {% endfor %}
             {% endif %}
             {{ out.list }}
@@ -88,7 +101,7 @@ template:
           ampel: "{{ fenster[0].ampel if fenster else none }}"
           details: >
             {% set f = fenster[0] if fenster else none %}
-            {% if f %}Boden {{ f.boden }} kt aus {{ f.richtung }}° · Böen {{ f.boeen }} kt · 750 m {{ f.hoehe750 }} kt aus {{ f.richtung750 }}° · 1500 m {{ f.hoehe1500 }} kt · Regen {{ f.regen }} % · Sicht {{ f.sicht_km }} km · CAPE {{ f.cape }}{% endif %}
+            {% if f %}Boden {{ f.boden }} kt aus {{ f.richtung }}° · Böen {{ f.boeen }} kt · 750 m {{ f.hoehe750 }} kt aus {{ f.richtung750 }}° · 1500 m {{ f.hoehe1500 }} kt · Regen {{ f.regen }} % · Sicht {{ f.sicht_km }} km · tiefe Wolken {{ f.wolken_tief }} % · CAPE {{ f.cape }}{% endif %}
       - name: "Ballon Abendfahrt"
         unique_id: ballon_abendfahrt
         icon: >
@@ -101,7 +114,16 @@ template:
           ampel: "{{ fenster[1].ampel if fenster | count > 1 else none }}"
           details: >
             {% set f = fenster[1] if fenster | count > 1 else none %}
-            {% if f %}Boden {{ f.boden }} kt aus {{ f.richtung }}° · Böen {{ f.boeen }} kt · 750 m {{ f.hoehe750 }} kt aus {{ f.richtung750 }}° · 1500 m {{ f.hoehe1500 }} kt · Regen {{ f.regen }} % · Sicht {{ f.sicht_km }} km · CAPE {{ f.cape }}{% endif %}
+            {% if f %}Boden {{ f.boden }} kt aus {{ f.richtung }}° · Böen {{ f.boeen }} kt · 750 m {{ f.hoehe750 }} kt aus {{ f.richtung750 }}° · 1500 m {{ f.hoehe1500 }} kt · Regen {{ f.regen }} % · Sicht {{ f.sicht_km }} km · tiefe Wolken {{ f.wolken_tief }} % · CAPE {{ f.cape }}{% endif %}
+
+input_number:
+  ballon_wolken_tief_max:
+    name: "Ballon: tiefe Bewölkung max. (Hochnebel)"
+    min: 50
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+    icon: mdi:weather-fog
 
 input_boolean:
   dash_wetter_karte:

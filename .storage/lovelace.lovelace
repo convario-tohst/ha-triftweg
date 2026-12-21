@@ -9050,6 +9050,64 @@
               "cards": [
                 {
                   "type": "heading",
+                  "heading": "Sauna außen",
+                  "icon": "mdi:pine-tree"
+                },
+                {
+                  "type": "tile",
+                  "entity": "select.melder_sauna_aussen",
+                  "name": "Präsenzmelder Sauna außen",
+                  "icon": "mdi:motion-sensor",
+                  "color": "red",
+                  "features": [
+                    {
+                      "type": "select-options"
+                    }
+                  ],
+                  "features_position": "inline",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.dimmer_aussenbeleuchtung_sauna",
+                  "name": "Außenbeleuchtung",
+                  "color": "amber",
+                  "features": [
+                    {
+                      "type": "light-brightness"
+                    }
+                  ],
+                  "features_position": "inline",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.aussensauna",
+                  "name": "LED-Stripe",
+                  "color": "amber",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.praesenz_sauna_aussen",
+                  "name": "Präsenz",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
                   "heading": "Raumklima",
                   "icon": "mdi:home-thermometer-outline",
                   "heading_style": "subtitle"
