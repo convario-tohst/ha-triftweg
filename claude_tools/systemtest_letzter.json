@@ -18,14 +18,14 @@
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 908 h"
+"i": "letzte Auslösung vor 912 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 132 h"
+"i": "letzte Auslösung vor 135 h"
 },
 {
 "p": 1,
@@ -39,14 +39,7 @@
 "k": "System",
 "t": "Keine neuen Fehler im HA-Log (2 h)",
 "s": "warnung",
-"i": "pymammotion.client: get_stream_subscription for 4FGU1eEjWwWSPRmGYw59kkGMQD returned no data (response=Response(code=5050 | firebase_messaging.fcmpushclient: Unknown error: Incorrect padding, shutting down FcmPushClient.\n"
-},
-{
-"p": 3,
-"k": "Sprache",
-"t": "Stripe Bad Yvonne: Mikrofon für Musik-Effekte aktiv",
-"s": "warnung",
-"i": "PDM digital  - quiet"
+"i": "music_assistant_client.connection: Failed to connect to ws://d5369777-music-assistant:8094/ws: Cannot connect to host d5369777-music-as | pymammotion.client: get_stream_subscription for 4FGU1eEjWwWSPRmGYw59kkGMQD returne"
 },
 {
 "p": 3,
@@ -422,6 +415,13 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
+"t": "Präsenz Präsenz HWR hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Wohnbereich hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
@@ -430,6 +430,27 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Wohnzimmer hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder EG Flur Decke hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Lara Decke hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Malte Decke hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
 },
@@ -471,35 +492,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenz HWR meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder Außensauna meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder EG Flur Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Lara Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Malte Decke meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -3551,6 +3544,13 @@
 {
 "p": 2,
 "k": "Skripte",
+"t": "Skript „Admin: WhatsApp an Familie senden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
 "t": "Skript „Alarm: Anruf über Telegram“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -3608,6 +3608,13 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Alarm: Status senden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alfred: Problem an Tobias melden“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -4931,6 +4938,13 @@
 "p": 3,
 "k": "Sprache",
 "t": "Effekt-Skript: 26 Effektnamen im WLED vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Sprache",
+"t": "Stripe Bad Yvonne: Mikrofon für Musik-Effekte aktiv",
 "s": "ok",
 "i": ""
 },

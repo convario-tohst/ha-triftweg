@@ -1,5 +1,5 @@
 # Systemtest – läuft in HA (claude_tools/systemtest.py), schaltet nichts, nur lesend.
-# Start: Button im Dashboard „Systemtest“, täglich 05:30, 10 min nach HA-Start, und von Claude nach jeder Änderung.
+# Start: Button im Dashboard „Systemtest“, täglich 05:30, 25 min nach HA-Start, und von Claude nach jeder Änderung.
 # Kritische Fehler (Priorität 1: Präsenz & Licht, Konfiguration, KNX) -> Push an Tobias.
 
 shell_command:
@@ -32,7 +32,7 @@ automation:
     actions:
       - if: "{{ trigger.platform == 'homeassistant' }}"
         then:
-          - delay: "00:10:00"
+          - delay: "00:25:00"  # 21.12.: Feuchte-Mittelwerte brauchen nach Start 10 min + neue Messwerte
       - action: shell_command.systemtest
 
   - id: systemtest_kritisch_melden

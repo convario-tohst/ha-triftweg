@@ -294,6 +294,18 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:schalte das gartenlicht ein
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261221T154639Z
+UID:b658b6bc-fd55-11f1-af2f-d83addc0128c
+CREATED:20261221T154639Z
+DESCRIPTION:{"dienst":"light.turn_on"\,"ziel":["light.aussenbeleuchtung_gar
+ ten"]\,"daten":{}\,"antwort":"Gartenlicht ist an. Der Garten dankt dir\, 
+ die Nachbarn weniger."\,"anzahl":1}
+DTSTART;TZID=Europe/Berlin:20261221T164639
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:du sollst das gartenlicht einschalten
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
