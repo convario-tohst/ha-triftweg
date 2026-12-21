@@ -60,10 +60,8 @@ template:
         device_class: occupancy
         # Nur noch Melder Wohnzimmer 1.1.23 (0/7/6). Einen 2. Melder Essen (1.1.31, 0/7/7) gibt es nicht mehr
         # (23.10.); dessen Phantom-"an" hatte den Wohnbereich nie leer werden lassen.
-        # Sauger unterwegs + Haus abwesend → Melder ignorieren (Sauger löste sonst Licht aus, 26.10.)
-        state: >
-          {{ is_state('binary_sensor.prasenz_wohnzimmer', 'on') and not
-             (is_state('binary_sensor.sauger_unterwegs', 'on') and is_state('input_boolean.haus_abwesend', 'on')) }}
+        # 21.12.: Sauger-Ausnahme entfernt (Staubsauger abgeschafft)
+        state: "{{ is_state('binary_sensor.prasenz_wohnzimmer', 'on') }}"
         # bei KNX-Ausfall nicht "leer" melden (sonst Szene Aus und danach Relax, 18.10.)
         availability: "{{ states('binary_sensor.prasenz_wohnzimmer') not in ['unavailable', 'unknown'] }}"
 

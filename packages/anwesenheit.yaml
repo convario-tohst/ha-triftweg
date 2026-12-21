@@ -29,7 +29,7 @@ template:
         device_class: motion
         delay_off: "00:15:00"
         state: >
-          {% set ring_innen = ['event.flur_bewegung', 'event.mobil_bewegung']
+          {% set ring_innen = ['event.flur_bewegung']
                | map('states') | reject('in', ['unknown', 'unavailable'])
                | map('as_datetime') | select('ne', none)
                | select('gt', now() - timedelta(minutes=15)) | list | count > 0 %}
@@ -55,7 +55,7 @@ template:
         delay_off: "00:15:00"
         state: >
           {# Ring-Innenkameras (Flur, Wohnzimmer) als Bewegung der letzten 15 min #}
-          {% set ring_innen = ['event.flur_bewegung', 'event.mobil_bewegung']
+          {% set ring_innen = ['event.flur_bewegung']
                | map('states') | reject('in', ['unknown', 'unavailable'])
                | map('as_datetime') | select('ne', none)
                | select('gt', now() - timedelta(minutes=15)) | list | count > 0 %}
@@ -81,9 +81,7 @@ template:
             {% set q = p.attributes.source | default('') %}
             {% if q and states[q] is not none and (now() - states[q].last_updated).total_seconds() < 7200 %}{% set nh.da = true %}{% endif %}
           {% endfor %}
-          {# Sauger fährt bei Abwesenheit → seine Bewegung ist keine Rückkehr; dann zählen nur Handys #}
-          {% set sauger = is_state('binary_sensor.sauger_unterwegs', 'on') and is_state('input_boolean.haus_abwesend', 'on') %}
-          {{ nh.da or ((ns.an or ring_innen) and not sauger) }}
+          {{ nh.da or ns.an or ring_innen }}
         attributes:
           handys_zu_hause: >
             {% set ns3 = namespace(l=[]) %}
@@ -245,7 +243,6 @@ automation:
         {{ not medien or (now() - states.binary_sensor.bewegung_im_haus.last_changed).total_seconds() > 4500 }}
       - "{{ not is_state('switch.saunaofen', 'on') }}"
       - "{{ not is_state('input_boolean.disco', 'on') }}"
-      - "{{ not is_state('binary_sensor.sauger_unterwegs', 'on') }}"
     actions:
       - action: script.haus_verlassen
       - action: logbook.log
@@ -276,7 +273,7 @@ automation:
         to: "on"
         id: bewegung
       - trigger: state
-        entity_id: [event.flur_bewegung, event.mobil_bewegung]
+        entity_id: [event.flur_bewegung]
         not_from: ["unavailable", "unknown"]
         not_to: ["unavailable", "unknown"]
         id: bewegung
@@ -285,8 +282,6 @@ automation:
         entity_id: input_boolean.haus_abwesend
         state: "on"
         for: "00:05:00" # erst 5 min nach dem Verlassen scharf
-      # Bewegung, während der Sauger fährt, ist keine Rückkehr (26.10.)
-      - "{{ trigger.id == 'handy' or not is_state('binary_sensor.sauger_unterwegs', 'on') }}"  # 20.12.: Sauger-Integration entfernt
     actions:
       - action: input_boolean.turn_off
         target: { entity_id: input_boolean.haus_abwesend }
