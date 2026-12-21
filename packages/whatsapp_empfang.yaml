@@ -322,6 +322,17 @@ automation:
                   language: de
                   text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}] {{ frage if frage else 'Hallo!' }}"
                   conversation_id: "{{ konv_id if konv_id not in ['', 'unknown', 'unavailable'] else 'wa_' ~ kanal ~ '_' ~ (now().timestamp() | int) }}"
+              # 21.12.: API-Fehler (z. B. altes Gespräch passt nicht mehr zum Agenten) → einmal mit frischem Gespräch neu versuchen
+              - if: "{{ antwort is not defined or antwort.response.response_type | default('error') == 'error' or 'API error' in (antwort.response.speech.plain.speech | default('')) }}"
+                then:
+                  - action: conversation.process
+                    continue_on_error: true
+                    response_variable: antwort
+                    data:
+                      agent_id: "{{ 'conversation.alfred_admin' if admin else 'conversation.claude_conversation' }}"
+                      language: de
+                      text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}] {{ frage if frage else 'Hallo!' }}"
+                      conversation_id: "wa_{{ kanal }}_{{ now().timestamp() | int }}"
               - action: input_boolean.turn_off
                 target: { entity_id: input_boolean.alfred_admin_freigabe }
               - action: input_text.set_value
@@ -330,7 +341,9 @@ automation:
               - action: script.whatsapp_senden
                 data:
                   an: "{{ [wer] if wer and not gruppe else ['tobias', 'yvonne', 'malte'] }}"
-                  text: "{{ antwort.response.speech.plain.speech | default('Da hat bei mir etwas gehakt – versuch es bitte nochmal.') }}"
+                  text: >-
+                    {% set t = antwort.response.speech.plain.speech | default('') if antwort is defined else '' %}
+                    {{ t if t and 'API error' not in t and 'Error code' not in t else '🎩 Da hat bei mir gerade etwas gehakt – bitte schick es nochmal.' }}
           # Hilfe
           - conditions: "{{ wort in ['hilfe', 'help', 'befehle'] }}"
             sequence:
