@@ -22,17 +22,17 @@
 },
 {
 "p": 2,
-"k": "System",
-"t": "19 wichtige Dienste vorhanden",
+"k": "Skripte",
+"t": "Skript „Admin: Systemüberblick / Backup“: Entitäten vorhanden",
 "s": "fehler",
-"i": "['script.sauger_raeume', 'roborock.get_maps']"
+"i": "sensor.cpu_temperature"
 },
 {
 "p": 2,
 "k": "System",
-"t": "44 Vorlagen-Sensoren liefern Werte",
+"t": "19 wichtige Dienste vorhanden",
 "s": "fehler",
-"i": "['sensor.feuchte_eg', 'sensor.feuchte_innen', 'sensor.feuchte_og']"
+"i": "['script.sauger_raeume', 'roborock.get_maps']"
 },
 {
 "p": 3,
@@ -42,25 +42,25 @@
 "i": "fehlt"
 },
 {
+"p": 3,
+"k": "Sprache",
+"t": "Voice PE: Weckwort aktiv (Ludwig oder Okay Nabu)",
+"s": "fehler",
+"i": "Hey Alfred"
+},
+{
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 880 h"
+"i": "letzte Auslösung vor 899 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 104 h"
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Wohnzimmer: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
-"s": "warnung",
-"i": "letzte Auslösung vor 413 h"
+"i": "letzte Auslösung vor 123 h"
 },
 {
 "p": 1,
@@ -71,10 +71,108 @@
 },
 {
 "p": 2,
-"k": "System",
-"t": "Keine neuen Fehler im HA-Log (2 h)",
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "homeassistant.components.script.startwort_aufnahme: Startwort-Aufnahme starten: Repeat at step 6: Error executing script. Error for call_service at pos  | pymammotion.client: get_stream_subscription for 4FGU1eEjWwWSPRmGY"
+"i": "1.0, 15 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Flur EG aktuell",
+"s": "warnung",
+"i": "1.0, 10 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Flur OG aktuell",
+"s": "warnung",
+"i": "1.0, 9 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Gästebad aktuell",
+"s": "warnung",
+"i": "0.36, 6 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Gästebad Wand aktuell",
+"s": "warnung",
+"i": "1.0, 13 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit HWR aktuell",
+"s": "warnung",
+"i": "5.0, 10 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Lara aktuell",
+"s": "warnung",
+"i": "1.0, 9 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Malte aktuell",
+"s": "warnung",
+"i": "1.0, 10 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
+"s": "warnung",
+"i": "6.0, 6 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Schlafzimmer aktuell",
+"s": "warnung",
+"i": "1.0, 12 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Malte aktuell",
+"s": "warnung",
+"i": "7.9, 6 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Bad Yvonne aktuell",
+"s": "warnung",
+"i": "20.25, 10 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Flur EG aktuell",
+"s": "warnung",
+"i": "20.76, 7 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Gästebad aktuell",
+"s": "warnung",
+"i": "19.25, 7 h alt"
+},
+{
+"p": 3,
+"k": "Sprache",
+"t": "Stripe Bad Yvonne: Mikrofon für Musik-Effekte aktiv",
+"s": "warnung",
+"i": "PDM digital  - quiet"
 },
 {
 "p": 3,
@@ -82,6 +180,13 @@
 "t": "Keine nicht erreichbaren Geräte für Sprache freigegeben",
 "s": "warnung",
 "i": "['binary_sensor.browser_mod_3e0dce36_bbb3f0cb', 'binary_sensor.browser_mod_5bc0dd37_30fa0ee0', 'binary_sensor.browser_mod_eb83467f_09ef7959', 'binary_sensor.waschtrockner_door', 'light.browser_mod_3e0dce36_bbb3f0cb_scree"
+},
+{
+"p": 2,
+"k": "Anwesenheit",
+"t": "Handy Yvonne Ohst meldet sich",
+"s": "info",
+"i": "seit 5.1 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -171,6 +276,41 @@
 "p": 3,
 "k": "Ausgeschaltete Automationen",
 "t": "„Lüftung: Boost bei Badbenutzung“ ist ausgeschaltet",
+"s": "info",
+"i": ""
+},
+{
+"p": 3,
+"k": "Ausgeschaltete Automationen",
+"t": "„Lüftung: Filterwechsel-Hinweis“ ist ausgeschaltet",
+"s": "info",
+"i": ""
+},
+{
+"p": 3,
+"k": "Ausgeschaltete Automationen",
+"t": "„Präsenz Malte“ ist ausgeschaltet",
+"s": "info",
+"i": ""
+},
+{
+"p": 3,
+"k": "Ausgeschaltete Automationen",
+"t": "„Präsenz Lara“ ist ausgeschaltet",
+"s": "info",
+"i": ""
+},
+{
+"p": 3,
+"k": "Ausgeschaltete Automationen",
+"t": "„Präsenz Schlafzimmer“ ist ausgeschaltet",
+"s": "info",
+"i": ""
+},
+{
+"p": 3,
+"k": "Ausgeschaltete Automationen",
+"t": "„WhatsApp: Lüftungsfilter fällig (montags)“ ist ausgeschaltet",
 "s": "info",
 "i": ""
 },
@@ -408,13 +548,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Bad belegt hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Bewegung im Haus hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
@@ -423,20 +556,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Bad Yvonne hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Flur OG hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
 },
@@ -457,7 +576,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder EG Flur Decke hängt nicht auf 'besetzt'",
+"t": "Präsenz Präsenzmelder OG Lara Decke hängt nicht auf 'besetzt'",
 "s": "ok",
 "i": ""
 },
@@ -471,7 +590,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder Sauna hängt nicht auf 'besetzt'",
+"t": "Präsenz Bad belegt meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -486,6 +605,20 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Ankleide Tobias meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Bad Yvonne meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Flur OG meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -513,7 +646,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Lara Decke meldet Bewegung (48 h)",
+"t": "Präsenz Präsenzmelder EG Flur Decke meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -521,6 +654,13 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder OG Schlafzimmer Decke meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder Sauna meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -737,27 +877,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "„Präsenz Malte“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Malte“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Malte“: lief zuletzt erfolgreich (72 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -814,27 +933,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "„Präsenz Lara“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Lara“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Lara“: lief zuletzt erfolgreich (72 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "„Präsenz: Raum leer -> Licht aus“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -850,27 +948,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Präsenz: Raum leer -> Licht aus“: lief zuletzt erfolgreich (72 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Schlafzimmer“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Schlafzimmer“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "„Präsenz Schlafzimmer“: lief zuletzt erfolgreich (72 h)",
 "s": "ok",
 "i": ""
 },
@@ -933,7 +1010,14 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "18 Präsenz-Licht-Automationen erkannt",
+"t": "„Wohnzimmer: Licht nach Präsenz“: lief zuletzt erfolgreich (72 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "15 Präsenz-Licht-Automationen erkannt",
 "s": "ok",
 "i": ""
 },
@@ -969,20 +1053,6 @@
 "p": 2,
 "k": "Anwesenheit",
 "t": "Handy Malte Ohst meldet sich",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Anwesenheit",
-"t": "Handy Tobias Ohst meldet sich",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Anwesenheit",
-"t": "Handy Yvonne Ohst meldet sich",
 "s": "ok",
 "i": ""
 },
@@ -1059,6 +1129,20 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„Alarm: Innenkameras nur bei scharfer Anlage aufzeichnen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Innenkameras nur bei scharfer Anlage aufzeichnen“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„Alarm: Kamera offline bei scharfer Anlage“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -1067,6 +1151,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alarm: Kamera offline bei scharfer Anlage“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Knöpfe in der Push-Mitteilung“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Knöpfe in der Push-Mitteilung“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -1123,6 +1221,34 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alarm: unscharf, wenn die Familie heimkommt“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred-Admin: Freigabe automatisch aus“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred-Admin: Freigabe automatisch aus“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred-Admin: pausierte Automationen wieder einschalten“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred-Admin: pausierte Automationen wieder einschalten“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -1396,6 +1522,62 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Bad Yvonne: Wohlfühl-Effekte (beim Einschalten + alle 10 min)“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Morgen-Briefing bei erster Bewegung“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Morgen-Briefing bei erster Bewegung“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Paket an der Außensauna“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Paket an der Außensauna“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Paket-Erinnerung abends“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Paket-Erinnerung abends“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Paket-Status nachts zurücksetzen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Butler: Paket-Status nachts zurücksetzen“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -1710,14 +1892,14 @@
 {
 "p": 2,
 "k": "Automationen",
-"t": "„Lüftung: Filterwechsel-Hinweis“: Entitäten vorhanden",
+"t": "„Lüftung: Filtermeldungen wieder einschalten (10.01.)“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
 {
 "p": 2,
 "k": "Automationen",
-"t": "„Lüftung: Filterwechsel-Hinweis“: ohne Laufzeitfehler (24 h)",
+"t": "„Lüftung: Filtermeldungen wieder einschalten (10.01.)“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -2152,6 +2334,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Raumfeuchte: Warnung bei dauerhaft zu feucht“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Reise: Zugverbindung überwachen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Reise: Zugverbindung überwachen“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -2620,28 +2816,14 @@
 {
 "p": 2,
 "k": "Automationen",
-"t": "„WhatsApp: Klingel bei Abwesenheit“: Entitäten vorhanden",
+"t": "„WhatsApp: Klingel (immer, mit Bild)“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
 {
 "p": 2,
 "k": "Automationen",
-"t": "„WhatsApp: Klingel bei Abwesenheit“: ohne Laufzeitfehler (24 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„WhatsApp: Lüftungsfilter fällig (montags)“: Entitäten vorhanden",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Automationen",
-"t": "„WhatsApp: Lüftungsfilter fällig (montags)“: ohne Laufzeitfehler (24 h)",
+"t": "„WhatsApp: Klingel (immer, mit Bild)“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -2670,6 +2852,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„WhatsApp: Sauna ist warm“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Wohnzimmer: Licht nach Präsenz automatisch wieder an“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Wohnzimmer: Licht nach Präsenz automatisch wieder an“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -3047,76 +3243,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Bad Yvonne aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Flur EG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Flur OG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Gästebad Wand aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit HWR aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Lara aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Malte aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Schlafzimmer aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "ok",
 "i": ""
@@ -3180,13 +3306,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Malte aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Taupunkt Sauna Aufenthaltsraum aktuell",
 "s": "ok",
 "i": ""
@@ -3216,27 +3335,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur Bad OG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Bad Yvonne aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Flur EG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Gästebad aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3383,6 +3481,48 @@
 {
 "p": 2,
 "k": "Skripte",
+"t": "Skript „Admin: Automation schalten / pausieren“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Admin: Automationen finden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Admin: Familie & Reisebegleitung“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Admin: Hinweise anzeigen/entfernen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Admin: Status von Geräten/Sensoren“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alarm: Anruf über Telegram“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
 "t": "Skript „Alarm: beenden / unscharf“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -3391,6 +3531,27 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Alarm: Besuchsmodus (pausieren)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alarm: Durchsage in Schleife“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alarm: Notfallkontakte benachrichtigen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alarm: kritische Push-Mitteilung“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -3440,6 +3601,13 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Einkauf: Vorschläge aktualisieren“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Einkaufsliste per WhatsApp schicken“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -3552,6 +3720,13 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Malte LED: Profil abspielen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Morgen-Briefing senden“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -3754,6 +3929,27 @@
 {
 "p": 2,
 "k": "Skripte",
+"t": "Skript „Reise beenden (Zugbegleitung)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Reise: Nachricht an Reisende“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Reise planen (Zugbegleitung)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
 "t": "Skript „Ring wieder laut schalten“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -3824,7 +4020,35 @@
 {
 "p": 2,
 "k": "Skripte",
+"t": "Skript „WhatsApp an Gruppe Family (als Alfred)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
 "t": "Skript „WhatsApp senden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „WhatsApp-Sprachnachricht senden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "System",
+"t": "48 Vorlagen-Sensoren liefern Werte",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "System",
+"t": "Keine neuen Fehler im HA-Log (2 h)",
 "s": "ok",
 "i": ""
 },
@@ -4685,21 +4909,7 @@
 {
 "p": 3,
 "k": "Sprache",
-"t": "Stripe Bad Yvonne: Mikrofon für Musik-Effekte aktiv",
-"s": "ok",
-"i": ""
-},
-{
-"p": 3,
-"k": "Sprache",
 "t": "Voice PE: Sprechpausen-Erkennung geduldig (relaxed)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 3,
-"k": "Sprache",
-"t": "Voice PE: Weckwort aktiv (Ludwig oder Okay Nabu)",
 "s": "ok",
 "i": ""
 },
