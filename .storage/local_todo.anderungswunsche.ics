@@ -1214,6 +1214,41 @@ SEQUENCE:0
 STATUS:NEEDS-ACTION
 SUMMARY:Alfred: Test der Problem-Meldung – bitte ignorieren
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261222T125702Z
+UID:2ea499e0-fe07-11f1-82be-d83addc0128c
+CREATED:20261222T125702Z
+DESCRIPTION:22.12. 13:57 – Paul (Gruppe Family): „Alfred du Must das bei 
+ denen übernehmen sonst fahren die erst um 20:00 los“
+DTSTART;TZID=Europe/Berlin:20261222T135702
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Paul bittet Alfred\, bei "denen" etwas zu übernehmen\, 
+ damit sie nicht erst um 20:00 losfahren. Unklar\, worum es geht\,...
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261222T125754Z
+UID:4d6dbbfe-fe07-11f1-82be-d83addc0128c
+CREATED:20261222T125754Z
+DESCRIPTION:22.12. 13:57 – Paul (Gruppe Family): „Du sollst ihnen sagen\, 
+ wann sie mit den Packen und so wann die losfahren sollen Alfred an Tobias“
+DTSTART;TZID=Europe/Berlin:20261222T135754
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Paul möchte\, dass Alfred der Familie (Tobias) sagt\, wann 
+ sie packen und losfahren sollen\, damit sie nicht erst um...
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261222T174736Z
+UID:c65afd24-fe2f-11f1-82be-d83addc0128c
+CREATED:20261222T174736Z
+DESCRIPTION:22.12. 18:47 – Paul (Gruppe Family): „Wann fahrt ihr los?“
+DTSTART;TZID=Europe/Berlin:20261222T184736
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Paul fragt in der Gruppe "Wann fahrt ihr los?" – Reisepläne
+  darf/kann ich nicht beantworten\, bitte direkt klären.
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
