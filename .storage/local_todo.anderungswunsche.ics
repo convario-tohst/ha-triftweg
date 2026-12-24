@@ -1378,6 +1378,18 @@ STATUS:NEEDS-ACTION
 SUMMARY:Alfred: Yvonne bittet in der Gruppe\, den Schlüssel mitzubringen – 
  kann ich nicht (keine Hände\, kein Hauszugriff)\; evtl. war...
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T221006Z
+UID:c65fd872-ffe6-11f1-82be-d83addc0128c
+CREATED:20261224T221006Z
+DESCRIPTION:24.12. 23:10 – Tobias Ohst (Gruppe Family): „Zu welchen 
+ Uhrzeiten wird es denn regnen und wie viel“
+DTSTART;TZID=Europe/Berlin:20261224T231006
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Keine verlässliche stündliche Regenprognose für Oldenburg 
+ (Uhrzeiten/Menge) gefunden\, Suchergebnisse widersprüchlich/veraltet
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

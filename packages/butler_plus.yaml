@@ -18,6 +18,23 @@ input_boolean:
 input_datetime:
   lernquiz_zeit: { name: "Lern-Quiz Uhrzeit", has_date: false, has_time: true }
 
+template:
+  # 25.12.: Chatverlauf je WhatsApp-Chat (letzte 14 Nachrichten), damit Alfred sich an das Gespräch erinnert
+  - triggers:
+      - trigger: event
+        event_type: alfred_verlauf
+    sensor:
+      - name: "Alfred Verlauf"
+        unique_id: alfred_chat_verlauf
+        icon: mdi:forum
+        state: "{{ now().isoformat() }}"
+        attributes:
+          verlauf: >
+            {% set alt = (this.attributes.verlauf if this.attributes is defined and this.attributes.verlauf is defined else {}) %}
+            {% set k = trigger.event.data.kanal | default('?') | string %}
+            {% set liste = (alt.get(k, []) + [{'ts': now().timestamp() | int, 'zeit': now().strftime('%d.%m. %H:%M'), 'wer': (trigger.event.data.wer | default('?') | string)[:40], 'text': (trigger.event.data.text | default('') | string | replace('\n', ' '))[:300]}])[-14:] %}
+            {{ dict(alt, **{k: liste}) }}
+
 script:
   # ------------------------------------------------------------------ Aktionszeilen aus Alfreds Antwort ausführen
   alfred_aktionen:
@@ -29,17 +46,20 @@ script:
       person: { name: Person, selector: { text: } }
       wer: { name: "tobias/yvonne/malte (sonst leer)", selector: { text: } }
       reise_erlaubt: { name: "REISE-Zeilen ausführen", selector: { boolean: } }
+      kanal: { name: "Chat-Kanal (für privates Gedächtnis)", selector: { text: } }
     variables:
-      zeilen: "{{ (antwort | default('') | string).split('\n') | map('trim') | select('match', '^(ERINNERUNG|LISTE|REISE|QUIZ)\\|') | list }}"
+      zeilen: "{{ (antwort | default('') | string).split('\n') | map('trim') | select('match', '^(ERINNERUNG|LISTE|REISE|QUIZ|MERKEN|VERGISS)\\|') | list }}"
       erinnerungen: "{{ zeilen | select('match', '^ERINNERUNG\\|') | list }}"
       listen: "{{ zeilen | select('match', '^LISTE\\|') | list }}"
       reisen: "{{ zeilen | select('match', '^REISE\\|') | list if reise_erlaubt | default(false) else [] }}"
       quiz: "{{ zeilen | select('match', '^QUIZ\\|') | list }}"
+      merken: "{{ zeilen | select('match', '^MERKEN\\|') | list }}"
+      vergiss: "{{ zeilen | select('match', '^VERGISS\\|') | list }}"
       text_sauber: >-
         {% set ns = namespace(l=[]) %}
         {% for z in (antwort | default('') | string).split('\n') %}
           {% set t = z | trim %}
-          {% if not (t is match('^(ERINNERUNG|LISTE|QUIZ)\\|') or (reise_erlaubt | default(false) and t is match('^REISE\\|'))) %}{% set ns.l = ns.l + [z] %}{% endif %}
+          {% if not (t is match('^(ERINNERUNG|LISTE|QUIZ|MERKEN|VERGISS)\\|') or (reise_erlaubt | default(false) and t is match('^REISE\\|'))) %}{% set ns.l = ns.l + [z] %}{% endif %}
         {% endfor %}
         {{ ns.l | join('\n') | trim }}
       ziel: "{{ nummer | default('') | string }}"
@@ -80,6 +100,43 @@ script:
                       continue_on_error: true
                       target: { entity_id: todo.family_planung }
                       data: { item: "{{ eintrag }}", status: completed }
+      # 25.12.: Langzeitgedächtnis – vergessen
+      - if: "{{ vergiss | count > 0 }}"
+        then:
+          - action: todo.get_items
+            continue_on_error: true
+            target: { entity_id: todo.alfred_gedaechtnis }
+            data: { status: needs_action }
+            response_variable: gd
+          - repeat:
+              for_each: "{{ vergiss }}"
+              sequence:
+                - variables:
+                    stich: "{{ (repeat.item.split('|')[1] | default('') | trim | lower) }}"
+                    treffer: "{{ ((gd['todo.alfred_gedaechtnis']['items'] if gd is defined and gd['todo.alfred_gedaechtnis'] is defined else []) | map(attribute='summary') | select('search', stich, ignorecase=True) | list)[:3] if stich | length >= 3 else [] }}"
+                - repeat:
+                    for_each: "{{ treffer }}"
+                    sequence:
+                      - action: todo.update_item
+                        continue_on_error: true
+                        target: { entity_id: todo.alfred_gedaechtnis }
+                        data: { item: "{{ repeat.item }}", status: completed }
+      # 25.12.: Langzeitgedächtnis – merken
+      - repeat:
+          for_each: "{{ merken[:5] }}"
+          sequence:
+            - variables:
+                t: "{{ repeat.item.split('|') }}"
+                eintrag: "{{ ((t[1] | default('') | trim) ~ ': ' ~ (t[2] | default('') | trim)) | truncate(200) }}"
+                privat: "{{ (t[3] | default('') | trim | lower) == 'privat' }}"
+            - if: "{{ (t[2] | default('') | trim) != '' }}"
+              then:
+                - action: todo.add_item
+                  continue_on_error: true
+                  target: { entity_id: todo.alfred_gedaechtnis }
+                  data:
+                    item: "{{ eintrag }}"
+                    description: "{{ {'sicht': (kanal | default('') if privat else 'alle'), 'von': person | default(''), 'datum': now().strftime('%Y-%m-%d')} | tojson }}"
       # Lern-Quiz-Ergebnisse
       - repeat:
           for_each: "{{ quiz }}"
@@ -166,6 +223,38 @@ script:
           text: "{{ text | truncate(600) }} ### LÖSUNG (geheim): {{ loesung }}"
 
 automation:
+  # 25.12.: Geburtstage aus Alfreds Gedächtnis – morgens Hinweis an Tobias (und Yvonne), am Vortag Vorwarnung
+  - id: alfred_geburtstage
+    alias: "Alfred: Geburtstage aus dem Gedächtnis"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "08:15:00"
+    actions:
+      - action: todo.get_items
+        target: { entity_id: todo.alfred_gedaechtnis }
+        data: { status: needs_action }
+        response_variable: gd
+      - variables:
+          heute: "{{ now().strftime('%d.%m.') }}"
+          morgen: "{{ (now() + timedelta(days=1)).strftime('%d.%m.') }}"
+          eintraege: "{{ gd['todo.alfred_gedaechtnis']['items'] | map(attribute='summary') | select('search', 'eburtstag', ignorecase=True) | list }}"
+          heute_l: >-
+            {% set ns = namespace(l=[]) %}{% for e in eintraege %}{% set d = e | regex_findall('(\\d{1,2})\\.(\\d{1,2})\\.') %}{% if d and ('%02d.%02d.' | format(d[0][0] | int, d[0][1] | int)) == heute %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{{ ns.l }}
+          morgen_l: >-
+            {% set ns = namespace(l=[]) %}{% for e in eintraege %}{% set d = e | regex_findall('(\\d{1,2})\\.(\\d{1,2})\\.') %}{% if d and ('%02d.%02d.' | format(d[0][0] | int, d[0][1] | int)) == morgen %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{{ ns.l }}
+      - condition: template
+        value_template: "{{ heute_l | count > 0 or morgen_l | count > 0 }}"
+      - repeat:
+          for_each: [tobias, yvonne]
+          sequence:
+            - action: script.whatsapp_senden
+              continue_on_error: true
+              data:
+                an: "{{ repeat.item }}"
+                text: |-
+                  🎩 Guten Morgen! {% if heute_l | count > 0 %}🎂 Heute: {{ heute_l | join(', ') }}.{% endif %}{% if morgen_l | count > 0 %} Morgen: {{ morgen_l | join(', ') }} – Geschenk/Glückwunsch schon geplant?{% endif %}
+            - delay: "00:00:08"
   # ------------------------------------------------------------------ 1) Erinnerungen verschicken
   - id: alfred_erinnerungen_senden
     alias: "Alfred: fällige Erinnerungen per WhatsApp"
