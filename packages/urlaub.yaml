@@ -150,3 +150,30 @@ automation:
             - light.licht_schlafzimmer
             - light.og_bad_tobias_decke
             - light.licht_decke
+
+  # 24.12.: Sicherheitsnetz – ein Simulationslicht darf nie länger als 45 min an bleiben
+  #   (passierte, wenn Automationen neu geladen wurden, während die Simulation wartete: Flur OG blieb 5 h an)
+  - id: urlaub_simulation_max
+    alias: "Urlaub: Simulationslicht nach spätestens 45 min aus"
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.urlaub
+        state: "on"
+      - condition: state
+        entity_id: alarm_control_panel.alarmanlage
+        state: [armed_vacation, armed_away]
+    variables:
+      zu_lange: >
+        {{ states.light | selectattr('entity_id', 'in', ['light.dimmer_wohnzimmer_esstisch', 'light.dimmer_kuche_decke_2', 'light.dimmer_wand_sofa',
+            'light.licht_eg_flur_decke', 'light.dimmer_flur_og', 'light.licht_lara_decke',
+            'light.licht_malte_decke', 'light.licht_schlafzimmer', 'light.og_bad_tobias_decke', 'light.licht_decke'])
+           | selectattr('state', 'eq', 'on') | selectattr('last_changed', 'lt', now() - timedelta(minutes=45)) | map(attribute='entity_id') | list }}
+    actions:
+      - condition: "{{ zu_lange | count > 0 }}"
+      - action: light.turn_off
+        target: { entity_id: "{{ zu_lange }}" }
+      - action: logbook.log
+        data: { name: "Urlaub", message: "Simulationslicht zu lange an, ausgeschaltet: {{ zu_lange | join(', ') }}" }
