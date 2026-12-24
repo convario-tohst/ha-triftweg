@@ -160,6 +160,37 @@ script:
           an: [tobias]
           text: "📣 Notfallkontakte informiert ({{ (kontakte | selectattr('nummer') | map(attribute='name') | list) | join(', ') }}): „{{ text | truncate(160) }}“"
 
+  # 24.12.: aktuelle Bilder der Innenkameras an eine beliebige Nummer (Notfallkontakte per „bilder“)
+  alarm_bilder_an:
+    alias: "Alarm: Kamerabilder an Nummer senden"
+    icon: mdi:camera-burst
+    mode: queued
+    fields:
+      nummer: { name: Nummer, required: true, selector: { text: } }
+    variables:
+      key: !secret textmebot_apikey
+      basis: "{{ now().strftime('%Y%m%d%H%M%S') }}_{{ range(10000, 99999) | random }}{{ range(10000, 99999) | random }}"
+    sequence:
+      - repeat:
+          for_each:
+            - { kamera: camera.vordereingang_live_ansicht, name: "Vordereingang" }
+            - { kamera: camera.wohnzimmer_live_ansicht, name: "Wohnzimmer" }
+            - { kamera: camera.schlafzimmer_live_ansicht, name: "Schlafzimmer" }
+          sequence:
+            - action: camera.snapshot
+              continue_on_error: true
+              target: { entity_id: "{{ repeat.item.kamera }}" }
+              data: { filename: "/config/www/wa/{{ basis }}_{{ repeat.index }}.jpg" }
+            - delay: 3
+            - action: rest_command.whatsapp_bild
+              continue_on_error: true
+              data:
+                nummer: "{{ nummer }}"
+                key: "{{ key }}"
+                text: "📷 {{ repeat.item.name }} {{ now().strftime('%H:%M') }}"
+                bild: "https://z9710uqynjezlpjjub1a3oqsaa4rzec2.ui.nabu.casa/local/wa/{{ basis }}_{{ repeat.index }}.jpg"
+            - delay: 6
+
   # 20.12.: Telegram-Anruf an die Familie (CallMeBot liest den Text vor)
   alarm_anrufen:
     alias: "Alarm: Anruf über Telegram"
@@ -620,6 +651,7 @@ automation:
                     🚨 Notfall bei Familie Ohst (Triftweg 106, Oldenburg): Die Alarmanlage hat ausgelöst
                     ({{ states('input_text.alarm_ausloeser') }}) und die Familie reagiert nicht. Bitte Tobias anrufen
                     (0171 1730658) oder vorsichtig von außen nachsehen – nicht allein hineingehen, im Zweifel 110.
+                    Antworte mir hier einfach mit „gesehen“ / „ich fahre hin“, „bilder“ (Kamerabilder), „sirene“ / „sirene aus“ oder „aus“ (Anlage unscharf).
               - action: input_boolean.turn_on
                 target: { entity_id: input_boolean.alarm_notfall_informiert }
           # Bilder der drei Innenkameras, alle 3 min erneut (3 Runden)

@@ -51,13 +51,20 @@ automation:
         {% set dn = states('input_text.wa_nummer_dieter') %}{% set pn = states('input_text.wa_nummer_paul') %}{% set alle = dict(verwandte_datei, dieter=(dn if dn | length > 9 else verwandte_datei.get('dieter', '')), paul=(pn if pn | length > 9 else verwandte_datei.get('paul', ''))) %}
         {% for k, v in alle.items() if (v | string | regex_replace('[^0-9]', '')) == (von | string) and (von | string) | length > 6 %}{% set ns.w = k %}{% endfor %}
         {{ ns.w if not wer else '' }}
+      # 24.12.: Notfallkontakte (enge Freunde) – dürfen Alfred alles fragen und die Alarmanlage steuern
+      notfall_datei: !include ../notfallkontakte.yaml
+      notfall_name: >
+        {% set ns = namespace(n='') %}
+        {% for k in notfall_datei if (k.nummer | default('') | string | regex_replace('[^0-9]', '')) == (von | string) and (von | string) | length > 6 %}{% set ns.n = k.name %}{% endfor %}
+        {{ ns.n if not wer else '' }}
+      freund: "{{ (notfall_name.split(' ')[0] | lower) if notfall_name and not verwandt else '' }}"
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
       befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm', 'scharf', 'alarm an', 'alarm scharf', 'unscharf', 'alarm unscharf', 'status', 'alarm status', 'alarm', 'besuch', 'besuch h', 'besuch std', 'besuch stunden', 'besuch min', 'gesehen', 'ok', 'okay', 'ich kümmere mich', 'liste', 'einkaufsliste', 'einkauf', 'reingeholt', 'paket reingeholt', 'paket drin', 'kein paket', 'briefing', 'guten morgen']
     conditions:
       # nur Familie, nur Text
-      - "{{ (wer != '' or verwandt != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
+      - "{{ (wer != '' or verwandt != '' or freund != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
     actions:
       - action: logbook.log
         data:
@@ -131,10 +138,79 @@ automation:
                   key: "{{ key }}"
                   text: "{{ antworttext }}"
           # 20.12.: Direktnachricht der erweiterten Familie → Alfred-Familie (Butler, kein Hauszugriff) + Reisebegleitung
-          - conditions: "{{ verwandt != '' and (gid | string) == '' and not gruppe }}"
+          - conditions: "{{ (verwandt != '' or freund != '') and (gid | string) == '' and not gruppe }}"
             sequence:
               - variables:
-                  person: "{{ verwandt | capitalize }}"
+                  person: "{{ (verwandt or freund) | capitalize }}"
+                  ist_notfall: "{{ notfall_name != '' }}"
+                  alarm_befehl: >-
+                    {% set w = wort %}
+                    {% if w in ['aus', 'alarm aus', 'unscharf', 'alarm unscharf', 'fehlalarm', 'entwarnung'] %}aus
+                    {% elif w in ['sirene aus', 'sirenen aus', 'sirene stopp', 'ruhe'] %}sirene_aus
+                    {% elif w in ['sirene', 'sirene an', 'sirenen an'] %}sirene
+                    {% elif w in ['gesehen', 'ok', 'okay', 'ich kümmere mich', 'ich fahre hin', 'bin unterwegs', 'alles ok', 'alles gut'] %}gesehen
+                    {% elif w in ['bilder', 'bild', 'kamera', 'kameras', 'status', 'alarm status'] %}bilder
+                    {% elif w in ['scharf', 'alarm an', 'alarm scharf'] %}scharf
+                    {% endif %}
+              # 24.12.: Alarm-Befehle der Notfallkontakte (Susanne, Thea, Stephan, Stefan)
+              - if: "{{ ist_notfall and alarm_befehl | trim != '' }}"
+                then:
+                  - choose:
+                      - conditions: "{{ alarm_befehl | trim == 'aus' }}"
+                        sequence:
+                          - action: script.alarm_beenden
+                            continue_on_error: true
+                            data: { von: "{{ person }}" }
+                      - conditions: "{{ alarm_befehl | trim == 'sirene' }}"
+                        sequence:
+                          - action: script.alarm_sirene
+                            continue_on_error: true
+                            data: { von: "{{ person }}" }
+                      - conditions: "{{ alarm_befehl | trim == 'sirene_aus' }}"
+                        sequence:
+                          - action: siren.turn_off
+                            continue_on_error: true
+                            target: { entity_id: "{{ states.siren | map(attribute='entity_id') | list }}" }
+                          - action: input_boolean.turn_off
+                            target: { entity_id: input_boolean.alarm_sirene_aktiv }
+                          - action: script.turn_off
+                            continue_on_error: true
+                            target: { entity_id: script.alarm_durchsage_schleife }
+                      - conditions: "{{ alarm_befehl | trim == 'gesehen' }}"
+                        sequence:
+                          - action: input_boolean.turn_on
+                            target: { entity_id: input_boolean.alarm_quittiert }
+                      - conditions: "{{ alarm_befehl | trim == 'bilder' }}"
+                        sequence:
+                          - action: script.alarm_bilder_an
+                            continue_on_error: true
+                            data: { nummer: "+{{ von }}" }
+                      - conditions: "{{ alarm_befehl | trim == 'scharf' }}"
+                        sequence:
+                          - action: script.alarm_scharf
+                            continue_on_error: true
+                            data: { von: "{{ person }}" }
+                  - delay: 2
+                  - variables:
+                      zustand: >-
+                        {{ {'disarmed': 'unscharf', 'armed_away': 'scharf', 'armed_vacation': 'scharf (Urlaub)', 'armed_night': 'scharf (Nacht)',
+                            'arming': 'wird scharf', 'pending': 'Eintrittsverzögerung', 'triggered': 'ALARM'}.get(states('alarm_control_panel.alarmanlage'), states('alarm_control_panel.alarmanlage')) }}
+                      quittung: >-
+                        {{ {'aus': '✅ Danke, ' ~ person ~ '! Alarmanlage ist jetzt unscharf, Sirenen aus. Tobias weiß Bescheid.',
+                            'sirene': '🚨 Sirenen laufen, ' ~ person ~ '. Mit „sirene aus“ stoppen, mit „aus“ alles beenden.',
+                            'sirene_aus': '🔇 Sirenen sind aus, die Anlage bleibt ' ~ zustand ~ '.',
+                            'gesehen': '👍 Danke, ' ~ person ~ ' – ich gebe Tobias Bescheid, dass du dich kümmerst. Die Erinnerungen stoppen.',
+                            'bilder': '📷 Bilder kommen gleich. Anlage: ' ~ zustand ~ '.',
+                            'scharf': '🛡️ Alarmanlage wird scharf geschaltet.'}[alarm_befehl | trim] }}
+                  - action: rest_command.whatsapp_an
+                    data: { empfaenger: "+{{ von }}", key: "{{ key }}", text: "{{ quittung }}" }
+                  - delay: 6
+                  - action: script.whatsapp_senden
+                    data:
+                      an: [tobias]
+                      text: "👥 {{ notfall_name }} hat per WhatsApp „{{ (roh.get('message') or '') | string | truncate(40) }}“ geschickt → {{ alarm_befehl | trim }}. Anlage jetzt: {{ zustand }}."
+                  - stop: "Alarm-Befehl Notfallkontakt"
+              - variables:
                   reise: "{{ state_attr('sensor.reise', 'daten') or {} }}"
                   reise_aktiv: "{{ is_state('sensor.reise', 'aktiv') }}"
                   letzte: "{{ (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).get(von | string, {}) }}"
@@ -146,9 +222,9 @@ automation:
                 data:
                   agent_id: conversation.alfred_familie
                   language: de
-                  conversation_id: "wa_direkt_{{ verwandt }}_{{ now().strftime('%Y%m%d') }}"
+                  conversation_id: "wa_direkt_{{ verwandt or freund }}_{{ now().strftime('%Y%m%d') }}"
                   text: >-
-                    [WhatsApp direkt an dich von {{ person }}. Antworte immer, persönlich und kurz.
+                    [WhatsApp direkt an dich von {{ person }}{{ ' (enger Freund der Familie und Notfallkontakt – darf dich alles fragen; Alarm-Befehle per Einzelwort: aus, sirene, sirene aus, gesehen, bilder, scharf)' if freund else (' (auch Notfallkontakt; Alarm-Befehle: aus, sirene, sirene aus, gesehen, bilder, scharf)' if notfall_name else '') }}. Antworte immer, persönlich und kurz.
                     Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}{% if letzte %} Deine letzte Nachricht an {{ person }} ({{ letzte.zeit }}) war: „{{ letzte.text }}“ – die aktuelle Nachricht ist vermutlich die Antwort darauf.{% endif %}
                     Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                     Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
@@ -163,9 +239,9 @@ automation:
                     data:
                       agent_id: conversation.alfred_familie
                       language: de
-                      conversation_id: "wa_direkt_{{ verwandt }}_{{ now().timestamp() | int }}"
+                      conversation_id: "wa_direkt_{{ verwandt or freund }}_{{ now().timestamp() | int }}"
                       text: >-
-                        [WhatsApp direkt an dich von {{ person }}. Antworte immer, persönlich und kurz.
+                        [WhatsApp direkt an dich von {{ person }}{{ ' (enger Freund der Familie und Notfallkontakt – darf dich alles fragen; Alarm-Befehle per Einzelwort: aus, sirene, sirene aus, gesehen, bilder, scharf)' if freund else (' (auch Notfallkontakt; Alarm-Befehle: aus, sirene, sirene aus, gesehen, bilder, scharf)' if notfall_name else '') }}. Antworte immer, persönlich und kurz.
                         Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}{% if letzte %} Deine letzte Nachricht an {{ person }} ({{ letzte.zeit }}) war: „{{ letzte.text }}“ – die aktuelle Nachricht ist vermutlich die Antwort darauf.{% endif %}
                         Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                         Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
