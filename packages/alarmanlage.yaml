@@ -442,13 +442,16 @@ automation:
         data: { von: "{{ trigger.to_state.name }} ist zu Hause" }
 
   # Bewegung innen bei scharfer Anlage → Auslösung (mit 30 s Eintrittsverzögerung)
+  # 24.12.: Bestätigung durch einen ZWEITEN Melder nötig (anderer Präsenzmelder oder Ring-Innenkamera innerhalb 3 min).
+  #   Grund: Fehlalarm durch Entfeuchter OG am Flur-OG-Melder (blieb 32 min „an“, daher hilft keine Mindestdauer).
+  #   Einzelne Melder → nur WhatsApp-Hinweis an Tobias. Tür-/Fensterkontakte (später) sollen sofort auslösen.
   - id: alarm_ausloesen_bewegung
     alias: "Alarm: Bewegung innen bei scharfer Anlage"
-    mode: single
-    max_exceeded: silent
+    mode: queued
+    max: 10
     triggers:
       - trigger: state
-        entity_id:
+        entity_id: &innen_melder
           - binary_sensor.prasenzmelder_eg_flur_decke
           - binary_sensor.prasenz_wohnzimmer
           - binary_sensor.prasenz_hwr
@@ -470,15 +473,36 @@ automation:
         not_from: ["unavailable", "unknown"]
     conditions:
       - "{{ states('alarm_control_panel.alarmanlage') in ['armed_away', 'armed_vacation', 'armed_night'] }}"
+    variables:
+      melder: *innen_melder
+      kameras: [event.vordereingang_bewegung, event.wohnzimmer_bewegung, event.schlafzimmer_bewegung]
+      fenster_s: 180
+      andere: >
+        {% set ns = namespace(l=[]) %}
+        {% for e in melder if e != trigger.entity_id and is_state(e, 'on')
+             and (now() - states[e].last_changed).total_seconds() < fenster_s %}{% set ns.l = ns.l + [state_attr(e, 'friendly_name')] %}{% endfor %}
+        {% for e in kameras if e != trigger.entity_id and states(e) not in ['unknown', 'unavailable']
+             and (now() - as_datetime(states(e))).total_seconds() < fenster_s %}{% set ns.l = ns.l + [state_attr(e, 'friendly_name')] %}{% endfor %}
+        {{ ns.l }}
     actions:
-      - action: input_text.set_value
-        target: { entity_id: input_text.alarm_ausloeser }
-        data:
-          value: "{{ state_attr(trigger.entity_id, 'friendly_name') }} um {{ now().strftime('%H:%M:%S') }}"
-      - action: alarm_control_panel.alarm_trigger
-        target: { entity_id: alarm_control_panel.alarmanlage }
-      - action: logbook.log
-        data: { name: "Alarmanlage", message: "Ausgelöst durch {{ states('input_text.alarm_ausloeser') }}" }
+      - if: "{{ andere | count > 0 }}"
+        then:
+          - action: input_text.set_value
+            target: { entity_id: input_text.alarm_ausloeser }
+            data:
+              value: "{{ (state_attr(trigger.entity_id, 'friendly_name') ~ ' + ' ~ andere | join(', '))[:220] }} um {{ now().strftime('%H:%M:%S') }}"
+          - action: alarm_control_panel.alarm_trigger
+            target: { entity_id: alarm_control_panel.alarmanlage }
+          - action: logbook.log
+            data: { name: "Alarmanlage", message: "Ausgelöst (bestätigt) durch {{ states('input_text.alarm_ausloeser') }}" }
+        else:
+          - action: logbook.log
+            data: { name: "Alarmanlage", message: "Einzelner Melder ohne Bestätigung: {{ state_attr(trigger.entity_id, 'friendly_name') }} – kein Alarm" }
+          - action: script.whatsapp_senden
+            continue_on_error: true
+            data:
+              an: [tobias]
+              text: "👀 Bewegung bei scharfer Anlage: {{ state_attr(trigger.entity_id, 'friendly_name') }} ({{ now().strftime('%H:%M') }}). Noch kein zweiter Melder – Alarm, sobald ein weiterer innerhalb von 3 min anspringt. Mit „scharf“/„aus“ steuerbar."
 
   # Eintrittsverzögerung läuft → kurze Info an Tobias
   - id: alarm_vorwarnung
