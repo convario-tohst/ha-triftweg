@@ -267,7 +267,7 @@ automation:
             {{ ns.z }}
           # ---------------- Auswertung: neue Werte + Nachrichten
           erg: >
-            {% set m = namespace(t=[], ziel='', d=d) %}
+            {% set m = namespace(t=[], ziel='', d=d, neu={}) %}
             {% set L = leg %}
             {% set vab = (zz.delayDeparture | int(0)) if (vor and zz) else (L.vab | int(0)) %}
             {% set van = (zz.delayArrival | int(0)) if (not vor and zz) else ([L.van | int(0), vab] | max if vor else L.van | int(0)) %}
@@ -302,9 +302,11 @@ automation:
               {% set rest = [((t_an - now()).total_seconds() / 60) | round(0) | int, 1] | max %}
               {% set txt = '🔔 In ca. ' ~ rest ~ ' Min seid ihr in ' ~ L.nach ~ (' (Ankunft Gleis ' ~ gan ~ ')' if gan else '') ~ '. Dort umsteigen in ' ~ nl.zug ~ ' Richtung ' ~ nl.nach ~ ': Abfahrt ' ~ n_ab.strftime('%H:%M') ~ (' von Gleis ' ~ ngl if ngl else '') ~ '. Ihr habt ' ~ puffer ~ ' Min Zeit.' %}
               {% if (nz.isCancelled | default(false)) %}
-                {% set txt = txt ~ ' ❌ Achtung: Der Anschlusszug fällt laut Bahn aus – bitte bei der DB-Info nachfragen und mir die neue Verbindung schicken.' %}
+                {% set txt = txt ~ ' ❌ Achtung: Der Anschlusszug fällt laut Bahn aus – ich suche euch sofort eine neue Verbindung.' %}
+                {% set m.neu = {'von': L.nach, 'zeit': (t_an + timedelta(minutes=4)).strftime('%H:%M'), 'datum': t_an.strftime('%Y-%m-%d')} %}
               {% elif puffer < 0 %}
-                {% set txt = txt ~ ' ⚠️ Den Anschluss schafft ihr laut Plan leider nicht. Fragt den Zugbegleiter nach der nächsten Verbindung und schickt sie mir, dann übernehme ich.' %}
+                {% set txt = txt ~ ' ⚠️ Den Anschluss schafft ihr laut Plan leider nicht – ich suche euch sofort die nächste Verbindung.' %}
+                {% set m.neu = {'von': L.nach, 'zeit': (t_an + timedelta(minutes=4)).strftime('%H:%M'), 'datum': t_an.strftime('%Y-%m-%d')} %}
               {% elif puffer <= 4 %}
                 {% set txt = txt ~ ' ⚠️ Das wird knapp – fragt am besten den Zugbegleiter, ob der Anschluss wartet.' %}
               {% else %}
@@ -334,7 +336,7 @@ automation:
                 {% set neu_l.l = neu_l.l + [x] %}
               {% endif %}
             {% endfor %}
-            {{ {'texte': m.t, 'ziel': m.ziel, 'daten': dict(d, legs=neu_l.l, start_erinnert=(d.start_erinnert or start_neu), ziel_informiert=ziel_inf)} }}
+            {{ {'texte': m.t, 'ziel': m.ziel, 'neu': m.neu, 'daten': dict(d, legs=neu_l.l, start_erinnert=(d.start_erinnert or start_neu), ziel_informiert=ziel_inf)} }}
       # erst speichern (damit nichts doppelt kommt), dann senden
       - event: reise_setzen
         event_data:
@@ -351,3 +353,33 @@ automation:
             data:
               an: ["{{ d.ziel_nr }}"]
               text: "{{ erg.ziel }}"
+      # 24.12.: Anschluss weg → automatisch neue Verbindung zum ursprünglichen Ziel suchen und schicken
+      - if: "{{ erg.neu is mapping and erg.neu.von is defined }}"
+        then:
+          - action: script.reise_planen
+            continue_on_error: true
+            response_variable: plan
+            data:
+              von: "{{ erg.neu.von }}"
+              nach: "{{ d.ziel_ort }}"
+              datum: "{{ erg.neu.datum }}"
+              zeit: "{{ erg.neu.zeit }}"
+              reisende: "{{ d.reisende }}"
+              namen: "{{ d.namen }}"
+              ziel_name: "{{ d.ziel_name }}"
+              ziel_nr: "{{ d.ziel_nr }}"
+              test: "{{ d.test | default(false) }}"
+          - action: script.reise_nachricht
+            data:
+              text: >-
+                {% if plan is defined and plan.ok | default(false) %}🔄 Neue Verbindung ab {{ erg.neu.von }}:
+                {{ plan.text }}
+
+                Ich begleite euch weiter{{ ' und sage ' ~ d.ziel_name ~ ' rechtzeitig Bescheid' if d.ziel_name else '' }}. 🎩{% else %}🤔 Ich habe ab {{ erg.neu.von }} gerade keine passende Verbindung gefunden – bitte bei der DB-Info fragen und mir die neue Verbindung schicken.{% endif %}
+          - if: "{{ plan is defined and plan.ok | default(false) and d.ziel_nr }}"
+            then:
+              - action: script.reise_nachricht
+                data:
+                  an: ["{{ d.ziel_nr }}"]
+                  text: "Kurze Info von Alfred 🎩: {{ d.namen or 'Deine Gäste' }} haben einen Anschluss verpasst und kommen mit einer späteren Verbindung – neue Ankunft {{ plan.text.split('\n')[-1].split('→')[1].strip().split(' ')[0] if '→' in plan.text else 'folgt' }}. Ich melde mich 30 Minuten vorher."
+

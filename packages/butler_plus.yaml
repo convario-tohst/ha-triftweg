@@ -1,0 +1,354 @@
+# Butler-Erweiterungen (24.12.) – Alfred für Familie und Freunde
+#  1) Erinnerungen auf Zuruf: Alfred schreibt ERINNERUNG|…-Zeile → todo.alfred_erinnerungen → pünktlich per WhatsApp
+#  4) Zugbegleitung für alle: REISE|…-Zeile auch von Tobias/Yvonne/Malte/Freunden (script.alfred_aktionen)
+#  6) Haussitter-Modus: Notfallkontakte „bin am haus“ / „fertig“ (Logik in whatsapp_empfang.yaml), Erinnerung nach 3 h
+#  7) Täglicher Urlaubsbericht an Tobias
+#  9) Lern-Quiz für Malte und Paul (Englisch-Vokabeln), Wochenübersicht an Tobias/Susanne
+# 10) Planungslisten in der Family-Gruppe: LISTE|Name|+/-|Eintrag → todo.family_planung
+# 11) DWD-Unwetterwarnungen (Zuhause Oldenburg, Tobias' Standort)
+
+input_text:
+  haussitter: { name: "Haussitter gerade im Haus", max: 60 }
+
+input_boolean:
+  lernquiz_malte: { name: "Lern-Quiz Malte", icon: mdi:school }
+  lernquiz_paul: { name: "Lern-Quiz Paul", icon: mdi:school }
+  urlaubsbericht: { name: "Urlaubsbericht täglich", icon: mdi:email-newsletter }
+
+input_datetime:
+  lernquiz_zeit: { name: "Lern-Quiz Uhrzeit", has_date: false, has_time: true }
+
+script:
+  # ------------------------------------------------------------------ Aktionszeilen aus Alfreds Antwort ausführen
+  alfred_aktionen:
+    alias: "Alfred: Aktionszeilen ausführen (Erinnerung, Liste, Reise, Quiz)"
+    mode: queued
+    fields:
+      antwort: { name: Antwort, selector: { text: { multiline: true } } }
+      nummer: { name: "Nummer (Ziffern) oder Gruppen-ID", selector: { text: } }
+      person: { name: Person, selector: { text: } }
+      wer: { name: "tobias/yvonne/malte (sonst leer)", selector: { text: } }
+      reise_erlaubt: { name: "REISE-Zeilen ausführen", selector: { boolean: } }
+    variables:
+      zeilen: "{{ (antwort | default('') | string).split('\n') | map('trim') | select('match', '^(ERINNERUNG|LISTE|REISE|QUIZ)\\|') | list }}"
+      erinnerungen: "{{ zeilen | select('match', '^ERINNERUNG\\|') | list }}"
+      listen: "{{ zeilen | select('match', '^LISTE\\|') | list }}"
+      reisen: "{{ zeilen | select('match', '^REISE\\|') | list if reise_erlaubt | default(false) else [] }}"
+      quiz: "{{ zeilen | select('match', '^QUIZ\\|') | list }}"
+      text_sauber: >-
+        {% set ns = namespace(l=[]) %}
+        {% for z in (antwort | default('') | string).split('\n') %}
+          {% set t = z | trim %}
+          {% if not (t is match('^(ERINNERUNG|LISTE|QUIZ)\\|') or (reise_erlaubt | default(false) and t is match('^REISE\\|'))) %}{% set ns.l = ns.l + [z] %}{% endif %}
+        {% endfor %}
+        {{ ns.l | join('\n') | trim }}
+      ziel: "{{ nummer | default('') | string }}"
+    sequence:
+      - variables:
+          zusatz: ""
+      # Erinnerungen
+      - repeat:
+          for_each: "{{ erinnerungen }}"
+          sequence:
+            - variables:
+                t: "{{ repeat.item.split('|') }}"
+            - if: "{{ as_datetime(t[1] | default('') | trim) is not none and (t[2] | default('') | trim) != '' }}"
+              then:
+                - action: todo.add_item
+                  target: { entity_id: todo.alfred_erinnerungen }
+                  data:
+                    item: "{{ t[2] | trim | truncate(200) }}"
+                    due_datetime: "{% set z = as_datetime(t[1] | trim) %}{{ ((z | as_local) if z.tzinfo else z).strftime('%Y-%m-%d %H:%M:%S') }}"
+                    description: "{{ {'an': ziel, 'wer': wer | default(''), 'person': person | default('')} | tojson }}"
+      # Planungslisten (Family)
+      - repeat:
+          for_each: "{{ listen }}"
+          sequence:
+            - variables:
+                t: "{{ repeat.item.split('|') }}"
+                eintrag: "{{ (t[1] | default('Liste') | trim) ~ ': ' ~ (t[3] | default('') | trim) }}"
+            - choose:
+                - conditions: "{{ (t[2] | default('+') | trim) == '+' and (t[3] | default('') | trim) != '' }}"
+                  sequence:
+                    - action: todo.add_item
+                      continue_on_error: true
+                      target: { entity_id: todo.family_planung }
+                      data: { item: "{{ eintrag | truncate(200) }}" }
+                - conditions: "{{ (t[2] | default('') | trim) in ['-', 'x'] }}"
+                  sequence:
+                    - action: todo.update_item
+                      continue_on_error: true
+                      target: { entity_id: todo.family_planung }
+                      data: { item: "{{ eintrag }}", status: completed }
+      # Lern-Quiz-Ergebnisse
+      - repeat:
+          for_each: "{{ quiz }}"
+          sequence:
+            - variables:
+                t: "{{ repeat.item.split('|') }}"
+            - action: todo.add_item
+              continue_on_error: true
+              target: { entity_id: todo.lern_quiz }
+              data:
+                item: "{{ t[1] | default(person) | trim }} {{ now().strftime('%d.%m.') }}: {{ t[2] | default('?') | trim }}/{{ t[3] | default('5') | trim }}"
+                description: "{{ t[4] | default('') | trim }}"
+      # Zugreise (für alle außer Verwandte – die haben ihre eigene Logik in whatsapp_empfang)
+      - repeat:
+          for_each: "{{ reisen[:1] }}"
+          sequence:
+            - variables:
+                rt: "{{ repeat.item.split('|') }}"
+            - action: script.reise_planen
+              continue_on_error: true
+              response_variable: plan
+              data:
+                von: "{{ rt[1] | default('') | trim }}"
+                nach: "{{ rt[2] | default('') | trim }}"
+                datum: "{{ rt[3] | default('') | trim }}"
+                zeit: "{{ rt[4] | default('') | trim }}"
+                zuege: "{{ rt[5] | default('') | trim }}"
+                ankunft: "{{ rt[6] | default('') | trim }}"
+                via: "{{ rt[7] | default('') | trim }}"
+                reisende: ["+{{ ziel | regex_replace('[^0-9]', '') }}"]
+                namen: "{{ person }}"
+                ziel_name: ""
+                ziel_nr: ""
+                test: false
+            - variables:
+                zusatz: >-
+                  {% if plan is defined and plan.ok | default(false) %}🚆 Deine Verbindung:
+                  {{ plan.text }}
+
+                  Ich melde mich ca. 45 Min vor Abfahrt, vor jedem Umstieg und bei Verspätungen. Stimmt das so?{% else %}🤔 Die Verbindung habe ich nicht gefunden – schick mir Abfahrtszeit, Startbahnhof und Zugnummern.{% endif %}
+      - variables:
+          erg: { text: "{{ text_sauber }}", zusatz: "{{ zusatz }}" }
+      - stop: "ok"
+        response_variable: erg
+
+  # ------------------------------------------------------------------ Lern-Quiz verschicken
+  lernquiz_senden:
+    alias: "Lern-Quiz senden (Malte/Paul)"
+    mode: queued
+    fields:
+      kind: { name: Kind, selector: { select: { options: [malte, paul] } } }
+    variables:
+      key: !secret textmebot_apikey
+      verwandte: !include ../familie_nummern.yaml
+    sequence:
+      - action: conversation.process
+        response_variable: q
+        data:
+          agent_id: conversation.alfred_familie
+          language: de
+          conversation_id: "quiz_{{ kind }}_{{ now().timestamp() | int }}"
+          text: >-
+            [Systemauftrag: Erstelle für {{ kind | capitalize }} ({{ 'ca. 12 Jahre, 6./7. Klasse Gymnasium' if kind == 'malte' else 'Schüler, Klassenstufe ähnlich wie sein Cousin Malte' }}) ein kurzes, lustiges Englisch-Vokabelquiz als WhatsApp:
+            Begrüßung mit Butler-Humor, dann 5 deutsche Wörter/kurze Ausdrücke nummeriert, die ins Englische übersetzt werden sollen (abwechslungsreich, Alltagswortschatz der Klassenstufe),
+            Schluss: „Schick mir deine Antworten (z. B. 1 dog, 2 …)“. Keine Lösungen im Text!
+            Hänge GANZ AM ENDE eine eigene Zeile an: LOESUNG|1=…;2=…;3=…;4=…;5=…]
+      - variables:
+          roh: "{{ q.response.speech.plain.speech | default('') }}"
+          loesung: "{{ (roh | regex_findall('LOESUNG\\|[^\\n]*') | first | default('')).replace('LOESUNG|', '') }}"
+          text: "{{ roh | regex_replace('(?m)^.*LOESUNG\\|.*$', '') | trim }}"
+          nr: "{{ '' if kind == 'malte' else (verwandte.get('paul', '') | regex_replace('[^0-9]', '')) }}"
+      - condition: "{{ text != '' }}"
+      - if: "{{ kind == 'malte' }}"
+        then:
+          - action: script.whatsapp_senden
+            data: { an: [malte], text: "{{ text }}" }
+        else:
+          - action: rest_command.whatsapp_an
+            data: { empfaenger: "+{{ nr }}", key: "{{ key }}", text: "{{ text }}" }
+      # Quiz + Lösung merken, damit Alfred die Antworten auswerten kann
+      - event: alfred_gesendet
+        event_data:
+          nr: "quiz_{{ kind }}"
+          text: "{{ text | truncate(600) }} ### LÖSUNG (geheim): {{ loesung }}"
+
+automation:
+  # ------------------------------------------------------------------ 1) Erinnerungen verschicken
+  - id: alfred_erinnerungen_senden
+    alias: "Alfred: fällige Erinnerungen per WhatsApp"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    conditions:
+      - "{{ states('todo.alfred_erinnerungen') | int(0) > 0 }}"
+    actions:
+      - action: todo.get_items
+        target: { entity_id: todo.alfred_erinnerungen }
+        data: { status: needs_action }
+        response_variable: r
+      - variables:
+          key: !secret textmebot_apikey
+          faellig: >
+            {{ r['todo.alfred_erinnerungen']['items'] | selectattr('due', 'defined')
+               | selectattr('due', 'le', now().isoformat()) | list }}
+      - repeat:
+          for_each: "{{ faellig }}"
+          sequence:
+            - variables:
+                d: "{{ (repeat.item.description | default('{}')) | from_json if (repeat.item.description | default('')).startswith('{') else {} }}"
+                text: "⏰ Erinnerung{{ ' für ' ~ d.person if d.person | default('') else '' }}: {{ repeat.item.summary }}"
+            - choose:
+                - conditions: "{{ d.wer | default('') in ['tobias', 'yvonne', 'malte'] and '@g.us' not in d.an | default('') }}"
+                  sequence:
+                    - action: script.whatsapp_senden
+                      data: { an: ["{{ d.wer }}"], text: "{{ text }}" }
+                - conditions: "{{ d.an | default('') != '' }}"
+                  sequence:
+                    - action: rest_command.whatsapp_an
+                      continue_on_error: true
+                      data:
+                        empfaenger: "{{ d.an if '@g.us' in d.an else '+' ~ (d.an | regex_replace('[^0-9]', '')) }}"
+                        key: "{{ key }}"
+                        text: "{{ text }}"
+                    - delay: 6
+            - action: todo.update_item
+              target: { entity_id: todo.alfred_erinnerungen }
+              data: { item: "{{ repeat.item.uid }}", status: completed }
+
+  # ------------------------------------------------------------------ 6) Haussitter: nach 3 h nachfragen
+  - id: haussitter_nachfragen
+    alias: "Haussitter: nach 3 h nachfragen"
+    triggers:
+      - trigger: state
+        entity_id: input_text.haussitter
+        for: { hours: 3 }
+    conditions:
+      - "{{ states('input_text.haussitter') not in ['', 'unknown'] }}"
+    actions:
+      - variables:
+          key: !secret textmebot_apikey
+          teile: "{{ states('input_text.haussitter').split('|') }}"
+      - action: rest_command.whatsapp_an
+        continue_on_error: true
+        data:
+          empfaenger: "+{{ teile[1] | default('') }}"
+          key: "{{ key }}"
+          text: "🎩 Kleine Rückfrage: Bist du noch im Haus? Wenn du fertig bist, schreib mir einfach „fertig“ – dann mache ich die Alarmanlage wieder scharf."
+      - action: script.whatsapp_senden
+        data: { an: [tobias], text: "👥 {{ teile[0] }} ist seit 3 Stunden als Haussitter eingecheckt, Anlage ist unscharf." }
+
+  # ------------------------------------------------------------------ 7) Täglicher Urlaubsbericht
+  - id: urlaubsbericht_taeglich
+    alias: "Urlaub: täglicher Bericht an Tobias"
+    triggers:
+      - trigger: time
+        at: "19:30:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.urlaub
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.urlaubsbericht
+        state: "on"
+    actions:
+      - variables:
+          alarm: >-
+            {{ {'disarmed': 'unscharf ⚠️', 'armed_vacation': 'scharf (Urlaub) ✅', 'armed_away': 'scharf ✅', 'triggered': 'ALARM 🚨'}.get(states('alarm_control_panel.alarmanlage'), states('alarm_control_panel.alarmanlage')) }}
+          letzter_alarm: >-
+            {{ 'letzter Auslöser: ' ~ states('input_text.alarm_ausloeser') if states('input_text.alarm_ausloeser') not in ['unknown', ''] and (now() - states.input_text.alarm_ausloeser.last_changed).total_seconds() < 86400 else '' }}
+      - action: script.whatsapp_senden
+        data:
+          an: [tobias]
+          text: >-
+            🏡 Urlaubsbericht Triftweg, {{ now().strftime('%d.%m.') }}
+            🛡️ Alarmanlage: {{ alarm }}{{ ' – ' ~ letzter_alarm if letzter_alarm else '' }}
+            🌡️ Innen {{ states('sensor.temperatur_wohnzimmer') }} °C (Flur {{ states('sensor.temperatur_flur_eg') }} °C), außen {{ states('sensor.temperatur_aussen') }} °C · Feuchte innen {{ states('sensor.feuchte_innen') }} %
+            {{ '❄️ Frostwarnung aktiv' if is_state('binary_sensor.frostwarnung', 'on') else '❄️ kein Frost' }} · 🔥 Heizung {{ state_attr('climate.heizung_wohnzimmer', 'preset_mode') }}
+            {{ '📦 Paket liegt an der Außensauna' if is_state('input_boolean.paket_da', 'on') else '📦 kein Paket' }}
+            {{ '⚠️ Unwetterwarnung Oldenburg: ' ~ state_attr('sensor.stadt_oldenburg_oldb_aktuelle_warnstufe', 'warning_1_name') if states('sensor.stadt_oldenburg_oldb_aktuelle_warnstufe') | int(0) >= 2 else '🌦️ keine Unwetterwarnung' }}
+            {{ '🖥️ System ok' if is_state('binary_sensor.rpi_power_status', 'off') else '🖥️ Unterspannung am Pi!' }}{{ (' · Haussitter: ' ~ states('input_text.haussitter').split('|')[0]) if states('input_text.haussitter') not in ['', 'unknown'] else '' }}
+            Schönen Abend noch! 🎩
+
+  # ------------------------------------------------------------------ 9) Lern-Quiz
+  - id: lernquiz_taeglich
+    alias: "Lern-Quiz: täglich an Malte/Paul"
+    triggers:
+      - trigger: time
+        at: input_datetime.lernquiz_zeit
+    actions:
+      - if: "{{ is_state('input_boolean.lernquiz_malte', 'on') }}"
+        then:
+          - action: script.lernquiz_senden
+            data: { kind: malte }
+      - if: "{{ is_state('input_boolean.lernquiz_paul', 'on') }}"
+        then:
+          - delay: 10
+          - action: script.lernquiz_senden
+            data: { kind: paul }
+
+  - id: lernquiz_wochenuebersicht
+    alias: "Lern-Quiz: Wochenübersicht sonntags"
+    triggers:
+      - trigger: time
+        at: "18:00:00"
+    conditions:
+      - condition: time
+        weekday: [sun]
+      - "{{ states('todo.lern_quiz') | int(0) > 0 }}"
+    actions:
+      - action: todo.get_items
+        target: { entity_id: todo.lern_quiz }
+        data: { status: needs_action }
+        response_variable: r
+      - variables:
+          key: !secret textmebot_apikey
+          verwandte: !include ../familie_nummern.yaml
+          items: "{{ r['todo.lern_quiz']['items'] | map(attribute='summary') | list }}"
+          malte: "{{ items | select('match', '(?i)^malte') | list }}"
+          paul: "{{ items | select('match', '(?i)^paul') | list }}"
+      - if: "{{ malte | count > 0 }}"
+        then:
+          - action: script.whatsapp_senden
+            data: { an: [tobias], text: "📚 Lern-Quiz Malte diese Woche:\n{{ malte | join('\n') }}" }
+      - if: "{{ paul | count > 0 }}"
+        then:
+          - action: rest_command.whatsapp_an
+            continue_on_error: true
+            data:
+              empfaenger: "{{ verwandte.get('susanne', '') }}"
+              key: "{{ key }}"
+              text: "📚 Hallo Susanne, hier Pauls Vokabel-Quiz der Woche (von Alfred 🎩):\n{{ paul | join('\n') }}"
+      - repeat:
+          for_each: "{{ r['todo.lern_quiz']['items'] | map(attribute='uid') | list }}"
+          sequence:
+            - action: todo.update_item
+              target: { entity_id: todo.lern_quiz }
+              data: { item: "{{ repeat.item }}", status: completed }
+
+  # ------------------------------------------------------------------ 11) Unwetterwarnungen
+  - id: unwetter_warnung
+    alias: "Unwetter: DWD-Warnung per WhatsApp"
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.stadt_oldenburg_oldb_aktuelle_warnstufe
+        id: zuhause
+      - trigger: state
+        entity_id: sensor.mitgliedsgemeinde_in_verwaltungsgemeinschaft_seeshaupt_aktuelle_warnstufe
+        id: tobias
+    conditions:
+      - "{{ trigger.to_state.state | int(0) >= 2 and trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}"
+    actions:
+      - variables:
+          a: "{{ trigger.to_state.attributes }}"
+          ort: "{{ a.region_name | default('') }}"
+          text: >-
+            {{ '⛈️ UNWETTERWARNUNG' if trigger.to_state.state | int(0) >= 3 else '🌬️ Wetterwarnung' }} für {{ ort }}:
+            {{ a.warning_1_headline | default(a.warning_1_name | default('')) }}{{ ' – von ' ~ as_local(as_datetime(a.warning_1_start)).strftime('%a %H:%M') if a.warning_1_start is defined and a.warning_1_start else '' }}{{ ' bis ' ~ as_local(as_datetime(a.warning_1_end)).strftime('%a %H:%M') if a.warning_1_end is defined and a.warning_1_end else '' }}.
+            {{ (a.warning_1_instruction | default('') | truncate(250)) }}
+      - choose:
+          - conditions: "{{ trigger.id == 'zuhause' }}"
+            sequence:
+              # Zuhause: an alle drei (Gruppe Familie Triftweg); im Urlaub nur Tobias (Haus-Info)
+              - action: script.whatsapp_senden
+                data:
+                  an: "{{ ['tobias'] if is_state('input_boolean.urlaub', 'on') else ['tobias', 'yvonne', 'malte'] }}"
+                  text: "{{ text }}"
+          - conditions: "{{ trigger.id == 'tobias' }}"
+            sequence:
+              - action: script.whatsapp_senden
+                data: { an: [tobias], text: "📍 Wo du gerade bist: {{ text }}" }

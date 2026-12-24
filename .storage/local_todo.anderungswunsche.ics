@@ -1366,6 +1366,18 @@ STATUS:NEEDS-ACTION
 SUMMARY:Alfred: Susanne bittet darum\, dass Alfred Tobias anruft. Anrufe 
  sind nicht möglich. Bitte bei Susanne melden\, sie sucht dich.
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T120534Z
+UID:52a16a26-ff92-11f1-82be-d83addc0128c
+CREATED:20261224T120534Z
+DESCRIPTION:24.12. 13:05 – Yvonne (Gruppe Family): „Kannst du den Schlüssel
+  mitbringen?“
+DTSTART;TZID=Europe/Berlin:20261224T130534
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Yvonne bittet in der Gruppe\, den Schlüssel mitzubringen – 
+ kann ich nicht (keine Hände\, kein Hauszugriff)\; evtl. war...
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD

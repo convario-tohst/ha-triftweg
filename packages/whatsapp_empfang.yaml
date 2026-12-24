@@ -61,11 +61,47 @@ automation:
       name: "{{ wer | capitalize if wer else (roh.get('from_name') or '') | string }}"
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
+      # 24.12.: Aktionszeilen (Erinnerung, Planungsliste) – werden von script.alfred_aktionen ausgeführt
+      aktionen_regel: >-
+        AKTIONEN (nur wenn passend; je eine eigene Zeile GANZ AM ENDE, unsichtbar, wird automatisch ausgeführt):
+        ERINNERUNG|JJJJ-MM-TTTHH:MM|Text – wenn jemand an etwas erinnert werden möchte (heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y %H:%M') }}; ohne Uhrzeit 09:00), bestätige kurz Datum und Uhrzeit.
+        LISTE|Listenname|+|Eintrag (hinzufügen) bzw. LISTE|Listenname|-|Eintrag (erledigt) – für gemeinsame Planungslisten (z. B. „Weihnachten: Kartoffelsalat (Susanne)“).
       befehle: ['erledigt', 'müll erledigt', 'muell erledigt', 'rausgestellt', 'ist draußen', 'ist draussen', 'draußen', 'draussen', 'tonne ist draußen', 'tonne ist draussen', 'kochen', 'lüftung kochen', 'hilfe', 'help', 'befehle', 'sirene', 'alarm aus', 'aus', 'entwarnung', 'fehlalarm', 'scharf', 'alarm an', 'alarm scharf', 'unscharf', 'alarm unscharf', 'status', 'alarm status', 'alarm', 'besuch', 'besuch h', 'besuch std', 'besuch stunden', 'besuch min', 'gesehen', 'ok', 'okay', 'ich kümmere mich', 'liste', 'einkaufsliste', 'einkauf', 'reingeholt', 'paket reingeholt', 'paket drin', 'kein paket', 'briefing', 'guten morgen']
     conditions:
       # nur Familie, nur Text
-      - "{{ (wer != '' or verwandt != '' or freund != '' or gruppe or (gid | string) != '') and roh.get('type', 'text') == 'text' }}"
+      - "{{ wer != '' or verwandt != '' or freund != '' or gruppe or (gid | string) != '' }}"
     actions:
+      # 24.12.: Sprachnachrichten/Bilder – Rohdaten protokollieren (für den Ausbau), freundlich antworten
+      - if: "{{ roh.get('type', 'text') != 'text' }}"
+        then:
+          - action: logbook.log
+            data: { name: "WhatsApp-Medien", message: "{{ roh | tojson | truncate(900) }}" }
+          - action: persistent_notification.create
+            data:
+              notification_id: wa_medien_beispiel
+              title: "WhatsApp-Medien empfangen ({{ roh.get('type') }})"
+              message: "{{ roh | tojson | truncate(1500) }}"
+          - if: "{{ (gid | string) == '' }}"
+            then:
+              - action: rest_command.whatsapp_an
+                continue_on_error: true
+                data:
+                  empfaenger: "+{{ von }}"
+                  key: "{{ key }}"
+                  text: "🎩 {{ 'Sprachnachrichten' if roh.get('type') in ['audio', 'ptt', 'voice'] else 'Bilder und Dateien' }} lerne ich gerade erst – schreib mir dein Anliegen bitte noch kurz als Text."
+          - stop: "Medien"
+      - variables:
+          planung_txt: ""
+      - if: "{{ (gid | string) != '' or verwandt != '' or freund != '' }}"
+        then:
+          - action: todo.get_items
+            continue_on_error: true
+            target: { entity_id: todo.family_planung }
+            data: { status: needs_action }
+            response_variable: pl
+          - variables:
+              planung_txt: "{{ (pl['todo.family_planung']['items'] | map(attribute='summary') | list | join('; ')) if pl is defined and pl['todo.family_planung'] is defined else '' }}"
+
       - action: logbook.log
         data:
           name: "WhatsApp-Eingang"
@@ -97,7 +133,7 @@ automation:
                   agent_id: conversation.alfred_familie
                   language: de
                   text: >-
-                    [WhatsApp-Gruppe Family, von {{ absender }}; LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
+                    [WhatsApp-Gruppe Family, von {{ absender }}; {{ aktionen_regel }} Aktuelle Planungslisten: {{ planung_txt or 'keine' }}. Erinnerungen hier landen in der Gruppe. LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
                   conversation_id: "{{ konv if konv not in ['', 'unknown', 'unavailable'] else 'wa_family_' ~ (now().timestamp() | int) }}"
               # 21.12.: API-Fehler (Gespräch passt nicht mehr, z. B. nach Minutenwechsel) → einmal mit frischem Gespräch
               - if: "{{ antwort is not defined or antwort.response.response_type | default('error') == 'error' or 'API error' in (antwort.response.speech.plain.speech | default('')) }}"
@@ -109,7 +145,7 @@ automation:
                       agent_id: conversation.alfred_familie
                       language: de
                       text: >-
-                        [WhatsApp-Gruppe Family, von {{ absender }}; LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
+                        [WhatsApp-Gruppe Family, von {{ absender }}; {{ aktionen_regel }} Aktuelle Planungslisten: {{ planung_txt or 'keine' }}. Erinnerungen hier landen in der Gruppe. LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
                       conversation_id: "wa_family_{{ now().timestamp() | int }}"
               - action: input_text.set_value
                 target: { entity_id: input_text.wa_alfred_konv_family }
@@ -127,6 +163,12 @@ automation:
                       wer: "{{ absender }} (Gruppe Family)"
                       nachricht: "{{ (roh.get('message') or '') | string }}"
                       problem: "{{ 'Technischer Fehler – keine Antwort möglich' if fehler else luecke }}"
+              - action: script.alfred_aktionen
+                continue_on_error: true
+                response_variable: akt
+                data: { antwort: "{{ antworttext }}", nummer: "{{ gid }}@g.us", person: "{{ absender }}", wer: "", reise_erlaubt: false }
+              - variables:
+                  antworttext: "{{ akt.text if akt is defined and akt.text is defined else antworttext }}"
               - condition: template
                 value_template: "{{ antworttext != '' and 'SCHWEIGEN' not in antworttext }}"
               - action: input_text.set_value
@@ -153,6 +195,8 @@ automation:
                     {% elif w in ['gesehen', 'ok', 'okay', 'ich kümmere mich', 'ich fahre hin', 'bin unterwegs', 'alles ok', 'alles gut'] %}gesehen
                     {% elif w in ['bilder', 'bild', 'kamera', 'kameras', 'status', 'alarm status'] %}bilder
                     {% elif w in ['scharf', 'alarm an', 'alarm scharf'] %}scharf
+                    {% elif w in ['bin am haus', 'ich bin am haus', 'bin da', 'ich bin da', 'haussitter', 'bin im haus', 'ich bin im haus'] and states('alarm_control_panel.alarmanlage') != 'disarmed' %}haus_an
+                    {% elif w in ['fertig', 'bin weg', 'ich bin weg', 'tschüss', 'tschuess', 'bin fertig', 'ich bin fertig'] and states('input_text.haussitter') not in ['', 'unknown'] %}haus_ab
                     {% endif %}
               # 24.12.: Alarm-Befehle der Notfallkontakte (Susanne, Thea, Stephan, Stefan)
               - if: "{{ ist_notfall and alarm_befehl | trim != '' }}"
@@ -187,6 +231,33 @@ automation:
                           - action: script.alarm_bilder_an
                             continue_on_error: true
                             data: { nummer: "+{{ von }}" }
+                      - conditions: "{{ alarm_befehl | trim == 'haus_an' }}"
+                        sequence:
+                          - action: input_text.set_value
+                            target: { entity_id: input_text.haussitter }
+                            data: { value: "{{ person }}|{{ von }}" }
+                          - action: script.alarm_beenden
+                            continue_on_error: true
+                            data: { von: "{{ person }} (Haussitter)" }
+                          - action: light.turn_on
+                            continue_on_error: true
+                            target: { entity_id: [light.licht_eg_flur_decke, light.dimmer_kuche_decke_2] }
+                      - conditions: "{{ alarm_befehl | trim == 'haus_ab' }}"
+                        sequence:
+                          - action: light.turn_off
+                            continue_on_error: true
+                            target: { entity_id: [light.licht_eg_flur_decke, light.dimmer_kuche_decke_2] }
+                          - if: "{{ is_state('input_boolean.urlaub', 'on') }}"
+                            then:
+                              - action: alarm_control_panel.alarm_arm_vacation
+                                target: { entity_id: alarm_control_panel.alarmanlage }
+                            else:
+                              - action: script.alarm_scharf
+                                continue_on_error: true
+                                data: { von: "{{ person }} (Haussitter fertig)" }
+                          - action: input_text.set_value
+                            target: { entity_id: input_text.haussitter }
+                            data: { value: "" }
                       - conditions: "{{ alarm_befehl | trim == 'scharf' }}"
                         sequence:
                           - action: script.alarm_scharf
@@ -203,7 +274,9 @@ automation:
                             'sirene_aus': '🔇 Sirenen sind aus, die Anlage bleibt ' ~ zustand ~ '.',
                             'gesehen': '👍 Danke, ' ~ person ~ ' – ich gebe Tobias Bescheid, dass du dich kümmerst. Die Erinnerungen stoppen.',
                             'bilder': ('📷 Bilder kommen gleich. Anlage: ' ~ zustand ~ '.') if kameras_frei else '🙈 Die Familie ist gerade zu Hause – da bleiben die Innenkameras privat. Sobald sie unterwegs sind, schicke ich dir gern Bilder.',
-                            'scharf': '🛡️ Alarmanlage wird scharf geschaltet.'}[alarm_befehl | trim] }}
+                            'scharf': '🛡️ Alarmanlage wird scharf geschaltet.',
+                            'haus_an': '🏡 Willkommen, ' ~ person ~ '! Alarmanlage ist aus, Licht im Flur und in der Küche ist an. Wenn du gehst, schreib einfach „fertig“ – dann mache ich wieder alles scharf. Danke fürs Nachsehen! 🎩',
+                            'haus_ab': '👋 Danke, ' ~ person ~ '! Licht ist aus, die Alarmanlage wird in 60 Sekunden scharf – bitte jetzt das Haus verlassen.'}[alarm_befehl | trim] }}
                   - action: rest_command.whatsapp_an
                     data: { empfaenger: "+{{ von }}", key: "{{ key }}", text: "{{ quittung }}" }
                   - delay: 6
@@ -231,7 +304,7 @@ automation:
                     Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                     Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
                     Wird die Reise abgesagt oder soll die Begleitung enden: Zeile REISE_STOPP.
-                    LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias. Diese Zeilen sieht niemand, sie werden automatisch entfernt.]
+                    LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias. {{ aktionen_regel }} Aktuelle Planungslisten der Familie: {{ planung_txt or 'keine' }}.{% if verwandt == 'paul' and (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).get('quiz_paul') %} LERN-QUIZ: Du hast Paul am {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_paul.zeit }} dieses Quiz geschickt: {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_paul.text }} – sind das seine Antworten, werte sie freundlich aus (richtig/falsch mit Lösung, Lob) und hänge eine Zeile QUIZ|Paul|Anzahl richtig|5|kurze Notiz an.{% endif %} Diese Zeilen sieht niemand, sie werden automatisch entfernt.]
                     {{ (roh.get('message') or '') | string }}
               - if: "{{ antwort is not defined or antwort.response.response_type | default('error') == 'error' or 'API error' in (antwort.response.speech.plain.speech | default('')) }}"
                 then:
@@ -248,7 +321,7 @@ automation:
                         Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                         Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
                         Wird die Reise abgesagt oder soll die Begleitung enden: Zeile REISE_STOPP.
-                        LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias. Diese Zeilen sieht niemand, sie werden automatisch entfernt.]
+                        LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias. {{ aktionen_regel }} Aktuelle Planungslisten der Familie: {{ planung_txt or 'keine' }}.{% if verwandt == 'paul' and (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).get('quiz_paul') %} LERN-QUIZ: Du hast Paul am {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_paul.zeit }} dieses Quiz geschickt: {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_paul.text }} – sind das seine Antworten, werte sie freundlich aus (richtig/falsch mit Lösung, Lob) und hänge eine Zeile QUIZ|Paul|Anzahl richtig|5|kurze Notiz an.{% endif %} Diese Zeilen sieht niemand, sie werden automatisch entfernt.]
                         {{ (roh.get('message') or '') | string }}
               - variables:
                   fehler: "{{ antwort is not defined or antwort.response.response_type | default('error') == 'error' or 'API error' in (antwort.response.speech.plain.speech | default('')) or 'Error code' in (antwort.response.speech.plain.speech | default('')) }}"
@@ -331,6 +404,12 @@ automation:
                   title: "💬 {{ person }} ↔ Alfred"
                   message: "{{ person }}: {{ (roh.get('message') or '') | string | truncate(300) }}\n\nAlfred: {{ antworttext | truncate(400) }}{{ '\n\n' ~ plan_text if plan_text else '' }}"
                   data: { tag: "familie_{{ now().timestamp() | int }}" }
+              - action: script.alfred_aktionen
+                continue_on_error: true
+                response_variable: akt
+                data: { antwort: "{{ antworttext }}", nummer: "{{ von }}", person: "{{ person }}", wer: "", reise_erlaubt: false }
+              - variables:
+                  antworttext: "{{ akt.text if akt is defined and akt.text is defined else antworttext }}"
               - event: alfred_gesendet
                 event_data: { nr: "{{ von }}_von_{{ verwandt }}", text: "{{ (roh.get('message') or '') | string }}" }
               - event: alfred_gesendet
@@ -449,7 +528,7 @@ automation:
                 data:
                   agent_id: "{{ 'conversation.alfred_admin' if admin else 'conversation.claude_conversation' }}"
                   language: de
-                  text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}{{ '' if wer == 'tobias' else '; LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias' }}] {{ frage if frage else 'Hallo!' }}"
+                  text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}; {{ aktionen_regel }} REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern|Ankunft HH:MM|Umstiegsbahnhöfe – wenn jemand bei einer Zugfahrt begleitet werden möchte (Verbindung wird automatisch gesucht und hinterhergeschickt).{% if wer == 'malte' and (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).get('quiz_malte') %} LERN-QUIZ: Du hast Malte am {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_malte.zeit }} dieses Quiz geschickt: {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_malte.text }} – sind das seine Antworten, werte sie freundlich aus (richtig/falsch mit Lösung, Lob) und hänge eine Zeile QUIZ|Malte|Anzahl richtig|5|kurze Notiz an.{% endif %}{{ '' if wer == 'tobias' else '; LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias' }}] {{ frage if frage else 'Hallo!' }}"
                   conversation_id: "{{ konv_id if konv_id not in ['', 'unknown', 'unavailable'] else 'wa_' ~ kanal ~ '_' ~ (now().timestamp() | int) }}"
               # 21.12.: API-Fehler (z. B. altes Gespräch passt nicht mehr zum Agenten) → einmal mit frischem Gespräch neu versuchen
               - if: "{{ antwort is not defined or antwort.response.response_type | default('error') == 'error' or 'API error' in (antwort.response.speech.plain.speech | default('')) }}"
@@ -460,7 +539,7 @@ automation:
                     data:
                       agent_id: "{{ 'conversation.alfred_admin' if admin else 'conversation.claude_conversation' }}"
                       language: de
-                      text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}{{ '' if wer == 'tobias' else '; LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias' }}] {{ frage if frage else 'Hallo!' }}"
+                      text: "[WhatsApp{{ ' in der Familiengruppe' if gruppe else '' }} von {{ name or 'Familie' }}; {{ aktionen_regel }} REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern|Ankunft HH:MM|Umstiegsbahnhöfe – wenn jemand bei einer Zugfahrt begleitet werden möchte (Verbindung wird automatisch gesucht und hinterhergeschickt).{% if wer == 'malte' and (state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten') or {}).get('quiz_malte') %} LERN-QUIZ: Du hast Malte am {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_malte.zeit }} dieses Quiz geschickt: {{ state_attr('sensor.alfred_letzte_nachrichten', 'nachrichten').quiz_malte.text }} – sind das seine Antworten, werte sie freundlich aus (richtig/falsch mit Lösung, Lob) und hänge eine Zeile QUIZ|Malte|Anzahl richtig|5|kurze Notiz an.{% endif %}{{ '' if wer == 'tobias' else '; LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias' }}] {{ frage if frage else 'Hallo!' }}"
                       conversation_id: "wa_{{ kanal }}_{{ now().timestamp() | int }}"
               - action: input_boolean.turn_off
                 target: { entity_id: input_boolean.alfred_admin_freigabe }
@@ -472,6 +551,12 @@ automation:
                   roh_t: "{{ '' if fehler else antwort.response.speech.plain.speech | default('') }}"
                   luecke: "{{ (roh_t | regex_findall('LUECKE\\|[^\\n]*') | first | default('')).replace('LUECKE|', '') }}"
                   text_t: "{{ roh_t | regex_replace('(?m)^.*LUECKE\\|.*$', '') | trim }}"
+              - action: script.alfred_aktionen
+                continue_on_error: true
+                response_variable: akt
+                data: { antwort: "{{ text_t }}", nummer: "{{ von }}", person: "{{ name }}", wer: "{{ wer if not gruppe else '' }}", reise_erlaubt: "{{ not gruppe }}" }
+              - variables:
+                  text_t: "{{ (akt.text ~ ('\n\n' ~ akt.zusatz if akt.zusatz else '')) if akt is defined and akt.text is defined else text_t }}"
               - if: "{{ (fehler or luecke != '') and wer != 'tobias' }}"
                 then:
                   - action: script.alfred_problem_melden
