@@ -253,7 +253,7 @@ automation:
       - action: script.whatsapp_senden
         data:
           an: [tobias]
-          text: >-
+          text: |-
             🏡 Urlaubsbericht Triftweg, {{ now().strftime('%d.%m.') }}
             🛡️ Alarmanlage: {{ alarm }}{{ ' – ' ~ letzter_alarm if letzter_alarm else '' }}
             🌡️ Innen {{ states('sensor.temperatur_wohnzimmer') }} °C (Flur {{ states('sensor.temperatur_flur_eg') }} °C), außen {{ states('sensor.temperatur_aussen') }} °C · Feuchte innen {{ states('sensor.feuchte_innen') }} %
@@ -336,7 +336,7 @@ automation:
       - variables:
           a: "{{ trigger.to_state.attributes }}"
           ort: "{{ a.region_name | default('') }}"
-          text: >-
+          text: |-
             {{ '⛈️ UNWETTERWARNUNG' if trigger.to_state.state | int(0) >= 3 else '🌬️ Wetterwarnung' }} für {{ ort }}:
             {{ a.warning_1_headline | default(a.warning_1_name | default('')) }}{{ ' – von ' ~ as_local(as_datetime(a.warning_1_start)).strftime('%a %H:%M') if a.warning_1_start is defined and a.warning_1_start else '' }}{{ ' bis ' ~ as_local(as_datetime(a.warning_1_end)).strftime('%a %H:%M') if a.warning_1_end is defined and a.warning_1_end else '' }}.
             {{ (a.warning_1_instruction | default('') | truncate(250)) }}
