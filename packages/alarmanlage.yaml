@@ -153,6 +153,12 @@ script:
             - delay: 6
       - action: logbook.log
         data: { name: "Alarmanlage", message: "Notfallkontakte benachrichtigt: {{ (kontakte | selectattr('nummer') | map(attribute='name') | list) | join(', ') or 'keine Nummern hinterlegt' }}" }
+      # 24.12.: Tobias erfährt immer, dass und wen Alfred informiert hat
+      - action: script.whatsapp_senden
+        continue_on_error: true
+        data:
+          an: [tobias]
+          text: "📣 Notfallkontakte informiert ({{ (kontakte | selectattr('nummer') | map(attribute='name') | list) | join(', ') }}): „{{ text | truncate(160) }}“"
 
   # 20.12.: Telegram-Anruf an die Familie (CallMeBot liest den Text vor)
   alarm_anrufen:
@@ -167,12 +173,26 @@ script:
           sequence:
             - action: rest_command.alarm_anruf
               continue_on_error: true
+              response_variable: anruf
               data:
                 empfaenger: "{{ repeat.item }}"
                 text: >-
                   Achtung, Alarm am Triftweg! Ausgelöst durch {{ states('input_text.alarm_ausloeser') }}.
                   Bitte in Whatsapp antworten: gesehen, Sirene oder aus.
-            - delay: 5
+            # 24.12.: Ergebnis von CallMeBot protokollieren; bei Fehler sofort WhatsApp an Tobias
+            - variables:
+                anruf_text: "{{ (anruf.content | default('') | string | regex_replace('<[^>]+>', ' ') | regex_findall('Result:[^.]*\\.|Starting Telegram Audio Call|call has been queued|[Ee]rror[^.]*') | join(' ')) if anruf is defined else 'keine Antwort von CallMeBot' }}"
+                anruf_ok: "{{ anruf is defined and anruf.status | default(0) == 200 and ('Starting Telegram Audio Call' in (anruf.content | default('') | string)) }}"
+            - action: logbook.log
+              data: { name: "Alarmanlage", message: "Telegram-Anruf an {{ repeat.item }}: {{ 'OK' if anruf_ok else 'FEHLER' }} – {{ anruf_text | truncate(150) }}" }
+            - if: "{{ not anruf_ok }}"
+              then:
+                - action: script.whatsapp_senden
+                  continue_on_error: true
+                  data:
+                    an: [tobias]
+                    text: "⚠️ Telegram-Alarmanruf an {{ repeat.item }} hat nicht geklappt ({{ anruf_text | truncate(120) }}). Bitte Alarm prüfen!"
+            - delay: 20
 
   # 20.12.: Kritische Push-Mitteilung (klingelt auch im Lautlos-Modus)
   alarm_push_kritisch:
@@ -475,7 +495,8 @@ automation:
         continue_on_error: true
         target: { entity_id: script.alarm_durchsage_schleife }
       - delay: 2
-      - if: "{{ states('scene.alarm_licht_vorher') not in ['unknown', 'unavailable'] }}"
+      # 24.12.: Szene hat bis zur ersten Aktivierung den Zustand „unknown“ – nur prüfen, ob es sie gibt
+      - if: "{{ 'scene.alarm_licht_vorher' in (states.scene | map(attribute='entity_id') | list) }}"
         then:
           - action: scene.turn_on
             continue_on_error: true
@@ -483,6 +504,15 @@ automation:
             data: { transition: 2 }
       - action: logbook.log
         data: { name: "Alarmanlage", message: "Alarm beendet – Aktionen gestoppt, Licht wie vor dem Alarm" }
+      # 24.12.: Entwarnung an Notfallkontakte auch bei Unscharf über Dashboard/App (alarm_beenden macht es sonst selbst)
+      - delay: 30
+      - if: "{{ is_state('input_boolean.alarm_notfall_informiert', 'on') and not is_state('alarm_control_panel.alarmanlage', 'triggered') }}"
+        then:
+          - action: script.alarm_notfallkontakte
+            data:
+              text: "✅ Entwarnung bei Familie Ohst: Der Alarm ist beendet, es war ein Fehlalarm bzw. alles ist in Ordnung. Danke fürs Kümmern!"
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.alarm_notfall_informiert }
 
   - id: alarm_stiller_alarm
     alias: "Alarm: stiller Alarm (Licht, Blinken, WhatsApp mit Bildern)"
