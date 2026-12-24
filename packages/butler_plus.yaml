@@ -339,6 +339,7 @@ automation:
         entity_id: sensor.mitgliedsgemeinde_in_verwaltungsgemeinschaft_seeshaupt_aktuelle_warnstufe
         id: tobias
     conditions:
+      - "{{ trigger.from_state is not none and trigger.from_state.state not in ['unknown', 'unavailable'] }}"
       - "{{ trigger.to_state.state | int(0) >= 2 and trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}"
     variables:
       key: !secret textmebot_apikey
@@ -346,11 +347,11 @@ automation:
       notfall: !include ../notfallkontakte.yaml
     actions:
       - variables:
-          a: "{{ trigger.to_state.attributes }}"
-          ort: "{{ a.region_name | default('') }}"
+          # 24.12.: Attribute direkt aus trigger.to_state lesen (als Variable gingen sie verloren → leere Nachricht)
           text: |-
+            {%- set a = trigger.to_state.attributes %}{% set ort = a.region_name | default('') %}{% set wt = ['Mo','Di','Mi','Do','Fr','Sa','So'] -%}
             {{ '⛈️ UNWETTERWARNUNG' if trigger.to_state.state | int(0) >= 3 else '🌬️ Wetterwarnung' }} für {{ ort }}:
-            {{ a.warning_1_headline | default(a.warning_1_name | default('')) }}{{ ' – von ' ~ as_local(as_datetime(a.warning_1_start)).strftime('%a %H:%M') if a.warning_1_start is defined and a.warning_1_start else '' }}{{ ' bis ' ~ as_local(as_datetime(a.warning_1_end)).strftime('%a %H:%M') if a.warning_1_end is defined and a.warning_1_end else '' }}.
+            {{ a.warning_1_headline | default(a.warning_1_name | default('')) }}{% if a.warning_1_start is defined and a.warning_1_start %}{% set v = as_local(as_datetime(a.warning_1_start | string)) %} – von {{ wt[v.weekday()] }} {{ v.strftime('%H:%M') }}{% endif %}{% if a.warning_1_end is defined and a.warning_1_end %}{% set b = as_local(as_datetime(a.warning_1_end | string)) %} bis {{ wt[b.weekday()] }} {{ b.strftime('%H:%M') }}{% endif %}.
             {{ (a.warning_1_instruction | default('') | truncate(250)) }}
             Pass auf dich auf! 🎩 Alfred
           freunde: "{{ notfall | selectattr('name', 'search', 'Tautz|Biermann') | map(attribute='nummer') | list }}"
