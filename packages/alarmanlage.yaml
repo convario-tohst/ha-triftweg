@@ -397,15 +397,35 @@ automation:
     actions:
       - if: "{{ trigger.to_state.state == 'on' }}"
         then:
-          - action: alarm_control_panel.alarm_arm_vacation
-            target: { entity_id: alarm_control_panel.alarmanlage }
-          - action: script.whatsapp_senden
-            data: { an: [tobias], text: "🛡️ Alarmanlage wird scharf (Urlaub) – 60 s zum Verlassen." }
+          # 24.12.: nicht erneut scharf schalten, wenn die Anlage schon über den Urlaub-Knopf scharf wird/ist
+          - if: "{{ states('alarm_control_panel.alarmanlage') not in ['arming', 'armed_vacation', 'pending', 'triggered'] }}"
+            then:
+              - action: alarm_control_panel.alarm_arm_vacation
+                target: { entity_id: alarm_control_panel.alarmanlage }
+              - action: script.whatsapp_senden
+                data: { an: [tobias], text: "🛡️ Alarmanlage wird scharf (Urlaub) – 60 s zum Verlassen." }
         else:
           - if: "{{ not is_state('alarm_control_panel.alarmanlage', 'disarmed') or is_state('timer.alarm_besuch', 'active') }}"
             then:
               - action: script.alarm_beenden
                 data: { von: "Urlaub beendet" }
+
+  # 24.12.: Alarmanlage über „Urlaub“ scharf geschaltet (Dashboard/App) → Urlaubsmodus automatisch mit an
+  #   (Licht-Simulation, Heizung Standby). Ohne Rückkehr-Datum läuft der Urlaub unbegrenzt.
+  - id: alarm_urlaub_knopf_urlaubsmodus
+    alias: "Alarm: Urlaub-Knopf schaltet Urlaubsmodus mit ein"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.alarmanlage
+        to: ["arming", "armed_vacation"]
+    conditions:
+      - "{{ is_state('input_boolean.urlaub', 'off') }}"
+      - "{{ trigger.to_state.state == 'armed_vacation' or trigger.to_state.attributes.next_state | default('') == 'armed_vacation' }}"
+    actions:
+      - action: input_boolean.turn_on
+        target: { entity_id: input_boolean.urlaub }
+      - action: script.whatsapp_senden
+        data: { an: [tobias], text: "✈️ Urlaubsmodus ist an (Licht-Simulation, Heizung Standby){{ ' bis ' ~ (states('input_datetime.urlaub_rueckkehr') | as_datetime).strftime('%d.%m. %H:%M') if (states('input_datetime.urlaub_rueckkehr') | as_datetime) and (states('input_datetime.urlaub_rueckkehr') | as_datetime).replace(tzinfo=None) > now().replace(tzinfo=None) else ' – ohne Enddatum' }}." }
 
   # Familie kommt heim (Handy) → sofort unscharf, auch während Eintrittsverzögerung oder Alarm
   - id: alarm_heimkehr_unscharf

@@ -32,7 +32,8 @@ automation:
               climate.heizung_flur_eg, climate.heizung_ankleide, climate.heizung_hwr, climate.heizung_sauna]
       vorheizen: >
         {% set r = states('input_datetime.urlaub_rueckkehr') | as_datetime %}
-        {{ r is not none and now().replace(tzinfo=None) >= r.replace(tzinfo=None) - timedelta(hours=24) }}
+        {# 24.12.: nur ein Rückkehr-Datum in der Zukunft (bzw. bis 2 Tage danach) zählt – altes/leeres Datum = Urlaub ohne Ende #}
+        {{ r is not none and r.replace(tzinfo=None) - timedelta(hours=24) <= now().replace(tzinfo=None) < r.replace(tzinfo=None) + timedelta(hours=48) }}
     actions:
       - choose:
           - conditions: "{{ trigger.id == 'schalter' and is_state('input_boolean.urlaub', 'on') and not vorheizen }}"
