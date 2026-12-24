@@ -319,19 +319,31 @@ automation:
               target: { entity_id: todo.lern_quiz }
               data: { item: "{{ repeat.item }}", status: completed }
 
-  # ------------------------------------------------------------------ 11) Unwetterwarnungen
+  # ------------------------------------------------------------------ 11) Unwetterwarnungen (Familie + Freunde)
+  #   Oldenburg → Familie Triftweg (im Urlaub nur Tobias) + Stephan + Stefan
+  #   Wittmund → Thea + Dieter · Kreis Weilheim-Schongau (Seeshaupt) → Susanne + Paul · Tobias' Standort → Tobias
   - id: unwetter_warnung
     alias: "Unwetter: DWD-Warnung per WhatsApp"
     mode: queued
     triggers:
       - trigger: state
         entity_id: sensor.stadt_oldenburg_oldb_aktuelle_warnstufe
-        id: zuhause
+        id: oldenburg
+      - trigger: state
+        entity_id: sensor.stadt_wittmund_aktuelle_warnstufe
+        id: wittmund
+      - trigger: state
+        entity_id: sensor.kreis_weilheim_schongau_aktuelle_warnstufe
+        id: seeshaupt
       - trigger: state
         entity_id: sensor.mitgliedsgemeinde_in_verwaltungsgemeinschaft_seeshaupt_aktuelle_warnstufe
         id: tobias
     conditions:
       - "{{ trigger.to_state.state | int(0) >= 2 and trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}"
+    variables:
+      key: !secret textmebot_apikey
+      verwandte: !include ../familie_nummern.yaml
+      notfall: !include ../notfallkontakte.yaml
     actions:
       - variables:
           a: "{{ trigger.to_state.attributes }}"
@@ -340,15 +352,30 @@ automation:
             {{ '⛈️ UNWETTERWARNUNG' if trigger.to_state.state | int(0) >= 3 else '🌬️ Wetterwarnung' }} für {{ ort }}:
             {{ a.warning_1_headline | default(a.warning_1_name | default('')) }}{{ ' – von ' ~ as_local(as_datetime(a.warning_1_start)).strftime('%a %H:%M') if a.warning_1_start is defined and a.warning_1_start else '' }}{{ ' bis ' ~ as_local(as_datetime(a.warning_1_end)).strftime('%a %H:%M') if a.warning_1_end is defined and a.warning_1_end else '' }}.
             {{ (a.warning_1_instruction | default('') | truncate(250)) }}
-      - choose:
-          - conditions: "{{ trigger.id == 'zuhause' }}"
-            sequence:
-              # Zuhause: an alle drei (Gruppe Familie Triftweg); im Urlaub nur Tobias (Haus-Info)
-              - action: script.whatsapp_senden
-                data:
-                  an: "{{ ['tobias'] if is_state('input_boolean.urlaub', 'on') else ['tobias', 'yvonne', 'malte'] }}"
-                  text: "{{ text }}"
-          - conditions: "{{ trigger.id == 'tobias' }}"
-            sequence:
-              - action: script.whatsapp_senden
-                data: { an: [tobias], text: "📍 Wo du gerade bist: {{ text }}" }
+            Pass auf dich auf! 🎩 Alfred
+          freunde: "{{ notfall | selectattr('name', 'search', 'Tautz|Biermann') | map(attribute='nummer') | list }}"
+          extern: >
+            {% if trigger.id == 'oldenburg' %}{{ freunde }}
+            {% elif trigger.id == 'wittmund' %}{{ [verwandte.get('thea', ''), verwandte.get('dieter', '')] | select | list }}
+            {% elif trigger.id == 'seeshaupt' %}{{ [verwandte.get('susanne', ''), verwandte.get('paul', '')] | select | list }}
+            {% else %}[]{% endif %}
+      - if: "{{ trigger.id == 'oldenburg' }}"
+        then:
+          - action: script.whatsapp_senden
+            data:
+              an: "{{ ['tobias'] if is_state('input_boolean.urlaub', 'on') else ['tobias', 'yvonne', 'malte'] }}"
+              text: "{{ text }}"
+      - if: "{{ trigger.id == 'tobias' }}"
+        then:
+          - action: script.whatsapp_senden
+            data: { an: [tobias], text: "📍 Wo du gerade bist: {{ text }}" }
+      - repeat:
+          for_each: "{{ extern }}"
+          sequence:
+            - delay: 6
+            - action: rest_command.whatsapp_an
+              continue_on_error: true
+              data:
+                empfaenger: "+{{ repeat.item | string | regex_replace('[^0-9]', '') }}"
+                key: "{{ key }}"
+                text: "{{ text }}"
