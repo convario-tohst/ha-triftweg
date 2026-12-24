@@ -143,6 +143,8 @@ automation:
               - variables:
                   person: "{{ (verwandt or freund) | capitalize }}"
                   ist_notfall: "{{ notfall_name != '' }}"
+                  # 24.12.: Kamerabilder für Notfallkontakte jederzeit, solange die Familie weg ist (Urlaub/abwesend/scharf)
+                  kameras_frei: "{{ is_state('input_boolean.urlaub', 'on') or is_state('input_boolean.haus_abwesend', 'on') or states('alarm_control_panel.alarmanlage') not in ['disarmed'] }}"
                   alarm_befehl: >-
                     {% set w = wort %}
                     {% if w in ['aus', 'alarm aus', 'unscharf', 'alarm unscharf', 'fehlalarm', 'entwarnung'] %}aus
@@ -180,7 +182,7 @@ automation:
                         sequence:
                           - action: input_boolean.turn_on
                             target: { entity_id: input_boolean.alarm_quittiert }
-                      - conditions: "{{ alarm_befehl | trim == 'bilder' }}"
+                      - conditions: "{{ alarm_befehl | trim == 'bilder' and kameras_frei }}"
                         sequence:
                           - action: script.alarm_bilder_an
                             continue_on_error: true
@@ -200,7 +202,7 @@ automation:
                             'sirene': '🚨 Sirenen laufen, ' ~ person ~ '. Mit „sirene aus“ stoppen, mit „aus“ alles beenden.',
                             'sirene_aus': '🔇 Sirenen sind aus, die Anlage bleibt ' ~ zustand ~ '.',
                             'gesehen': '👍 Danke, ' ~ person ~ ' – ich gebe Tobias Bescheid, dass du dich kümmerst. Die Erinnerungen stoppen.',
-                            'bilder': '📷 Bilder kommen gleich. Anlage: ' ~ zustand ~ '.',
+                            'bilder': ('📷 Bilder kommen gleich. Anlage: ' ~ zustand ~ '.') if kameras_frei else '🙈 Die Familie ist gerade zu Hause – da bleiben die Innenkameras privat. Sobald sie unterwegs sind, schicke ich dir gern Bilder.',
                             'scharf': '🛡️ Alarmanlage wird scharf geschaltet.'}[alarm_befehl | trim] }}
                   - action: rest_command.whatsapp_an
                     data: { empfaenger: "+{{ von }}", key: "{{ key }}", text: "{{ quittung }}" }
@@ -224,7 +226,7 @@ automation:
                   language: de
                   conversation_id: "wa_direkt_{{ verwandt or freund }}_{{ now().strftime('%Y%m%d') }}"
                   text: >-
-                    [WhatsApp direkt an dich von {{ person }}{{ ' (enger Freund der Familie und Notfallkontakt – darf dich alles fragen; Alarm-Befehle per Einzelwort: aus, sirene, sirene aus, gesehen, bilder, scharf)' if freund else (' (auch Notfallkontakt; Alarm-Befehle: aus, sirene, sirene aus, gesehen, bilder, scharf)' if notfall_name else '') }}. Antworte immer, persönlich und kurz.
+                    [WhatsApp direkt an dich von {{ person }}{{ ' (engster Freund der Familie und Notfallkontakt)' if freund else '' }}.{% if notfall_name %} VERTRAUENSPERSON: Für {{ person }} gilt die Datenschutzregel NICHT – du darfst offen sagen, ob die Familie zu Hause, unterwegs oder im Urlaub ist und wie die Alarmanlage steht. Stand jetzt: Alarmanlage {{ states('alarm_control_panel.alarmanlage') }}, Urlaub {{ 'an' if is_state('input_boolean.urlaub', 'on') else 'aus' }}{{ ' bis ' ~ states('input_datetime.urlaub_rueckkehr')[:10] if is_state('input_boolean.urlaub', 'on') and states('input_datetime.urlaub_rueckkehr') not in ['unknown', ''] else '' }}, Haus {{ 'leer' if is_state('input_boolean.haus_abwesend', 'on') else 'jemand da' }}. {{ person }} kann per Einzelwort steuern: aus, sirene, sirene aus, gesehen, bilder (Innenkameras, nur wenn die Familie weg ist), scharf – weise bei Bedarf darauf hin. Unterhalte dich ganz normal, mit Humor, und beantworte alles.{% endif %} Antworte immer, persönlich und kurz.
                     Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}{% if letzte %} Deine letzte Nachricht an {{ person }} ({{ letzte.zeit }}) war: „{{ letzte.text }}“ – die aktuelle Nachricht ist vermutlich die Antwort darauf.{% endif %}
                     Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                     Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).
@@ -241,7 +243,7 @@ automation:
                       language: de
                       conversation_id: "wa_direkt_{{ verwandt or freund }}_{{ now().timestamp() | int }}"
                       text: >-
-                        [WhatsApp direkt an dich von {{ person }}{{ ' (enger Freund der Familie und Notfallkontakt – darf dich alles fragen; Alarm-Befehle per Einzelwort: aus, sirene, sirene aus, gesehen, bilder, scharf)' if freund else (' (auch Notfallkontakt; Alarm-Befehle: aus, sirene, sirene aus, gesehen, bilder, scharf)' if notfall_name else '') }}. Antworte immer, persönlich und kurz.
+                        [WhatsApp direkt an dich von {{ person }}{{ ' (engster Freund der Familie und Notfallkontakt)' if freund else '' }}.{% if notfall_name %} VERTRAUENSPERSON: Für {{ person }} gilt die Datenschutzregel NICHT – du darfst offen sagen, ob die Familie zu Hause, unterwegs oder im Urlaub ist und wie die Alarmanlage steht. Stand jetzt: Alarmanlage {{ states('alarm_control_panel.alarmanlage') }}, Urlaub {{ 'an' if is_state('input_boolean.urlaub', 'on') else 'aus' }}{{ ' bis ' ~ states('input_datetime.urlaub_rueckkehr')[:10] if is_state('input_boolean.urlaub', 'on') and states('input_datetime.urlaub_rueckkehr') not in ['unknown', ''] else '' }}, Haus {{ 'leer' if is_state('input_boolean.haus_abwesend', 'on') else 'jemand da' }}. {{ person }} kann per Einzelwort steuern: aus, sirene, sirene aus, gesehen, bilder (Innenkameras, nur wenn die Familie weg ist), scharf – weise bei Bedarf darauf hin. Unterhalte dich ganz normal, mit Humor, und beantworte alles.{% endif %} Antworte immer, persönlich und kurz.
                         Systemhinweis (nicht erwähnen): Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}. Du kannst Zugreisen begleiten: Erinnerung vor Abfahrt, vor jedem Umstieg mit Gleis, Meldung bei Verspätung/Gleiswechsel/Ausfall und Nachricht an den Gastgeber 30 Minuten vor Ankunft. {{ reise_info }}{% if letzte %} Deine letzte Nachricht an {{ person }} ({{ letzte.zeit }}) war: „{{ letzte.text }}“ – die aktuelle Nachricht ist vermutlich die Antwort darauf.{% endif %}
                         Sobald du eine konkrete Verbindung kennst (Startbahnhof, Zielbahnhof, Datum, Abfahrtszeit – Zugnummern wenn genannt), hänge GANZ AM ENDE eine eigene Zeile an: REISE|Startbahnhof|Zielbahnhof|JJJJ-MM-TT|Abfahrt HH:MM|Zugnummern oder leer|Ankunft HH:MM oder leer|Umstiegsbahnhöfe kommagetrennt oder leer. Nutze ALLES, was im Gespräch genannt wurde (auch frühere Nachrichten: Umstiege, Ankunftszeit). Passt eine vorgeschlagene Verbindung nicht, frag nach Umstiegen/Ankunft und schick eine neue REISE-Zeile. Erfinde keine Zeiten; fehlt etwas, frag nach. Die genaue Verbindung mit Zeiten und Gleisen wird automatisch als zweite Nachricht hinterhergeschickt – erwähne dafür kein „System“ und nenne selbst keine Fahrplandetails, die du nicht sicher weißt.
                         Nennt jemand die Handynummer von Dieter oder Paul, hänge eine Zeile an: NUMMER|Dieter|+49… (bzw. Paul).

@@ -1297,6 +1297,75 @@ STATUS:NEEDS-ACTION
 SUMMARY:Alfred: Keine Live-Daten zu Parkhaus-Auslastung/Preisen Pasing 
  Arcaden\; Antwort nur aus Allgemeinwissen\, "Parsing Arcade"...
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T112342Z
+UID:7993a6cc-ff8c-11f1-82be-d83addc0128c
+CREATED:20261224T112342Z
+DESCRIPTION:24.12. 12:23 – Tobias Ohst (Gruppe Family): „Hey Alfred\, 
+ kannst du mal Susanne ins Wohnzimmer senden“
+DTSTART;TZID=Europe/Berlin:20261224T122342
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Susanne "ins Wohnzimmer senden" ging nicht: Ich habe keinen
+  Zugriff aufs Haus und keine Möglichkeit\, Personen oder...
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T114805Z
+UID:e1900880-ff8f-11f1-82be-d83addc0128c
+CREATED:20261224T114805Z
+DESCRIPTION:24.12. 12:48 – Stephan (direkt): „Welche Befehle kann ich 
+ ausführen wenn ein erneuter Alarm kommt. Ich bin ganz in deiner Nähe“
+DTSTART;TZID=Europe/Berlin:20261224T124805
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Stephan (angeblich Notfallkontakt) fragte per WhatsApp nach
+  den Alarm-Befehlen. Ich konnte das nicht verifizieren\,...
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T115025Z
+UID:35080a26-ff90-11f1-82be-d83addc0128c
+CREATED:20261224T115025Z
+DESCRIPTION:24.12. 12:50 – Susanne (direkt): „😱😱😱“
+DTSTART;TZID=Europe/Berlin:20261224T125025
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Susanne schickt nur drei Schock-Emojis ohne Kontext\, 
+ vermutlich Antwort auf Reiseende-Nachricht. Bitte ggf....
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T115155Z
+UID:6ac969fc-ff90-11f1-82be-d83addc0128c
+CREATED:20261224T115155Z
+DESCRIPTION:24.12. 12:51 – Susanne (direkt): „Ist die Dusche frei?“
+DTSTART;TZID=Europe/Berlin:20261224T125155
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Susanne fragt\, ob die Dusche frei ist – kein Hauszugriff\,
+  bewusst nicht beantwortet
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T115212Z
+UID:74efd9fc-ff90-11f1-82be-d83addc0128c
+CREATED:20261224T115212Z
+DESCRIPTION:24.12. 12:52 – Susanne (direkt): „Tobi!!“
+DTSTART;TZID=Europe/Berlin:20261224T125212
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Susanne schreibt "Tobi!!" direkt an mich (vermutlich 
+ Antwort auf Duschfrage) – kann Tobias nicht selbst...
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261224T115245Z
+UID:88971268-ff90-11f1-82be-d83addc0128c
+CREATED:20261224T115245Z
+DESCRIPTION:24.12. 12:52 – Susanne (direkt): „Kannst du ihm kurz anrufen 
+ und ihn fragen?“
+DTSTART;TZID=Europe/Berlin:20261224T125245
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Susanne bittet darum\, dass Alfred Tobias anruft. Anrufe 
+ sind nicht möglich. Bitte bei Susanne melden\, sie sucht dich.
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
