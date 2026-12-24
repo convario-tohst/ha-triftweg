@@ -1,0 +1,245 @@
+# 25.12.: Alfred lernt – Gedächtnispflege, "Vergiss alles über mich", Morgenbriefing-Abos, Kostenwächter
+# Listen (local_todo): todo.alfred_gedaechtnis, todo.alfred_feedback, todo.alfred_abos
+
+template:
+  # KI-Anfragen heute (Mitternacht → 0)
+  - triggers:
+      - trigger: event
+        event_type: call_service
+        event_data: { domain: conversation, service: process }
+        id: anfrage
+      - trigger: time
+        at: "00:00:00"
+        id: reset
+    sensor:
+      - name: "Alfred Anfragen heute"
+        unique_id: alfred_anfragen_heute
+        icon: mdi:counter
+        unit_of_measurement: "Anfragen"
+        state_class: total_increasing
+        state: "{{ 0 if trigger.id == 'reset' else (this.state | int(0)) + 1 }}"
+  # Zeitstempel der letzten 40 KI-Anfragen → Anzahl in den letzten 10 Minuten
+  - triggers:
+      - trigger: event
+        event_type: call_service
+        event_data: { domain: conversation, service: process }
+      - trigger: time_pattern
+        minutes: "/5"
+    sensor:
+      - name: "Alfred Anfragen 10 Minuten"
+        unique_id: alfred_anfragen_10min
+        icon: mdi:speedometer
+        unit_of_measurement: "Anfragen"
+        state: "{{ (this.attributes.ts | default([])) | select('gt', now().timestamp() - 600) | list | count + (1 if trigger.platform == 'event' else 0) }}"
+        attributes:
+          ts: >
+            {% set alt = (this.attributes.ts | default([])) | select('gt', now().timestamp() - 600) | list %}
+            {{ (alt + ([now().timestamp() | int] if trigger.platform == 'event' else []))[-40:] }}
+
+script:
+  alfred_gedaechtnis_person_loeschen:
+    alias: "Alfred: alles über eine Person vergessen"
+    mode: queued
+    fields:
+      person: { name: Person, selector: { text: } }
+      kanal: { name: Chat-Kanal, selector: { text: } }
+    sequence:
+      - action: todo.get_items
+        target: { entity_id: todo.alfred_gedaechtnis }
+        data: { status: needs_action }
+        response_variable: gd
+      - variables:
+          p: "{{ person | default('') | string | trim | lower }}"
+          treffer: >-
+            {% set ns = namespace(l=[]) %}
+            {% for i in gd['todo.alfred_gedaechtnis']['items'] %}
+              {% set d = i.description | default('{}', true) %}{% set m = (d | from_json) if d is match('^\\s*\\{') else {} %}
+              {% if (p | length > 1 and (i.summary | lower).startswith(p ~ ':')) or (m is mapping and (m.get('sicht') == kanal or (p | length > 1 and (m.get('von', '') | lower) == p))) %}{% set ns.l = ns.l + [i.summary] %}{% endif %}
+            {% endfor %}
+            {{ ns.l }}
+      - repeat:
+          for_each: "{{ treffer }}"
+          sequence:
+            - action: todo.update_item
+              continue_on_error: true
+              target: { entity_id: todo.alfred_gedaechtnis }
+              data: { item: "{{ repeat.item }}", status: completed }
+      - action: logbook.log
+        data: { name: "Alfred Gedächtnis", message: "Auf Wunsch gelöscht: {{ treffer | count }} Einträge über {{ person }}" }
+
+automation:
+  # ---------------------------------------------------------------- Gedächtnispflege (So 03:30)
+  - id: alfred_gedaechtnis_pflege
+    alias: "Alfred: Gedächtnis wöchentlich aufräumen + aus Feedback lernen"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "03:30:00"
+    conditions:
+      - condition: time
+        weekday: [sun]
+    actions:
+      - action: todo.get_items
+        target: { entity_id: [todo.alfred_gedaechtnis, todo.alfred_feedback] }
+        data: { status: needs_action }
+        response_variable: gd
+      - variables:
+          items: "{{ gd['todo.alfred_gedaechtnis']['items'] }}"
+          feedback: "{{ gd['todo.alfred_feedback']['items'] }}"
+          liste: >-
+            {% for i in items %}{% set d = i.description | default('{}', true) %}{% set m = (d | from_json) if d is match('^\\s*\\{') else {} %}{{ loop.index0 }}|{{ m.get('sicht', 'alle') if m is mapping else 'alle' }}|{{ i.summary }}
+            {% endfor %}
+          fb_liste: >-
+            {% for i in feedback %}{% set d = i.description | default('{}', true) %}{% set m = (d | from_json) if d is match('^\\s*\\{') else {} %}{{ m.get('sicht', 'alle') if m is mapping else 'alle' }}|{{ i.summary }}
+            {% endfor %}
+      - condition: template
+        value_template: "{{ items | count >= 8 or feedback | count > 0 }}"
+      - action: conversation.process
+        continue_on_error: true
+        response_variable: r
+        data:
+          agent_id: conversation.alfred_familie
+          conversation_id: "gedaechtnis_pflege_{{ now().timestamp() | int }}"
+          text: >-
+            [INTERNE AUFGABE, niemand liest mit: Pflege dein Langzeitgedächtnis. Einträge (Nummer|Sicht|Text, älteste zuerst):
+            {{ liste }}
+            Feedback der letzten Woche (Sicht|Bewertung Person: deine Antwort):
+            {{ fb_liste or 'keins' }}
+            Aufgaben: 1) Fasse doppelte oder zusammengehörige Einträge MIT GLEICHER SICHT zu einem Eintrag zusammen. 2) Lösche Veraltetes (vergangene einmalige Termine, überholte Absprachen) und bei Widersprüchen den älteren Eintrag. 3) Leite aus dem Feedback höchstens 5 neue Regeln „Ablauf: …“ ab (was gut ankam beibehalten, was schlecht ankam vermeiden), Sicht = Sicht des Feedbacks oder „alle“. Geburtstage, Allergien und Vorlieben niemals löschen, nur zusammenfassen. Antworte AUSSCHLIESSLICH mit JSON: {"loeschen":[Nummern], "neu":[{"text":"Person: Fakt","sicht":"..."}], "bericht":"1–2 Sätze, was du geändert hast"}]
+      - variables:
+          roh_text: "{{ r.response.speech.plain.speech | default('') if r is defined else '' }}"
+          j: >-
+            {% if roh_text is mapping %}{{ roh_text }}{% else %}{% set t = roh_text | string %}{% set a = t.find('{') %}{% set b = t.rfind('}') %}
+            {% if a >= 0 and b > a %}{% set x = t[a:b+1] | from_json(default={}) %}{{ x if x is mapping else {} }}{% else %}{}{% endif %}{% endif %}
+          sichten: "{{ ['alle'] + (liste.split('\n') | map('trim') | select | map('regex_replace', '^\\d+\\|([^|]*)\\|.*$', '\\1') | list) }}"
+          neu_anzahl: "{{ ((j.get('neu', []) if j is mapping else []) | select('mapping') | list)[:20] | count }}"
+          loeschen: >-
+            {% set n = (j.get('loeschen', []) if j is mapping else []) | map('int', -1) | select('ge', 0) | select('lt', items | count) | unique | list %}
+            {% set sm = items | map(attribute='summary') | list %}{% set ns = namespace(l=[]) %}{% for k in n %}{% set ns.l = ns.l + [sm[k]] %}{% endfor %}{{ ns.l if (items | count - n | count + neu_anzahl) >= (items | count * 0.5) else [] }}
+          neu: "{{ ((j.get('neu', []) if j is mapping else []) | select('mapping') | selectattr('text', 'defined') | list)[:20] }}"
+      - condition: template
+        value_template: "{{ j is mapping and j | count > 0 }}"
+      - repeat:
+          for_each: "{{ neu }}"
+          sequence:
+            - action: todo.add_item
+              continue_on_error: true
+              target: { entity_id: todo.alfred_gedaechtnis }
+              data:
+                item: "{{ repeat.item.text | string | truncate(200) }}"
+                description: "{{ {'sicht': (repeat.item.sicht | default('alle') | string) if (repeat.item.sicht | default('alle') | string) in sichten else 'alle', 'von': 'Pflege', 'datum': now().strftime('%Y-%m-%d')} | tojson }}"
+      - repeat:
+          for_each: "{{ loeschen }}"
+          sequence:
+            - action: todo.update_item
+              continue_on_error: true
+              target: { entity_id: todo.alfred_gedaechtnis }
+              data: { item: "{{ repeat.item }}", status: completed }
+      - repeat:
+          for_each: "{{ feedback | map(attribute='summary') | list }}"
+          sequence:
+            - action: todo.update_item
+              continue_on_error: true
+              target: { entity_id: todo.alfred_feedback }
+              data: { item: "{{ repeat.item }}", status: completed }
+      - action: todo.remove_completed_items
+        continue_on_error: true
+        target: { entity_id: [todo.alfred_gedaechtnis, todo.alfred_feedback, todo.alfred_abos] }
+      - action: logbook.log
+        data:
+          name: "Alfred Gedächtnis"
+          message: "Pflege: {{ neu | count }} neu, {{ loeschen | count }} entfernt, {{ feedback | count }} Feedbacks verarbeitet. {{ j.get('bericht', '') }}"
+
+  # ---------------------------------------------------------------- Morgenbriefing (Abos)
+  - id: alfred_morgenbriefing_abos
+    alias: "Alfred: persönliches Morgenbriefing (Abos)"
+    mode: queued
+    max: 3
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    actions:
+      - action: todo.get_items
+        target: { entity_id: todo.alfred_abos }
+        data: { status: needs_action }
+        response_variable: ab
+      - variables:
+          jetzt: "{{ now().strftime('%H:%M') }}"
+          faellig: >-
+            {% set ns = namespace(l=[]) %}
+            {% for i in ab['todo.alfred_abos']['items'] %}{% set d = i.description | default('{}', true) %}{% set m = (d | from_json) if d is match('^\\s*\\{') else {} %}
+            {% if m is mapping and m.get('zeit') == jetzt and (m.get('nummer', '') | string | length) > 6 %}{% set ns.l = ns.l + [m] %}{% endif %}{% endfor %}
+            {{ ns.l }}
+      - condition: template
+        value_template: "{{ faellig | count > 0 }}"
+      - action: todo.get_items
+        target: { entity_id: [todo.alfred_gedaechtnis, todo.alfred_erinnerungen] }
+        data: { status: needs_action }
+        response_variable: gd
+      - repeat:
+          for_each: "{{ faellig }}"
+          sequence:
+            - variables:
+                a: "{{ repeat.item }}"
+                nr: "nr_{{ a.nummer }}"
+                fakten: >-
+                  {% set ns = namespace(l=[]) %}
+                  {% for i in gd['todo.alfred_gedaechtnis']['items'] %}{% set d = i.description | default('{}', true) %}{% set m = (d | from_json) if d is match('^\\s*\\{') else {} %}
+                  {% if (m.get('sicht', 'alle') if m is mapping else 'alle') in ['alle', nr] %}{% set ns.l = ns.l + [i.summary] %}{% endif %}{% endfor %}
+                  {{ ns.l[-60:] | join('; ') }}
+                termine: >-
+                  {% set ns = namespace(l=[]) %}
+                  {% for i in gd['todo.alfred_erinnerungen']['items'] if i.due is defined and (i.due | string)[:10] == now().strftime('%Y-%m-%d') and nr[3:] in (i.description | default('') | string) %}{% set ns.l = ns.l + [(i.due | string)[11:16] ~ ' ' ~ i.summary] %}{% endfor %}
+                  {{ ns.l | join('; ') }}
+            - action: conversation.process
+              continue_on_error: true
+              response_variable: r
+              data:
+                agent_id: conversation.alfred_familie
+                conversation_id: "briefing_{{ nr[3:] }}_{{ now().timestamp() | int }}"
+                text: >-
+                  [MORGENBRIEFING per WhatsApp für {{ a.person or 'diese Person' }} in {{ a.ort }}. Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}.
+                  Schreib eine kurze, herzliche Nachricht (höchstens 6 Zeilen, ein paar passende Emojis): 1) Wetter heute in {{ a.ort }} (nutze die Websuche: Temperatur, Regen, Wind, ggf. Warnungen) mit kleinem Tipp (Jacke, Schirm …). 2) Heutige Erinnerungen: {{ termine or 'keine' }}. 3) Geburtstage in den nächsten 7 Tagen aus deinem Gedächtnis, falls vorhanden. 4) Gern ein kleiner persönlicher Gedanke passend zu dem, was du über die Person weißt.
+                  Dein Gedächtnis: {{ fakten or 'noch leer' }}. Keine Aktionszeilen, keine Rückfragen, unterschreibe nicht.]
+            - variables:
+                txt: "{{ (r.response.speech.plain.speech | default('') if r is defined else '') | string }}"
+            - if: "{{ txt != '' and 'API error' not in txt and 'Error code' not in txt }}"
+              then:
+                - action: rest_command.whatsapp_an
+                  continue_on_error: true
+                  data:
+                    empfaenger: "+{{ nr[3:] }}"
+                    key: !secret textmebot_apikey
+                    text: "{{ txt }}"
+                - event: alfred_verlauf
+                  event_data: { kanal: "{{ nr }}", wer: "Alfred", text: "{{ txt }}" }
+              else:
+                - action: script.alfred_problem_melden
+                  continue_on_error: true
+                  data:
+                    wer: "{{ a.person }} (Morgenbriefing)"
+                    nachricht: "Morgenbriefing um {{ a.zeit }}"
+                    problem: "Briefing konnte nicht erstellt werden: {{ txt | truncate(200) }}"
+            - delay: "00:00:08"
+
+  # ---------------------------------------------------------------- Kostenwächter
+  - id: alfred_kostenwaechter
+    alias: "Alfred: Kostenwächter (ungewöhnlich viele KI-Anfragen)"
+    mode: single
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.alfred_anfragen_heute
+        above: 250
+        id: tag
+      - trigger: numeric_state
+        entity_id: sensor.alfred_anfragen_10_minuten
+        above: 25
+        id: schleife
+    actions:
+      - action: script.whatsapp_senden
+        continue_on_error: true
+        data:
+          an: tobias
+          text: >-
+            🎩⚠️ Kostenwächter: {% if trigger.id == 'schleife' %}{{ states('sensor.alfred_anfragen_10_minuten') }} KI-Anfragen in 10 Minuten – das sieht nach einer Schleife oder Spam aus.{% else %}Heute schon {{ states('sensor.alfred_anfragen_heute') }} KI-Anfragen – deutlich mehr als üblich.{% endif %} Prüf bitte die Automation „WhatsApp-Antwort empfangen“ (ggf. kurz deaktivieren).
+      - delay: "00:30:00"

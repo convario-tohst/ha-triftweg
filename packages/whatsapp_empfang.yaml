@@ -62,7 +62,7 @@ automation:
       text: "{{ (roh.get('message') or '') | string | trim | lower }}"
       wort: "{{ text | regex_replace('[^a-zäöüß ]', '') | trim }}"
       # 25.12.: eigener Chatverlauf je Chat (HA-Gesprächsspeicher bricht wegen wechselnder Uhrzeit im Systemprompt ab)
-      verlauf_kanal: "{{ ((gid | string) ~ '@g') if (gid | string) != '' else ('gruppe_triftweg' if gruppe else (von | string)) }}"
+      verlauf_kanal: "{{ ((gid | string) ~ '@g') if (gid | string) != '' else ('gruppe_triftweg' if gruppe else ('nr_' ~ von)) }}"
       verlauf_txt: >-
         {% set v = (state_attr('sensor.alfred_verlauf', 'verlauf') or {}).get(verlauf_kanal, []) %}
         {% set frisch = v | selectattr('ts', 'gt', (now().timestamp() - 43200)) | list %}
@@ -78,7 +78,49 @@ automation:
       # nur Familie, nur Text
       - "{{ wer != '' or verwandt != '' or freund != '' or gruppe or (gid | string) != '' }}"
     actions:
+      # 25.12.: Daumen-Feedback (👍/👎 als Text oder Reaktion) auf Alfreds letzte Antwort
+      - variables:
+          fb_roh: "{{ ((roh.get('reaction') or roh.get('message') or '') | string | trim) | regex_replace('[\U0001F3FB-\U0001F3FF\uFE0F]', '') }}"
+          fb: "{{ 'gut' if fb_roh in ['👍', '❤', '❤️', '🙏', '😂'] else ('schlecht' if fb_roh in ['👎'] else '') }}"
+          fb_letzte: "{{ ((state_attr('sensor.alfred_verlauf', 'verlauf') or {}).get(verlauf_kanal, []) | selectattr('wer', 'eq', 'Alfred') | list | last | default({})) }}"
+      - if: "{{ fb != '' and fb_letzte.get('ts', 0) | int > now().timestamp() - 3600 and (roh.get('type', 'text') in ['text', 'reaction']) }}"
+        then:
+          - action: todo.add_item
+            continue_on_error: true
+            target: { entity_id: todo.alfred_feedback }
+            data:
+              item: "{{ '👍' if fb == 'gut' else '👎' }} {{ name or verwandt or freund or 'jemand' }}: {{ fb_letzte.get('text', '') | truncate(160) }}"
+              description: "{{ {'sicht': verlauf_kanal, 'datum': now().strftime('%Y-%m-%d')} | tojson }}"
+          - if: "{{ fb == 'schlecht' }}"
+            then:
+              - action: rest_command.whatsapp_an
+                continue_on_error: true
+                data:
+                  empfaenger: "{{ ((gid | string) ~ '@g.us') if (gid | string) != '' else ('120363429657322833@g.us' if gruppe else '+' ~ von) }}"
+                  key: "{{ key }}"
+                  text: "🎩 Danke für die ehrliche Rückmeldung! Was hätte ich besser machen sollen? Ich merke es mir."
+              - event: alfred_verlauf
+                event_data: { kanal: "{{ verlauf_kanal }}", wer: "Alfred", text: "(nach 👎) Danke für die ehrliche Rückmeldung! Was hätte ich besser machen sollen? Ich merke es mir." }
+          - stop: "Feedback"
+      # 25.12.: "Vergiss alles über mich"
+      - if: "{{ text is search('vergiss (bitte )?(alles|was du).{0,25}(über|ueber) mich') }}"
+        then:
+          - action: script.alfred_gedaechtnis_person_loeschen
+            continue_on_error: true
+            data:
+              person: "{{ (name if wer else (verwandt | capitalize if verwandt else (notfall_name.split(' ')[0] if notfall_name else (roh.get('from_name') or '')))) | string }}"
+              kanal: "{{ verlauf_kanal }}"
+          - action: rest_command.whatsapp_an
+            continue_on_error: true
+            data:
+              empfaenger: "{{ ((gid | string) ~ '@g.us') if (gid | string) != '' else ('120363429657322833@g.us' if gruppe else '+' ~ von) }}"
+              key: "{{ key }}"
+              text: "🎩 Erledigt – ich habe alles gelöscht, was ich mir über dich gemerkt hatte. Ab jetzt fange ich bei dir von vorn an."
+          - stop: "Gedächtnis gelöscht"
       # 24.12.: Sprachnachrichten/Bilder – Rohdaten protokollieren (für den Ausbau), freundlich antworten
+      - if: "{{ roh.get('type', 'text') == 'reaction' }}"
+        then:
+          - stop: "Reaktion ohne Bedeutung"
       - if: "{{ roh.get('type', 'text') != 'text' }}"
         then:
           - action: logbook.log
@@ -136,6 +178,8 @@ automation:
             {{ aktionen_regel }}
             MERKEN|Person|Fakt – wenn etwas erwähnt wird, das ein aufmerksamer Mensch sich dauerhaft merken würde (Geburtstage als „Geburtstag TT.MM.[JJJJ]“, Vorlieben, Allergien/Unverträglichkeiten, Lieblingsessen, Hobbys, Schule/Job, wichtige Termine, Namen von Partnern/Haustieren, Wünsche, Absprachen). Nicht für Belangloses oder schon Gemerktes. Hänge |privat an, wenn es vertraulich ist oder eine Überraschung (dann erfährt es nur dieser Chat bzw. Tobias/Yvonne). Niemals Passwörter, Codes, Konto-/Ausweisnummern merken.
             MERKEN|Ablauf|Regel – PROZEDURALES GEDÄCHTNIS: wenn dich jemand korrigiert, dir zeigt, wie etwas gemacht werden soll, oder sich eine Gewohnheit zeigt (z. B. „Ablauf: Wenn Thea nach dem Wetter fragt, immer Wittmund nehmen“, „Ablauf: Malte mag kurze Antworten ohne Emojis“, „Ablauf: Einkaufslisten nach Laden sortieren“). Diese Regeln befolgst du künftig immer.
+            ABO|Briefing|an|HH:MM|Wohnort bzw. ABO|Briefing|aus – nur im Direktchat: wenn jemand morgens ein persönliches Briefing (Wetter am Wohnort, Erinnerungen, Geburtstage) möchte oder es abbestellt; frag nach Uhrzeit und Ort, falls unklar (Standard 07:00).
+            Fragt jemand, was du über ihn weißt, zähl offen und freundlich auf, was du über diese Person gemerkt hast. „Vergiss alles über mich“ wird automatisch erledigt.
             VERGISS|Stichwort – wenn jemand sagt, etwas sei falsch, veraltet oder du sollst es vergessen (bei Korrektur: VERGISS alt + MERKEN neu).
       - action: logbook.log
         data:

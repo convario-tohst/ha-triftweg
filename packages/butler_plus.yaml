@@ -48,18 +48,19 @@ script:
       reise_erlaubt: { name: "REISE-Zeilen ausführen", selector: { boolean: } }
       kanal: { name: "Chat-Kanal (für privates Gedächtnis)", selector: { text: } }
     variables:
-      zeilen: "{{ (antwort | default('') | string).split('\n') | map('trim') | select('match', '^(ERINNERUNG|LISTE|REISE|QUIZ|MERKEN|VERGISS)\\|') | list }}"
+      zeilen: "{{ (antwort | default('') | string).split('\n') | map('trim') | select('match', '^(ERINNERUNG|LISTE|REISE|QUIZ|MERKEN|VERGISS|ABO)\\|') | list }}"
       erinnerungen: "{{ zeilen | select('match', '^ERINNERUNG\\|') | list }}"
       listen: "{{ zeilen | select('match', '^LISTE\\|') | list }}"
       reisen: "{{ zeilen | select('match', '^REISE\\|') | list if reise_erlaubt | default(false) else [] }}"
       quiz: "{{ zeilen | select('match', '^QUIZ\\|') | list }}"
       merken: "{{ zeilen | select('match', '^MERKEN\\|') | list }}"
       vergiss: "{{ zeilen | select('match', '^VERGISS\\|') | list }}"
+      abos: "{{ zeilen | select('match', '^ABO\\|') | list if '@g.us' not in (nummer | default('') | string) else [] }}"
       text_sauber: >-
         {% set ns = namespace(l=[]) %}
         {% for z in (antwort | default('') | string).split('\n') %}
           {% set t = z | trim %}
-          {% if not (t is match('^(ERINNERUNG|LISTE|QUIZ|MERKEN|VERGISS)\\|') or (reise_erlaubt | default(false) and t is match('^REISE\\|'))) %}{% set ns.l = ns.l + [z] %}{% endif %}
+          {% if not (t is match('^(ERINNERUNG|LISTE|QUIZ|MERKEN|VERGISS|ABO)\\|') or (reise_erlaubt | default(false) and t is match('^REISE\\|'))) %}{% set ns.l = ns.l + [z] %}{% endif %}
         {% endfor %}
         {{ ns.l | join('\n') | trim }}
       ziel: "{{ nummer | default('') | string }}"
@@ -100,6 +101,35 @@ script:
                       continue_on_error: true
                       target: { entity_id: todo.family_planung }
                       data: { item: "{{ eintrag }}", status: completed }
+      # 25.12.: Abos (Morgenbriefing) – nur Direktchats
+      - repeat:
+          for_each: "{{ abos[:1] }}"
+          sequence:
+            - variables:
+                t: "{{ repeat.item.split('|') }}"
+                nr: "nr_{{ ziel | regex_replace('[^0-9]', '') }}"
+            - action: todo.get_items
+              continue_on_error: true
+              target: { entity_id: todo.alfred_abos }
+              data: { status: needs_action }
+              response_variable: ab
+            - repeat:
+                for_each: "{{ ((ab['todo.alfred_abos']['items'] if ab is defined and ab['todo.alfred_abos'] is defined else []) | selectattr('description', 'defined') | selectattr('description', 'search', '\"' ~ nr[3:] ~ '\"') | map(attribute='summary') | list) if nr | length > 9 else [] }}"
+                sequence:
+                  - action: todo.update_item
+                    continue_on_error: true
+                    target: { entity_id: todo.alfred_abos }
+                    data: { item: "{{ repeat.item }}", status: completed }
+            - if: "{{ (t[2] | default('') | trim | lower) == 'an' and nr | length > 9 }}"
+              then:
+                - action: todo.add_item
+                  continue_on_error: true
+                  target: { entity_id: todo.alfred_abos }
+                  data:
+                    item: "Briefing {{ person | default('?') }} ({{ nr[-4:] }})"
+                    description: >-
+                      {% set z = t[3] | default('07:00') | trim %}{% set z = z if z is match('^\\d{1,2}:\\d{2}$') else '07:00' %}
+                      {{ {'nummer': nr[3:], 'person': person | default(''), 'zeit': ('%02d:%s' | format(z.split(':')[0] | int, z.split(':')[1])), 'ort': (t[4] | default('Oldenburg') | trim or 'Oldenburg')} | tojson }}
       # 25.12.: Langzeitgedächtnis – vergessen
       - if: "{{ vergiss | count > 0 }}"
         then:
@@ -113,7 +143,7 @@ script:
               sequence:
                 - variables:
                     stich: "{{ (repeat.item.split('|')[1] | default('') | trim | lower) }}"
-                    treffer: "{{ ((gd['todo.alfred_gedaechtnis']['items'] if gd is defined and gd['todo.alfred_gedaechtnis'] is defined else []) | map(attribute='summary') | select('search', stich, ignorecase=True) | list)[:3] if stich | length >= 3 else [] }}"
+                    treffer: "{{ ((gd['todo.alfred_gedaechtnis']['items'] if gd is defined and gd['todo.alfred_gedaechtnis'] is defined else []) | map(attribute='summary') | select('search', stich, ignorecase=True) | list)[:10] if stich | length >= 3 else [] }}"
                 - repeat:
                     for_each: "{{ treffer }}"
                     sequence:
