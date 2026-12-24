@@ -111,11 +111,14 @@ automation:
           j: >-
             {% if roh_text is mapping %}{{ roh_text }}{% else %}{% set t = roh_text | string %}{% set a = t.find('{') %}{% set b = t.rfind('}') %}
             {% if a >= 0 and b > a %}{% set x = t[a:b+1] | from_json(default={}) %}{{ x if x is mapping else {} }}{% else %}{}{% endif %}{% endif %}
-          sichten: "{{ ['alle'] + (liste.split('\n') | map('trim') | select | map('regex_replace', '^\\d+\\|([^|]*)\\|.*$', '\\1') | list) }}"
+          sichten: >-
+            {% set ns = namespace(l=['alle']) %}
+            {% for i in items %}{% set d = i.description | default('{}', true) %}{% set m = (d | from_json) if d is match('^\\s*\\{') else {} %}{% set ns.l = ns.l + [(m.get('sicht', 'alle') if m is mapping else 'alle') | string] %}{% endfor %}
+            {{ ns.l | unique | list }}
           neu_anzahl: "{{ ((j.get('neu', []) if j is mapping else []) | select('mapping') | list)[:20] | count }}"
           loeschen: >-
             {% set n = (j.get('loeschen', []) if j is mapping else []) | map('int', -1) | select('ge', 0) | select('lt', items | count) | unique | list %}
-            {% set sm = items | map(attribute='summary') | list %}{% set ns = namespace(l=[]) %}{% for k in n %}{% set ns.l = ns.l + [sm[k]] %}{% endfor %}{{ ns.l if (items | count - n | count + neu_anzahl) >= (items | count * 0.5) else [] }}
+            {% set sm = items | map(attribute='summary') | list %}{% set ns = namespace(l=[]) %}{% for k in n %}{% set ns.l = ns.l + [sm[k]] %}{% endfor %}{{ ns.l if (items | count - n | count + neu_anzahl) >= (items | count * 0.3) else [] }}
           neu: "{{ ((j.get('neu', []) if j is mapping else []) | select('mapping') | selectattr('text', 'defined') | list)[:20] }}"
       - condition: template
         value_template: "{{ j is mapping and j | count > 0 }}"
