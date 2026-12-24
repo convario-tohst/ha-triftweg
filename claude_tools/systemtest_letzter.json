@@ -2,16 +2,37 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
+"t": "Alle 40 Lichter erreichbar",
+"s": "fehler",
+"i": "Voice Wohnzimmer LED Ring"
+},
+{
+"p": 3,
+"k": "Komfort",
+"t": "Voice Wohnzimmer Assist-Satellit",
+"s": "fehler",
+"i": "unavailable"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
+"s": "warnung",
+"i": "seit 30 h ununterbrochen besetzt – Melder prüfen"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 923 h"
+"i": "letzte Auslösung vor 947 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 147 h"
+"i": "letzte Auslösung vor 171 h"
 },
 {
 "p": 1,
@@ -23,9 +44,23 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Ankleide aktuell",
+"s": "warnung",
+"i": "6.0, 14 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Außen aktuell",
+"s": "warnung",
+"i": "0.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "1.0, 12 h alt"
+"i": "1.0, 13 h alt"
 },
 {
 "p": 2,
@@ -39,42 +74,91 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur OG aktuell",
 "s": "warnung",
-"i": "1.0, 10 h alt"
+"i": "1.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Gästebad aktuell",
+"s": "warnung",
+"i": "0.36, 9 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad Wand aktuell",
 "s": "warnung",
-"i": "1.0, 11 h alt"
+"i": "6.0, 14 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit HWR aktuell",
 "s": "warnung",
-"i": "3.0, 10 h alt"
+"i": "5.0, 10 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Lara aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Malte aktuell",
 "s": "warnung",
-"i": "8.0, 12 h alt (1-Wire OG offline)"
+"i": "3.0, 8 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
 "s": "warnung",
-"i": "1.0, 6 h alt"
+"i": "2.0, 17 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Schlafzimmer aktuell",
 "s": "warnung",
-"i": "8.0, 12 h alt (1-Wire OG offline)"
+"i": "1.0, 10 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Werkstatt aktuell",
+"s": "warnung",
+"i": "0.0, 7 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Helligkeit Wohnzimmer aktuell",
+"s": "warnung",
+"i": "1.0, 8 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Flur EG aktuell",
+"s": "warnung",
+"i": "8.5, 6 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Flur OG aktuell",
+"s": "warnung",
+"i": "7.87, 6 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt HWR aktuell",
+"s": "warnung",
+"i": "8.13, 7 h alt"
 },
 {
 "p": 3,
@@ -93,9 +177,16 @@
 {
 "p": 2,
 "k": "Anwesenheit",
+"t": "Handy Malte Ohst meldet sich",
+"s": "info",
+"i": "seit 7.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+},
+{
+"p": 2,
+"k": "Anwesenheit",
 "t": "Handy Yvonne Ohst meldet sich",
 "s": "info",
-"i": "seit 11.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 35.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -450,28 +541,21 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Bewegung im Haus hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Jemand im Haus hängt nicht auf 'besetzt'",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Bad belegt meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Bewegung im Haus meldet Bewegung (48 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Jemand im Haus meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -577,13 +661,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Anwesenheit (Jemand im Haus) verfügbar",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Alle 40 Lichter erreichbar",
 "s": "ok",
 "i": ""
 },
@@ -967,20 +1044,6 @@
 },
 {
 "p": 2,
-"k": "Anwesenheit",
-"t": "Handy Malte Ohst meldet sich",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Anwesenheit",
-"t": "Handy Tobias Ohst meldet sich",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
 "k": "Automationen",
 "t": "„Alarm: Alarmzeit abgelaufen – wieder scharf“: Entitäten vorhanden",
 "s": "ok",
@@ -1144,6 +1207,20 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alarm: unscharf, wenn die Familie heimkommt“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: vorbei → Aktionen stoppen, Licht wie vorher“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: vorbei → Aktionen stoppen, Licht wie vorher“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -3173,48 +3250,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Ankleide aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Außen aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Lara aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Werkstatt aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Helligkeit Wohnzimmer aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Taupunkt Ankleide aktuell",
 "s": "ok",
 "i": ""
@@ -3229,28 +3264,7 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Flur EG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Flur OG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Taupunkt Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt HWR aktuell",
 "s": "ok",
 "i": ""
 },
@@ -4525,13 +4539,6 @@
 "p": 3,
 "k": "Komfort",
 "t": "Schlafzimmer (Music Assistant)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 3,
-"k": "Komfort",
-"t": "Voice Wohnzimmer Assist-Satellit",
 "s": "ok",
 "i": ""
 },

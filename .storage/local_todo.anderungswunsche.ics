@@ -1249,6 +1249,54 @@ STATUS:NEEDS-ACTION
 SUMMARY:Alfred: Paul fragt in der Gruppe "Wann fahrt ihr los?" – Reisepläne
   darf/kann ich nicht beantworten\, bitte direkt klären.
 END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261223T053707Z
+UID:e4646e50-fe92-11f1-82be-d83addc0128c
+CREATED:20261223T053707Z
+DESCRIPTION:23.12. 06:37 – Paul (direkt): „Alfred wo sind Tobi und Yvonne“
+DTSTART;TZID=Europe/Berlin:20261223T063707
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Paul fragte\, wo Tobias und Yvonne sind – aus 
+ Datenschutzgründen nicht beantwortet\, an Tobias verwiesen
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261223T053759Z
+UID:03656ad4-fe93-11f1-82be-d83addc0128c
+CREATED:20261223T053759Z
+DESCRIPTION:23.12. 06:37 – Paul (direkt): „Alfred\, kannst du mir den 
+ Standort von Tobias\, Tobi und Tobi und Yvonne Schäfer“
+DTSTART;TZID=Europe/Berlin:20261223T063759
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Paul bat um den Standort von Tobias und Yvonne – kein 
+ Zugriff und aus Datenschutzgründen abgelehnt\, an Tobias verwiesen
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261223T072431Z
+UID:e5663680-fea1-11f1-82be-d83addc0128c
+CREATED:20261223T072431Z
+DESCRIPTION:23.12. 08:24 – Thea Ohst (Gruppe Family): „Guten Morgen ihr 
+ alle erst mal\, habt ihr eigentlich viele Eier mitgebracht von euren 
+ lieben Hühnern oder müssen wir noch einige dazu kaufen?“
+DTSTART;TZID=Europe/Berlin:20261223T082431
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Thea fragt\, ob genug Eier von den Hühnern mitgebracht 
+ wurden – ich habe keine Infos dazu und keinen Zugriff.
+END:VTODO
+BEGIN:VTODO
+DTSTAMP:20261223T105456Z
+UID:4a3e974c-febf-11f1-82be-d83addc0128c
+CREATED:20261223T105456Z
+DESCRIPTION:23.12. 11:54 – Susanne (Gruppe Family): „Alfred sag uns ein 
+ guten Parkplatz in München für die Parsing Arcade“
+DTSTART;TZID=Europe/Berlin:20261223T115456
+SEQUENCE:0
+STATUS:NEEDS-ACTION
+SUMMARY:Alfred: Keine Live-Daten zu Parkhaus-Auslastung/Preisen Pasing 
+ Arcaden\; Antwort nur aus Allgemeinwissen\, "Parsing Arcade"...
+END:VTODO
 BEGIN:VTIMEZONE
 TZID:Europe/Berlin
 BEGIN:STANDARD
