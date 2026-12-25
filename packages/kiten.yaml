@@ -1,0 +1,240 @@
+# 25.12.: Kite-Planer für Tobias, Stephan Tautz, Jan Lehmkuhl, Stefan Biermann
+# Schlauchboot Harlesiel → Sandbänke Wangerooge: einslippen HW+3h, zurück frühestens NW+2h, Hafen bei Tageslicht erreichen.
+# Nur Nov–März (Apr–Okt liegt das Boot im Trockendock), Mi/Do/Sa/So. Wind ab 12 kn.
+# Alternativen (ganzjährig, Mi/Do/Sa/So): Harlesiel Strand, Schillig, Hooksiel – jeweils ca. HW ±2,5 h, Windrichtung muss passen.
+# Daten: BSH-Gezeitenvorausberechnung Harlesiel (gezeiten.bsh.de, DE__778P), Wind: Open-Meteo.
+# Meldungen: WA-Gruppe "Kiten" (input_text.wa_kite_gruppe; anlernen mit "Alfred Kitegruppe" in der Gruppe), bis dahin an Tobias.
+
+input_text:
+  wa_kite_gruppe:
+    name: "WA-Gruppe Kiten (ID)"
+    max: 40
+  kite_gemeldet:
+    name: "Kiten: schon gemeldete Tage"
+    max: 255
+
+rest_command:
+  kite_gezeiten:
+    url: "https://gezeiten.bsh.de/data/DE__778P_tides.json"
+    method: GET
+    timeout: 60
+  kite_wind:
+    url: "https://api.open-meteo.com/v1/forecast?latitude=53.735,53.705,53.645&longitude=7.84,8.03,8.05&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=9&models=icon_seamless"
+    method: GET
+    timeout: 30
+
+template:
+  - triggers:
+      - trigger: event
+        event_type: kite_daten
+    sensor:
+      - name: "Kite Fenster"
+        unique_id: kite_fenster
+        icon: mdi:kitesurfing
+        state: "{{ trigger.event.data.boot | count }}"
+        unit_of_measurement: "Schlauchboot-Tage"
+        attributes:
+          boot: "{{ trigger.event.data.boot }}"
+          strand: "{{ trigger.event.data.strand }}"
+          stand: "{{ now().isoformat() }}"
+          text: >-
+            {% set wt = ['Mo','Di','Mi','Do','Fr','Sa','So'] %}
+            {% for b in trigger.event.data.boot[:12] %}{% set s = b.start | as_datetime | as_local %}{{ wt[s.weekday()] }} {{ s.strftime('%d.%m.') }} einslippen {{ s.strftime('%H:%M') }}, NW {{ (b.nw | as_datetime | as_local).strftime('%H:%M') }}, zurück ab {{ (b.ende | as_datetime | as_local).strftime('%H:%M') }}{{ '; ' if not loop.last }}{% endfor %}
+
+script:
+  kite_senden:
+    alias: "Kiten: Nachricht an Kite-Gruppe (sonst Tobias)"
+    mode: queued
+    fields:
+      text: { name: Text, selector: { text: { multiline: true } } }
+    sequence:
+      - variables:
+          g: "{{ states('input_text.wa_kite_gruppe') | string }}"
+      - if: "{{ g | length > 10 }}"
+        then:
+          - action: rest_command.whatsapp_an
+            data:
+              empfaenger: "{{ g }}@g.us"
+              key: !secret textmebot_apikey
+              text: "{{ text }}"
+          - event: alfred_verlauf
+            event_data: { kanal: "{{ g }}@g", wer: "Alfred", text: "{{ text }}" }
+        else:
+          - action: script.whatsapp_senden
+            data: { an: tobias, text: "(für die Kite-Gruppe – Gruppe noch nicht angelernt) {{ text }}" }
+      - delay: "00:00:07"
+
+automation:
+  # ---------------------------------------------------------------- Gezeiten + Licht → Kandidaten (täglich)
+  - id: kite_fenster_berechnen
+    alias: "Kiten: Tide-/Tageslicht-Fenster berechnen"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "04:10:00"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:00:30"
+      - action: rest_command.kite_gezeiten
+        response_variable: gz
+      - condition: template
+        value_template: "{{ gz.status == 200 and gz.content is mapping }}"
+      - variables:
+          tiden: >-
+            {% set ns = namespace(l=[]) %}{% set a = now().timestamp() - 86400 %}{% set b = now().timestamp() + 50 * 86400 %}
+            {% for y in gz.content.years %}{% for k, v in y.items() %}{% for e in (v.hwnw_prediction.data if v.hwnw_prediction is defined else []) %}
+            {% set ts = as_timestamp(e.timestamp) %}{% if ts > a and ts < b %}{% set ns.l = ns.l + [[ts | int, e.type]] %}{% endif %}
+            {% endfor %}{% endfor %}{% endfor %}
+            {{ ns.l | sort(attribute='0') }}
+          boot: >-
+            {% from 'kite.jinja' import sonne %}
+            {% set ns = namespace(l=[]) %}
+            {% for i in range(tiden | count - 1) %}
+              {% set h = tiden[i] %}{% set n = tiden[i + 1] %}
+              {% if h[1] == 'HW' and n[1] == 'NW' %}
+                {% set st = h[0] + 3 * 3600 %}{% set en = n[0] + 2 * 3600 %}
+                {% set d = st | timestamp_custom('%Y-%m-%d', true) %}{% set dt = st | as_datetime | as_local %}
+                {% if dt.month in [11, 12, 1, 2, 3] and dt.weekday() in [2, 3, 5, 6] and st > now().timestamp() %}
+                  {% set so = sonne(d).split('|') | map('int') | list %}
+                  {% if st >= so[0] - 1800 and en <= so[1] + 2700 %}
+                    {% set ns.l = ns.l + [{'tag': d, 'hw': (h[0] | as_datetime | as_local).isoformat(), 'start': (st | as_datetime | as_local).isoformat(), 'nw': (n[0] | as_datetime | as_local).isoformat(), 'ende': (en | as_datetime | as_local).isoformat(), 'sr': (so[0] | as_datetime | as_local).strftime('%H:%M'), 'ss': (so[1] | as_datetime | as_local).strftime('%H:%M')}] %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.l }}
+          strand: >-
+            {% from 'kite.jinja' import sonne %}
+            {% set ns = namespace(l=[]) %}
+            {% for h in tiden if h[1] == 'HW' and h[0] < now().timestamp() + 10 * 86400 and h[0] > now().timestamp() %}
+              {% set d = h[0] | timestamp_custom('%Y-%m-%d', true) %}{% set dt = h[0] | as_datetime | as_local %}
+              {% if dt.weekday() in [2, 3, 5, 6] %}
+                {% set so = sonne(d).split('|') | map('int') | list %}
+                {% set a = [h[0] - 9000, so[0]] | max %}{% set b = [h[0] + 9000, so[1]] | min %}
+                {% if b - a >= 9000 %}
+                  {% set ns.l = ns.l + [{'tag': d, 'hw': (h[0] | as_datetime | as_local).isoformat(), 'start': (a | as_datetime | as_local).isoformat(), 'ende': (b | as_datetime | as_local).isoformat()}] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.l }}
+      - event: kite_daten
+        event_data:
+          boot: "{{ boot }}"
+          strand: "{{ strand }}"
+
+  # ---------------------------------------------------------------- Fernankündigung Schlauchboot (6 Wochen vorher)
+  - id: kite_fernankuendigung
+    alias: "Kiten: Schlauchboot-Option 6 Wochen vorher ankündigen"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "09:05:00"
+      - trigger: event
+        event_type: kite_uebersicht_senden
+        id: uebersicht
+    actions:
+      - variables:
+          wt: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+          ziel: "{{ (now() + timedelta(days=42)).strftime('%Y-%m-%d') }}"
+          liste: >-
+            {% set bo = state_attr('sensor.kite_fenster', 'boot') or [] %}
+            {{ (bo | selectattr('tag', 'le', ziel) | list) if trigger.id == 'uebersicht' else (bo | selectattr('tag', 'eq', ziel) | list) }}
+      - condition: template
+        value_template: "{{ liste | count > 0 }}"
+      - action: script.kite_senden
+        data:
+          text: >-
+            {% if trigger.id == 'uebersicht' -%}
+            🎩🪁 Moin zusammen! Ich bin Alfred und halte ab jetzt Ausschau nach Kite-Tagen. Schlauchboot-Termine, an denen Tide und Tageslicht passen (Mi/Do/Wochenende, bis Ende März) – Wind entscheidet sich ca. 5 Tage vorher:
+            {% else -%}
+            🎩🪁 Termin vormerken! In 6 Wochen passt die Tide fürs Schlauchboot (Wind entscheidet sich ca. 5 Tage vorher):
+            {% endif -%}
+            {% for b in liste %}{% set s = b.start | as_datetime %}
+            • {{ wt[s.weekday()] }} {{ s.strftime('%d.%m.') }}: einslippen {{ s.strftime('%H:%M') }}, NW {{ (b.nw | as_datetime).strftime('%H:%M') }}, zurück ab {{ (b.ende | as_datetime).strftime('%H:%M') }} (Sonnenuntergang {{ b.ss }})
+            {%- endfor %}
+            Wer ist dabei? 🙋
+
+  # ---------------------------------------------------------------- Windcheck (täglich 18:30, 6 Tage voraus) + Update am Vortag
+  - id: kite_windcheck
+    alias: "Kiten: Windcheck für passende Tage"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "18:30:00"
+      - trigger: event
+        event_type: kite_windcheck_jetzt
+    actions:
+      - action: rest_command.kite_wind
+        response_variable: w
+      - condition: template
+        value_template: "{{ w.status == 200 and w.content is sequence and w.content | count == 3 }}"
+      - variables:
+          wt: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+          # Spot: [Name, Open-Meteo-Index, erlaubte Richtungen [von, bis] in Grad]
+          spots:
+            - ['Harlesiel Strand', 0, [[260, 360], [0, 60]]]
+            - ['Schillig', 1, [[250, 360], [0, 90]]]
+            - ['Hooksiel', 2, [[0, 150]]]
+          gemeldet: "{{ states('input_text.kite_gemeldet').split(',') }}"
+          heute: "{{ now().strftime('%Y-%m-%d') }}"
+          morgen: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}"
+          horizont: "{{ (now() + timedelta(days=6)).strftime('%Y-%m-%d') }}"
+          ergebnisse: >-
+            {% macro wind(idx, a, b) -%}
+              {%- set h = w.content[idx].hourly -%}{%- set ns = namespace(s=0, g=0, mx=0, x=0, y=0, n=0) -%}
+              {%- for i in range(h.time | count) if h.time[i] >= a - 1800 and h.time[i] <= b and h.wind_speed_10m[i] is number -%}
+                {%- set ns.s = ns.s + h.wind_speed_10m[i] -%}{%- set ns.n = ns.n + 1 -%}
+                {%- set ns.g = [ns.g, h.wind_gusts_10m[i] | float(0)] | max -%}{%- set ns.mx = [ns.mx, h.wind_speed_10m[i]] | max -%}
+                {%- set ns.x = ns.x + sin(h.wind_direction_10m[i] * pi / 180) -%}{%- set ns.y = ns.y + cos(h.wind_direction_10m[i] * pi / 180) -%}
+              {%- endfor -%}
+              {%- if ns.n > 0 -%}{{ (ns.s / ns.n) | round(0) | int }}|{{ ns.g | round(0) | int }}|{{ ns.mx | round(0) | int }}|{{ ((atan2(ns.x, ns.y) * 180 / pi + 360) % 360) | round(0) | int }}{%- else -%}-1|0|0|0{%- endif -%}
+            {%- endmacro %}
+            {% macro richtung(g) -%}{{ ['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'][((g + 11.25) / 22.5) | int % 16] }}{%- endmacro %}
+            {% set ns = namespace(l=[]) %}
+            {% for b in (state_attr('sensor.kite_fenster', 'boot') or []) if b.tag >= morgen and b.tag <= horizont %}
+              {% set r = wind(0, as_timestamp(b.start), as_timestamp(b.nw)).split('|') | map('int') | list %}
+              {% if r[0] >= 12 and r[2] <= 32 and r[1] <= 42 %}
+                {% set s = b.start | as_datetime %}
+                {% set ns.l = ns.l + [{'key': b.tag[5:7] ~ b.tag[8:10] ~ 'b', 'tag': b.tag, 'txt': wt[s.weekday()] ~ ' ' ~ s.strftime('%d.%m.') ~ ': 🚤 Schlauchboot Sandbänke Wangerooge – ' ~ r[0] ~ ' kn ' ~ richtung(r[3]) ~ ', Böen ' ~ r[1] ~ ' kn · einslippen ' ~ s.strftime('%H:%M') ~ ', zurück ab ' ~ (b.ende | as_datetime).strftime('%H:%M')}] %}
+              {% endif %}
+            {% endfor %}
+            {% for b in (state_attr('sensor.kite_fenster', 'strand') or []) if b.tag >= morgen and b.tag <= horizont %}
+              {% set beste = namespace(t='', v=0) %}
+              {% for sp in spots %}
+                {% set r = wind(sp[1], as_timestamp(b.start), as_timestamp(b.ende)).split('|') | map('int') | list %}
+                {% set ok_dir = namespace(v=false) %}{% for rg in sp[2] if r[3] >= rg[0] and r[3] <= rg[1] %}{% set ok_dir.v = true %}{% endfor %}
+                {% if r[0] >= 12 and r[2] <= 32 and r[1] <= 42 and ok_dir.v and r[0] > beste.v %}
+                  {% set beste.v = r[0] %}{% set beste.t = sp[0] ~ ' – ' ~ r[0] ~ ' kn ' ~ richtung(r[3]) ~ ', Böen ' ~ r[1] ~ ' kn' %}
+                {% endif %}
+              {% endfor %}
+              {% if beste.t %}
+                {% set s = b.start | as_datetime %}
+                {% set ns.l = ns.l + [{'key': b.tag[5:7] ~ b.tag[8:10] ~ 's', 'tag': b.tag, 'txt': wt[s.weekday()] ~ ' ' ~ s.strftime('%d.%m.') ~ ': 🏖️ ' ~ beste.t ~ ' · ca. ' ~ s.strftime('%H:%M') ~ '–' ~ (b.ende | as_datetime).strftime('%H:%M') ~ ' (HW ' ~ (b.hw | as_datetime).strftime('%H:%M') ~ ')'}] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.l }}
+          neu: "{{ ergebnisse | rejectattr('key', 'in', gemeldet) | list }}"
+          # Vortag: gemeldete Tage für morgen prüfen
+          morgen_keys: "{{ gemeldet | select('match', '^' ~ morgen[5:7] ~ morgen[8:10]) | list }}"
+          morgen_ok: "{{ ergebnisse | selectattr('tag', 'eq', morgen) | list }}"
+      - if: "{{ neu | count > 0 }}"
+        then:
+          - action: script.kite_senden
+            data:
+              text: |-
+                🎩🪁 Kite-Alarm! Laut Vorhersage passt es:
+                {% for e in neu %}• {{ e.txt }}
+                {% endfor %}Wer ist dabei? (Vorhersage kann sich noch ändern – ich melde mich am Vortag nochmal.)
+          - action: input_text.set_value
+            target: { entity_id: input_text.kite_gemeldet }
+            data:
+              value: "{{ ((gemeldet | reject('eq', '') | list) + (neu | map(attribute='key') | list))[-36:] | join(',') }}"
+      - if: "{{ morgen_keys | count > 0 and (morgen_ok | count == 0 or (morgen_ok | map(attribute='key') | list) != (neu | selectattr('tag', 'eq', morgen) | map(attribute='key') | list)) }}"
+        then:
+          - action: script.kite_senden
+            data:
+              text: |-
+                {% if morgen_ok | count > 0 %}🎩✅ Update für morgen – passt weiterhin:
+                {% for e in morgen_ok %}• {{ e.txt }}
+                {% endfor %}Viel Spaß und Hals- und Beinbruch! 🪁{% else %}🎩❌ Update für morgen: Der Wind passt laut aktueller Vorhersage leider doch nicht mehr. Ich halte weiter Ausschau!{% endif %}

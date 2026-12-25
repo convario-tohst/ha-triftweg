@@ -7,6 +7,20 @@
 "i": "Voice Wohnzimmer LED Ring"
 },
 {
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: Gedächtnis wöchentlich aufräumen + aus Feedback lernen“: ohne Laufzeitfehler (24 h)",
+"s": "fehler",
+"i": "TemplateRuntimeError: No filter named 'extract'."
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Flur EG aktuell",
+"s": "fehler",
+"i": "46.6, 36 h alt"
+},
+{
 "p": 3,
 "k": "Komfort",
 "t": "Voice Wohnzimmer Assist-Satellit",
@@ -16,23 +30,79 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
+"t": "Präsenz Präsenz Ankleide Tobias meldet Bewegung (48 h)",
 "s": "warnung",
-"i": "seit 54 h ununterbrochen besetzt – Melder prüfen"
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Bad Yvonne meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Gästebad meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 57 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz HWR meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenz Wohnzimmer meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Lara Decke meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Malte Decke meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder OG Schlafzimmer Decke meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
+"t": "Präsenz Präsenzmelder Sauna meldet Bewegung (48 h)",
+"s": "warnung",
+"i": "seit 56 h keine Bewegung"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Bad Yvonne: Entspannen an/aus“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 971 h"
+"i": "letzte Auslösung vor 995 h"
 },
 {
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "„Nachtkontrolle EG: vergessenes Licht ausmachen“: lief zuletzt erfolgreich (72 h)",
 "s": "warnung",
-"i": "letzte Auslösung vor 195 h"
+"i": "letzte Auslösung vor 219 h"
 },
 {
 "p": 1,
@@ -44,30 +114,51 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Feuchte Flur EG aktuell",
+"t": "Raumwert Feuchte Ankleide aktuell",
 "s": "warnung",
-"i": "46.6, 12 h alt"
+"i": "49.08, 7 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Bad Yvonne aktuell",
+"s": "warnung",
+"i": "53.0, 13 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Flur OG aktuell",
+"s": "warnung",
+"i": "46.72, 6 h alt"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Feuchte Gästebad aktuell",
+"s": "warnung",
+"i": "53.04, 8 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Feuchte HWR aktuell",
 "s": "warnung",
-"i": "42.56, 16 h alt"
+"i": "42.56, 9 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Feuchte Lara aktuell",
 "s": "warnung",
-"i": "46.64, 6 h alt (1-Wire OG offline)"
+"i": "47.88, 7 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Ankleide aktuell",
 "s": "warnung",
-"i": "6.0, 38 h alt"
+"i": "6.0, 19 h alt"
 },
 {
 "p": 2,
@@ -81,21 +172,21 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Bad Yvonne aktuell",
 "s": "warnung",
-"i": "1.0, 37 h alt"
+"i": "1.0, 19 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur EG aktuell",
 "s": "warnung",
-"i": "10.0, 16 h alt"
+"i": "3.0, 7 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Flur OG aktuell",
 "s": "warnung",
-"i": "1.0, 6 h alt"
+"i": "1.0, 7 h alt"
 },
 {
 "p": 2,
@@ -109,84 +200,105 @@
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Gästebad Wand aktuell",
 "s": "warnung",
-"i": "6.0, 16 h alt"
+"i": "6.0, 40 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit HWR aktuell",
 "s": "warnung",
-"i": "8.0, 17 h alt"
+"i": "5.0, 16 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Lara aktuell",
 "s": "warnung",
-"i": "1.0, 7 h alt (1-Wire OG offline)"
+"i": "1.0, 10 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Malte aktuell",
 "s": "warnung",
-"i": "5.0, 14 h alt (1-Wire OG offline)"
+"i": "4.0, 14 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Sauna Aufenthaltsraum aktuell",
 "s": "warnung",
-"i": "2.0, 41 h alt"
+"i": "1.0, 19 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Schlafzimmer aktuell",
 "s": "warnung",
-"i": "6.0, 15 h alt (1-Wire OG offline)"
+"i": "1.0, 6 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Werkstatt aktuell",
 "s": "warnung",
-"i": "0.0, 31 h alt"
+"i": "0.0, 18 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Helligkeit Wohnzimmer aktuell",
 "s": "warnung",
-"i": "1.0, 8 h alt"
+"i": "1.0, 6 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Gästebad aktuell",
+"t": "Raumwert Taupunkt Bad Yvonne aktuell",
 "s": "warnung",
-"i": "7.58, 11 h alt"
+"i": "9.01, 10 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt HWR aktuell",
+"t": "Raumwert Taupunkt Flur OG aktuell",
 "s": "warnung",
-"i": "8.08, 22 h alt"
+"i": "7.87, 12 h alt"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Temperatur Gästebad aktuell",
+"t": "Raumwert Taupunkt Lara aktuell",
 "s": "warnung",
-"i": "18.5, 10 h alt"
+"i": "7.1, 9 h alt (1-Wire OG offline)"
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Temperatur HWR aktuell",
+"t": "Raumwert Taupunkt Malte aktuell",
 "s": "warnung",
-"i": "21.76, 11 h alt"
+"i": "7.18, 14 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Taupunkt Schlafzimmer aktuell",
+"s": "warnung",
+"i": "7.55, 15 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Malte aktuell",
+"s": "warnung",
+"i": "19.0, 6 h alt (1-Wire OG offline)"
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Schlafzimmer aktuell",
+"s": "warnung",
+"i": "20.0, 11 h alt (1-Wire OG offline)"
 },
 {
 "p": 3,
@@ -207,14 +319,7 @@
 "k": "Anwesenheit",
 "t": "Handy Malte Ohst meldet sich",
 "s": "info",
-"i": "seit 31.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
-},
-{
-"p": 2,
-"k": "Anwesenheit",
-"t": "Handy Yvonne Ohst meldet sich",
-"s": "info",
-"i": "seit 59.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
+"i": "seit 55.9 h keine Meldung – zählt nicht als zu Hause (HA-App: Standort immer erlauben)"
 },
 {
 "p": 3,
@@ -569,6 +674,13 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
+"t": "Präsenz Anwesenheit hängt nicht auf 'besetzt'",
+"s": "ok",
+"i": ""
+},
+{
+"p": 1,
+"k": "Präsenz & Licht",
 "t": "Präsenz Bad belegt meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
@@ -597,20 +709,6 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Ankleide Tobias meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Bad Yvonne meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Flur OG meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
@@ -618,28 +716,7 @@
 {
 "p": 1,
 "k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Gästebad meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz HWR meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
 "t": "Präsenz Präsenz Wohnbereich meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenz Wohnzimmer meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -654,34 +731,6 @@
 "p": 1,
 "k": "Präsenz & Licht",
 "t": "Präsenz Präsenzmelder EG Flur Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Lara Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Malte Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder OG Schlafzimmer Decke meldet Bewegung (48 h)",
-"s": "ok",
-"i": ""
-},
-{
-"p": 1,
-"k": "Präsenz & Licht",
-"t": "Präsenz Präsenzmelder Sauna meldet Bewegung (48 h)",
 "s": "ok",
 "i": ""
 },
@@ -1241,6 +1290,20 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„Alarm: Urlaub-Knopf schaltet Urlaubsmodus mit ein“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alarm: Urlaub-Knopf schaltet Urlaubsmodus mit ein“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„Alarm: vorbei → Aktionen stoppen, Licht wie vorher“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -1277,6 +1340,69 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Alfred-Admin: pausierte Automationen wieder einschalten“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: fällige Erinnerungen per WhatsApp“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: fällige Erinnerungen per WhatsApp“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: Geburtstage aus dem Gedächtnis“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: Geburtstage aus dem Gedächtnis“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: Gedächtnis wöchentlich aufräumen + aus Feedback lernen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: Kostenwächter (ungewöhnlich viele KI-Anfragen)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: Kostenwächter (ungewöhnlich viele KI-Anfragen)“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: persönliches Morgenbriefing (Abos)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Alfred: persönliches Morgenbriefing (Abos)“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -1829,6 +1955,20 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„Haussitter: nach 3 h nachfragen“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Haussitter: nach 3 h nachfragen“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„Heizung: lange abwesend → Standby“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -1907,6 +2047,34 @@
 "p": 2,
 "k": "Automationen",
 "t": "„LED-Streifen: Stromversorgung immer an“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Lern-Quiz: täglich an Malte/Paul“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Lern-Quiz: täglich an Malte/Paul“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Lern-Quiz: Wochenübersicht sonntags“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Lern-Quiz: Wochenübersicht sonntags“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -2683,6 +2851,20 @@
 {
 "p": 2,
 "k": "Automationen",
+"t": "„Unwetter: DWD-Warnung per WhatsApp“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Unwetter: DWD-Warnung per WhatsApp“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
 "t": "„Urlaub: automatisch beenden, wenn jemand heimkommt“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -2733,6 +2915,34 @@
 "p": 2,
 "k": "Automationen",
 "t": "„Urlaub: nachts alles aus“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Urlaub: Simulationslicht nach spätestens 45 min aus“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Urlaub: Simulationslicht nach spätestens 45 min aus“: ohne Laufzeitfehler (24 h)",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Urlaub: täglicher Bericht an Tobias“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Automationen",
+"t": "„Urlaub: täglicher Bericht an Tobias“: ohne Laufzeitfehler (24 h)",
 "s": "ok",
 "i": ""
 },
@@ -3201,34 +3411,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Feuchte Ankleide aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Bad Yvonne aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Flur OG aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Feuchte Gästebad aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Feuchte Malte aktuell",
 "s": "ok",
 "i": ""
@@ -3264,13 +3446,6 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Bad Yvonne aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
 "t": "Raumwert Taupunkt Flur EG aktuell",
 "s": "ok",
 "i": ""
@@ -3278,21 +3453,14 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Flur OG aktuell",
+"t": "Raumwert Taupunkt Gästebad aktuell",
 "s": "ok",
 "i": ""
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Lara aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Malte aktuell",
+"t": "Raumwert Taupunkt HWR aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3300,13 +3468,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Taupunkt Sauna Aufenthaltsraum aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Taupunkt Schlafzimmer aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3348,14 +3509,21 @@
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Temperatur Lara aktuell",
+"t": "Raumwert Temperatur Gästebad aktuell",
 "s": "ok",
 "i": ""
 },
 {
 "p": 2,
 "k": "Heizung & Klima",
-"t": "Raumwert Temperatur Malte aktuell",
+"t": "Raumwert Temperatur HWR aktuell",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Heizung & Klima",
+"t": "Raumwert Temperatur Lara aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3377,13 +3545,6 @@
 "p": 2,
 "k": "Heizung & Klima",
 "t": "Raumwert Temperatur Sauna Aufenthaltsraum aktuell",
-"s": "ok",
-"i": ""
-},
-{
-"p": 2,
-"k": "Heizung & Klima",
-"t": "Raumwert Temperatur Schlafzimmer aktuell",
 "s": "ok",
 "i": ""
 },
@@ -3551,6 +3712,13 @@
 {
 "p": 2,
 "k": "Skripte",
+"t": "Skript „Alarm: Kamerabilder an Nummer senden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
 "t": "Skript „Alarm: Durchsage in Schleife“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
@@ -3587,6 +3755,20 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Alarm: Status senden“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alfred: Aktionszeilen ausführen (Erinnerung, Liste, Reise, Quiz)“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Alfred: alles über eine Person vergessen“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -3699,6 +3881,13 @@
 "p": 2,
 "k": "Skripte",
 "t": "Skript „Lautstärke sanft ändern“: Entitäten vorhanden",
+"s": "ok",
+"i": ""
+},
+{
+"p": 2,
+"k": "Skripte",
+"t": "Skript „Lern-Quiz senden (Malte/Paul)“: Entitäten vorhanden",
 "s": "ok",
 "i": ""
 },
@@ -4069,7 +4258,7 @@
 {
 "p": 2,
 "k": "System",
-"t": "48 Vorlagen-Sensoren liefern Werte",
+"t": "51 Vorlagen-Sensoren liefern Werte",
 "s": "ok",
 "i": ""
 },
@@ -4525,6 +4714,76 @@
 "p": 3,
 "k": "Integrationen",
 "t": "mcp_server: All LLM APIs",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "dwd_weather_warnings: Kreis Weilheim-Schongau",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "dwd_weather_warnings: garden_luba_lab4567y",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "dwd_weather_warnings: smartphone_t_ohst_2026",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "local_todo: Alfred Erinnerungen",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "local_todo: Family Planung",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "local_todo: Lern-Quiz",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "dwd_weather_warnings: Stadt Wittmund",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "local_todo: Alfred Gedaechtnis",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "local_todo: Alfred Feedback",
+"s": "ok",
+"i": ""
+},
+{
+"p": 3,
+"k": "Integrationen",
+"t": "local_todo: Alfred Abos",
 "s": "ok",
 "i": ""
 },

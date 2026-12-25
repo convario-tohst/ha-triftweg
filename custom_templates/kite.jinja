@@ -1,0 +1,14 @@
+{# 25.12.: Sonnenauf-/-untergang (NOAA-Näherung) für ein Datum 'JJJJ-MM-TT' → "sr_ts|ss_ts" (Unix-Sekunden) #}
+{% macro sonne(d, lat=53.71, lon=7.81) -%}
+{%- set t0 = as_timestamp(d ~ 'T00:00:00+00:00') -%}
+{%- set n = (as_datetime(d ~ 'T12:00:00+00:00')).strftime('%j') | int -%}
+{%- set g = 2 * pi / 365 * (n - 1) -%}
+{%- set eq = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g)) -%}
+{%- set de = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g) -%}
+{%- set la = lat * pi / 180 -%}
+{%- set x = cos(90.833 * pi / 180) / (cos(la) * cos(de)) - tan(la) * tan(de) -%}
+{%- set ha = acos([[x, 1] | min, -1] | max) * 180 / pi -%}
+{%- set sr = 720 - 4 * (lon + ha) - eq -%}
+{%- set ss = 720 - 4 * (lon - ha) - eq -%}
+{{ (t0 + sr * 60) | int }}|{{ (t0 + ss * 60) | int }}
+{%- endmacro %}

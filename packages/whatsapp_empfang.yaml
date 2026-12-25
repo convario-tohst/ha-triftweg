@@ -189,6 +189,17 @@ automation:
           # 20.12.: Gruppe "Family" – Alfred liest mit und antwortet wie ein Butler (bei Anrede, im Gespräch oder wenn passend), sonst schweigt er; KEIN Hauszugriff
           - conditions: "{{ (gid | string) != '' and not gruppe }}"
             sequence:
+              # 25.12.: Kite-Gruppe anlernen ("Alfred Kitegruppe" in der neuen Gruppe)
+              - if: "{{ 'alfred' in text and 'kitegruppe' in (text | replace(' ', '') | replace('-', '')) and (gid | string) != (states('input_text.wa_family_gruppe') | string) }}"
+                then:
+                  - action: input_text.set_value
+                    target: { entity_id: input_text.wa_kite_gruppe }
+                    data: { value: "{{ gid }}" }
+                  - action: persistent_notification.create
+                    data: { title: "WhatsApp", message: "Gruppe „Kiten“ angelernt (ID {{ gid }})." }
+                  - delay: "00:00:03"
+                  - event: kite_uebersicht_senden
+                  - stop: "Kite-Gruppe angelernt"
               # Gruppe einmalig anlernen: erste Nachricht mit "Alfred" aus einer unbekannten Gruppe
               - if: "{{ states('input_text.wa_family_gruppe') in ['', 'unknown', 'unavailable'] and 'alfred' in text }}"
                 then:
@@ -203,8 +214,11 @@ automation:
                   dlg: "{{ states('input_text.wa_family_dialog').split('|') }}"
                   im_dialog: "{{ dlg | count == 2 and dlg[0] == absender and (now().timestamp() - (dlg[1] | float(0))) < 300 }}"
                   angesprochen: "{{ 'alfred' in text }}"
+                  ist_kite: "{{ (gid | string) == (states('input_text.wa_kite_gruppe') | string) }}"
+                  gruppe_info: >-
+                    {% if (gid | string) == (states('input_text.wa_kite_gruppe') | string) %}WhatsApp-Gruppe „Kiten“ (Tobias mit seinen Kite-Freunden Stephan Tautz, Jan Lehmkuhl, Stefan Biermann – Freunde, nicht Familie: keine Familien-Planungslisten, nichts über Haus, Alarm oder Urlaub der Ohsts), von {{ absender }}; {{ aktionen_regel }} KITE-WISSEN: Schlauchboot ab Harlesiel zu den Sandbänken vor Wangerooge – einslippen ca. 3 h nach Hochwasser, zurück frühestens 2 h nach Niedrigwasser, Hafen bei Tageslicht; nur Nov–März, Mi/Do/Wochenende, Wind ab 12 kn. Alternativen: Harlesiel Strand, Schillig, Hooksiel (je nach Windrichtung, um Hochwasser). Kommende Schlauchboot-Termine (Tide+Licht passen): {{ state_attr('sensor.kite_fenster', 'text') or 'keine' }}. Für aktuellen Wind nutze die Websuche (z. B. Windfinder/Windguru Harlesiel, Schillig, Hooksiel).{% else %}WhatsApp-Gruppe Family, von {{ absender }}; {{ aktionen_regel }} Aktuelle Planungslisten: {{ planung_txt or 'keine' }}.{% endif %}
               - condition: template
-                value_template: "{{ (gid | string) == (states('input_text.wa_family_gruppe') | string) }}"
+                value_template: "{{ (gid | string) == (states('input_text.wa_family_gruppe') | string) or ist_kite }}"
               - action: conversation.process
                 continue_on_error: true
                 response_variable: antwort
@@ -212,7 +226,7 @@ automation:
                   agent_id: conversation.alfred_familie
                   language: de
                   text: >-
-                    [{{ verlauf_hinweis }} ### WhatsApp-Gruppe Family, von {{ absender }}; {{ aktionen_regel }} Aktuelle Planungslisten: {{ planung_txt or 'keine' }}. Erinnerungen hier landen in der Gruppe. LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
+                    [{{ verlauf_hinweis }} ### {{ gruppe_info }} Erinnerungen hier landen in der Gruppe. LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
                   conversation_id: "wa_family_{{ now().timestamp() | int }}_a"
               # 21.12.: API-Fehler (Gespräch passt nicht mehr, z. B. nach Minutenwechsel) → einmal mit frischem Gespräch
               - if: "{{ antwort is not defined or antwort.response.response_type | default('error') == 'error' or 'API error' in (antwort.response.speech.plain.speech | default('')) }}"
@@ -224,7 +238,7 @@ automation:
                       agent_id: conversation.alfred_familie
                       language: de
                       text: >-
-                        [{{ verlauf_hinweis }} ### WhatsApp-Gruppe Family, von {{ absender }}; {{ aktionen_regel }} Aktuelle Planungslisten: {{ planung_txt or 'keine' }}. Erinnerungen hier landen in der Gruppe. LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
+                        [{{ verlauf_hinweis }} ### {{ gruppe_info }} Erinnerungen hier landen in der Gruppe. LUECKE-Regel: Kannst du etwas, worum gebeten wird, nicht erledigen, fehlt dir ein Werkzeug/Zugriff oder geht etwas schief, dann hänge GANZ AM ENDE eine eigene Zeile an: LUECKE|kurz, was nicht ging – die sieht nur Tobias]{% if angesprochen %} (spricht dich direkt an){% elif im_dialog %} (ihr seid gerade im Gespräch){% else %} (Nachricht an die Gruppe, nicht direkt an dich. Verhalte dich wie ein echter Butler: Antworte, wenn sie offensichtlich an dich gerichtet ist, euer Gespräch fortsetzt, eine Frage ist, bei der du wirklich helfen kannst, oder ein schöner Anlass für ein kurzes Wort ist (Glückwunsch, gute Reise, Gute Besserung). Bei normalem Familien-Geplauder, Emojis, Bildern oder Nachrichten zwischen anderen hältst du dich diskret raus und antwortest exakt nur mit: SCHWEIGEN){% endif %} {{ (roh.get('message') or '') | string }}
                       conversation_id: "wa_family_{{ now().timestamp() | int }}"
               - action: input_text.set_value
                 target: { entity_id: input_text.wa_alfred_konv_family }
