@@ -15,9 +15,21 @@ input_text:
 
 rest_command:
   kite_gezeiten:
-    url: "https://gezeiten.bsh.de/data/DE__778P_tides.json"
+    url: "https://gezeiten.bsh.de/data/DE__{{ station | default('778P') }}_tides.json"
     method: GET
     timeout: 60
+  kite_wasserstand:
+    url: "https://wasserstand.bsh.de/data/nordsee/map.json"
+    method: GET
+    timeout: 30
+  kite_seewetter:
+    url: "https://api.open-meteo.com/v1/forecast?latitude=53.74&longitude=7.84&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation,visibility,weather_code&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=4&models=icon_seamless"
+    method: GET
+    timeout: 30
+  kite_wellen:
+    url: "https://marine-api.open-meteo.com/v1/marine?latitude=53.80&longitude=7.85&hourly=wave_height,wave_period,sea_surface_temperature&timeformat=unixtime&timezone=GMT&forecast_days=4"
+    method: GET
+    timeout: 30
   kite_wind:
     url: "https://api.open-meteo.com/v1/forecast?latitude=53.735,53.705,53.645&longitude=7.84,8.03,8.05&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=9&models=icon_seamless"
     method: GET
@@ -40,6 +52,20 @@ template:
           text: >-
             {% set wt = ['Mo','Di','Mi','Do','Fr','Sa','So'] %}
             {% for b in trigger.event.data.boot[:12] %}{% set s = b.start | as_datetime | as_local %}{{ wt[s.weekday()] }} {{ s.strftime('%d.%m.') }} einslippen {{ s.strftime('%H:%M') }}, NW {{ (b.nw | as_datetime | as_local).strftime('%H:%M') }}, zurück ab {{ (b.ende | as_datetime | as_local).strftime('%H:%M') }}{{ '; ' if not loop.last }}{% endfor %}
+
+  # Pegel (4 Orte, 4 Tage), BSH-Wasserstandsvorhersage, Seewetter – für Alfred auf Abfrage
+  - triggers:
+      - trigger: event
+        event_type: kite_info
+    sensor:
+      - name: "Kite Info"
+        unique_id: kite_info
+        icon: mdi:waves
+        state: "{{ now().strftime('%d.%m. %H:%M') }}"
+        attributes:
+          gezeiten: "{{ trigger.event.data.gezeiten | default(this.attributes.gezeiten | default('')) }}"
+          wasserstand: "{{ trigger.event.data.wasserstand | default('') }}"
+          seewetter: "{{ trigger.event.data.seewetter | default('') }}"
 
 script:
   kite_senden:
@@ -122,6 +148,71 @@ automation:
         event_data:
           boot: "{{ boot }}"
           strand: "{{ strand }}"
+
+  # ---------------------------------------------------------------- Pegel + Seewetter für Alfred (alle 3 h)
+  - id: kite_info_aktualisieren
+    alias: "Kiten: Pegel, Wasserstandsvorhersage und Seewetter aktualisieren"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        hours: "/3"
+        minutes: 7
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:01:00"
+      - variables:
+          wt: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+          gez_alt: "{{ state_attr('sensor.kite_info', 'gezeiten') or '' }}"
+          gez_neu_noetig: "{{ gez_alt == '' or 'keine Daten' in gez_alt or now().hour < 3 or trigger.platform in ['homeassistant', none] }}"
+          gez_teile: []
+      - if: "{{ gez_neu_noetig }}"
+        then:
+          - repeat:
+              for_each:
+                - ['778P', 'Harlesiel Hafen']
+                - ['777P', 'Wangerooge Hafen']
+                - ['761P', 'Schillig']
+                - ['765P', 'Hooksiel']
+              sequence:
+                - action: rest_command.kite_gezeiten
+                  continue_on_error: true
+                  data: { station: "{{ repeat.item[0] }}" }
+                  response_variable: gz
+                - variables:
+                    zeile: >-
+                      {% set ph = {'SP': 'Springtide', 'NP': 'Nipptide', 'MT': ''} %}{% set mo = {'0': 'Neumond', '1': 'zun. Halbmond', '2': 'Vollmond', '3': 'abn. Halbmond'} %}
+                      {% set ns = namespace(l=[]) %}{% set a = now().timestamp() - 3 * 3600 %}{% set b = now().timestamp() + 4 * 86400 %}
+                      {% if gz is defined and gz.status == 200 and gz.content is mapping %}
+                      {% for y in gz.content.years %}{% for k, v in y.items() %}{% set skn = v.get('SKN (ueber PNP)', 0) | int(0) %}{% set mhw = v.get('MHW', 0) | int(0) %}{% set mnw = v.get('MNW', 0) | int(0) %}
+                      {% for e in (v.hwnw_prediction.data if v.hwnw_prediction is defined else []) %}{% set ts = as_timestamp(e.timestamp) %}{% if ts > a and ts < b %}{% set t = e.timestamp | as_datetime | as_local %}{% set hh = e.height if e.height is number else none %}{% set diff = (hh - (mhw if e.type == 'HW' else mnw)) if hh is not none else 0 %}
+                      {% set ns.l = ns.l + [wt[t.weekday()] ~ ' ' ~ t.strftime('%d.%m. %H:%M') ~ ' ' ~ e.type ~ ((' ' ~ ('%.2f' | format((hh - skn) / 100)) ~ ' m üSKN' ~ ((' (' ~ ('%+d' | format(diff)) ~ ' cm zum M' ~ e.type ~ ')') if mhw else '')) if hh is not none and skn else '') ~ (' ' ~ ph[e.phase] if ph.get(e.phase) else '') ~ (' ' ~ mo[e.moon | string] if e.moon is not none and mo.get(e.moon | string) else '')] %}{% endif %}{% endfor %}
+                      {% endfor %}{% endfor %}{% endif %}
+                      {{ repeat.item[1] ~ ': ' ~ (ns.l | join('; ') if ns.l else 'keine Daten') }}
+                    gez_teile: "{{ gez_teile + [zeile] }}"
+      - action: rest_command.kite_wasserstand
+        continue_on_error: true
+        response_variable: ws
+      - action: rest_command.kite_seewetter
+        continue_on_error: true
+        response_variable: sw
+      - action: rest_command.kite_wellen
+        continue_on_error: true
+        response_variable: wl
+      - event: kite_info
+        event_data:
+          gezeiten: "{{ (gez_teile | join(' || ')) if gez_teile | count > 0 else gez_alt }}"
+          wasserstand: >-
+            {% if ws is defined and ws.status == 200 and ws.content is mapping %}BSH-Wasserstandsvorhersage (Stand {{ (ws.content.forecast_timestamp | as_datetime | as_local).strftime('%d.%m. %H:%M') }}): {{ (ws.content.forecast_text.de | default('') | regex_replace('<[^>]+>', '')) }} {{ (ws.content.forecast_text_additional.de | default('') | string | regex_replace('<[^>]+>', ''))[:300] if ws.content.forecast_text_additional is mapping else '' }}{% else %}nicht verfügbar{% endif %}
+          seewetter: >-
+            {% set rs = ['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'] %}
+            {% if sw is defined and sw.status == 200 and sw.content is mapping %}{% set h = sw.content.hourly %}{% set m = wl.content.hourly if wl is defined and wl.status == 200 and wl.content is mapping else {} %}
+            {% set ns = namespace(l=[]) %}
+            {% for i in range(h.time | count) if h.time[i] >= now().timestamp() - 3600 and (h.time[i] | timestamp_custom('%H', true) | int) % 3 == 0 %}
+              {% set t = h.time[i] | as_datetime | as_local %}{% set j = (m.time.index(h.time[i]) if m and h.time[i] in m.time else -1) %}
+              {% set ns.l = ns.l + [wt[t.weekday()] ~ ' ' ~ t.strftime('%H') ~ 'h ' ~ (h.wind_speed_10m[i] | round(0) | int) ~ 'kn ' ~ rs[((h.wind_direction_10m[i] + 11.25) / 22.5) | int % 16] ~ ' B' ~ (h.wind_gusts_10m[i] | round(0) | int) ~ ' ' ~ (h.temperature_2m[i] | round(0) | int) ~ '°C' ~ (' ' ~ h.precipitation[i] ~ 'mm' if h.precipitation[i] | float(0) > 0 else '') ~ (' Sicht ' ~ ((h.visibility[i] / 1000) | round(1)) ~ 'km' if h.visibility[i] | float(99999) < 5000 else '') ~ (' Welle ' ~ m.wave_height[j] ~ 'm' if j >= 0 and m.wave_height[j] is number else '') ~ (' Wasser ' ~ (m.sea_surface_temperature[j] | round(0) | int) ~ '°C' if j >= 0 and m.sea_surface_temperature[j] is number and t.hour == 12 else '')] %}
+            {% endfor %}
+            Seewetter Harlesiel/Wangerooge (Open-Meteo, 3-stündlich): {{ ns.l[:26] | join('; ') }}{% else %}nicht verfügbar{% endif %}
 
   # ---------------------------------------------------------------- Fernankündigung Schlauchboot (6 Wochen vorher)
   - id: kite_fernankuendigung
