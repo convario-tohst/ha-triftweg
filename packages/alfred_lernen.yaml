@@ -194,6 +194,21 @@ automation:
                   {% set ns = namespace(l=[]) %}
                   {% for i in gd['todo.alfred_erinnerungen']['items'] if i.due is defined and (i.due | string)[:10] == now().strftime('%Y-%m-%d') and nr[3:] in (i.description | default('') | string) %}{% set ns.l = ns.l + [(i.due | string)[11:16] ~ ' ' ~ i.summary] %}{% endfor %}
                   {{ ns.l | join('; ') }}
+            # 25.12.: Kalender der Person (Remote Calendar) – Termine heute + morgen früh
+            - variables:
+                kal: "{{ {'tobias': 'calendar.tobias'}.get((a.person | default('') | string | lower).split(' ')[0], '') }}"
+                kal_txt: ""
+            - if: "{{ kal != '' and states(kal) not in ['unknown', 'unavailable'] }}"
+              then:
+                - action: calendar.get_events
+                  continue_on_error: true
+                  target: { entity_id: "{{ kal }}" }
+                  data: { start_date_time: "{{ today_at('00:00') }}", end_date_time: "{{ today_at('12:00') + timedelta(days=1) }}" }
+                  response_variable: ke
+                - variables:
+                    kal_txt: >-
+                      {% set ev = (ke[kal].events if ke is defined and ke[kal] is defined else []) %}
+                      {% for e in ev %}{% set ganz = 'T' not in (e.start | string) %}{% set st = e.start | as_datetime | as_local if not ganz else none %}{{ ('morgen ' if (not ganz and st.date() != now().date()) else '') }}{{ 'ganztägig' if ganz else st.strftime('%H:%M') }} {{ (e.summary | default('') | regex_replace('https?://\\S+', '') | trim)[:70] }}{{ ' (' ~ e.location[:40] ~ ')' if e.location is defined and e.location else '' }}{{ '; ' if not loop.last }}{% endfor %}
             - action: conversation.process
               continue_on_error: true
               response_variable: r
@@ -202,7 +217,7 @@ automation:
                 conversation_id: "briefing_{{ nr[3:] }}_{{ now().timestamp() | int }}"
                 text: >-
                   [MORGENBRIEFING per WhatsApp für {{ a.person or 'diese Person' }} in {{ a.ort }}. Heute ist {{ ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][now().weekday()] }}, {{ now().strftime('%d.%m.%Y') }}.
-                  Schreib eine kurze, herzliche Nachricht (höchstens 6 Zeilen, ein paar passende Emojis): 1) Wetter heute in {{ a.ort }} (nutze die Websuche: Temperatur, Regen, Wind, ggf. Warnungen) mit kleinem Tipp (Jacke, Schirm …). 2) Heutige Erinnerungen: {{ termine or 'keine' }}. 3) Geburtstage in den nächsten 7 Tagen aus deinem Gedächtnis, falls vorhanden. 4) Gern ein kleiner persönlicher Gedanke passend zu dem, was du über die Person weißt.
+                  Schreib eine kurze, herzliche Nachricht (höchstens 8 Zeilen, ein paar passende Emojis): 1) Wetter heute in {{ a.ort }} (nutze die Websuche: Temperatur, Regen, Wind, ggf. Warnungen) mit kleinem Tipp (Jacke, Schirm …). 2) Termine aus dem Kalender (heute, ggf. morgen früh; doppelte nur einmal nennen, ganztägige kurz; steht dort Ferien oder ist Feiertag, lass Schul-, Abhol- und Arbeitsserientermine weg): {{ kal_txt or 'keine' }}. Heutige Erinnerungen: {{ termine or 'keine' }}. 3) Geburtstage in den nächsten 7 Tagen aus deinem Gedächtnis, falls vorhanden. 4) Gern ein kleiner persönlicher Gedanke passend zu dem, was du über die Person weißt.
                   Dein Gedächtnis: {{ fakten or 'noch leer' }}. Keine Aktionszeilen, keine Rückfragen, unterschreibe nicht.]
             - variables:
                 txt: "{{ (r.response.speech.plain.speech | default('') if r is defined else '') | string }}"

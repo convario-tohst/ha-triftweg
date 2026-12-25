@@ -171,9 +171,23 @@ automation:
               {% if sicht == 'alle' or sicht == verlauf_kanal or (wer in ['tobias', 'yvonne'] and not gruppe and (gid | string) == '') %}{% set ns.l = ns.l + [i.summary] %}{% endif %}
             {% endfor %}
             {{ ns.l[:80] | join('; ') }}
+      # 25.12.: Tobias' Kalender (nächste 3 Tage) für Alfred im Direktchat mit Tobias
+      - variables:
+          kalender_txt: ""
+      - if: "{{ wer == 'tobias' and not gruppe and (gid | string) == '' and states('calendar.tobias') not in ['unknown', 'unavailable'] }}"
+        then:
+          - action: calendar.get_events
+            continue_on_error: true
+            target: { entity_id: calendar.tobias }
+            data: { start_date_time: "{{ today_at('00:00') }}", end_date_time: "{{ today_at('00:00') + timedelta(days=4) }}" }
+            response_variable: ke
+          - variables:
+              kalender_txt: >-
+                {% set wt = ['Mo','Di','Mi','Do','Fr','Sa','So'] %}
+                {% for e in (ke['calendar.tobias'].events if ke is defined and ke['calendar.tobias'] is defined else [])[:40] %}{% set ganz = 'T' not in (e.start | string) %}{% set st = (e.start | as_datetime | as_local) if not ganz else (e.start | as_datetime) %}{{ wt[st.weekday()] }} {{ st.strftime('%d.%m.') }} {{ 'ganztägig' if ganz else st.strftime('%H:%M') }} {{ (e.summary | default('') | regex_replace('https?://\\S+', '') | trim)[:60] }}{{ '; ' if not loop.last }}{% endfor %}
       - variables:
           ablauf_txt: "{{ gedaechtnis_txt.split('; ') | select('match', '^Ablauf:') | join('; ') }}"
-          verlauf_hinweis: "{{ ('LANGZEITGEDÄCHTNIS (was du dir früher gemerkt hast – nutze es wie ein aufmerksamer Mensch, nur besser: denk voraus und sprich passende Dinge von dir aus an, z. B. einen Geburtstag in den nächsten Tagen, eine Unverträglichkeit beim Essensplan, eine Absprache, die bald fällig ist; aber nicht aufzählen und nicht aufdringlich; heute ist ' ~ now().strftime('%d.%m.%Y') ~ '): ' ~ gedaechtnis_txt ~ ' ## ') if gedaechtnis_txt | trim else '' }}{{ ('GELERNTE ABLÄUFE (befolge sie immer): ' ~ ablauf_txt ~ ' ## ') if ablauf_txt | trim else '' }}{{ verlauf_hinweis }}"
+          verlauf_hinweis: "{{ ('LANGZEITGEDÄCHTNIS (was du dir früher gemerkt hast – nutze es wie ein aufmerksamer Mensch, nur besser: denk voraus und sprich passende Dinge von dir aus an, z. B. einen Geburtstag in den nächsten Tagen, eine Unverträglichkeit beim Essensplan, eine Absprache, die bald fällig ist; aber nicht aufzählen und nicht aufdringlich; heute ist ' ~ now().strftime('%d.%m.%Y') ~ '): ' ~ gedaechtnis_txt ~ ' ## ') if gedaechtnis_txt | trim else '' }}{{ ('TOBIAS KALENDER (heute bis +3 Tage; du kannst nur lesen, nicht eintragen): ' ~ kalender_txt ~ ' ## ') if kalender_txt | trim else '' }}{{ ('GELERNTE ABLÄUFE (befolge sie immer): ' ~ ablauf_txt ~ ' ## ') if ablauf_txt | trim else '' }}{{ verlauf_hinweis }}"
           aktionen_regel: >-
             {{ aktionen_regel }}
             MERKEN|Person|Fakt – wenn etwas erwähnt wird, das ein aufmerksamer Mensch sich dauerhaft merken würde (Geburtstage als „Geburtstag TT.MM.[JJJJ]“, Vorlieben, Allergien/Unverträglichkeiten, Lieblingsessen, Hobbys, Schule/Job, wichtige Termine, Namen von Partnern/Haustieren, Wünsche, Absprachen). Nicht für Belangloses oder schon Gemerktes. Hänge |privat an, wenn es vertraulich ist oder eine Überraschung (dann erfährt es nur dieser Chat bzw. Tobias/Yvonne). Niemals Passwörter, Codes, Konto-/Ausweisnummern merken.
